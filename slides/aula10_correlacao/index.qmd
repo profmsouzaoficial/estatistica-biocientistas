@@ -10,66 +10,382 @@ isbn: "978-X-XXXX-XXXX-X"
 doi: "10.5281/zenodo.23858966"
 ---
 
-## Quatro gráficos, um único número
+## Duas variáveis, uma pergunta
 
-Em 1973, Francis Anscombe montou quatro conjuntos de dados com médias, variâncias e correlações **praticamente idênticas**.
+:::: {.cards .cols-2}
+::: {.card .fade-up}
+**"Elas andam juntas?"**
 
-Um era uma reta limpa. Outro, uma curva evidente. Outro, um único ponto sustentando tudo.
+Correlação responde.
 
-::: {.keybox}
-O coeficiente de correlação é **cego para a forma** da relação.
-
-Plotar primeiro não é preciosismo: é a única forma de saber se o número significa algo.
+Um número entre $-1$ e $1$ — rápido, simétrico, sem unidade.
 :::
 
-## O que o $r$ mede
+::: {.card .fade-up .d1}
+**"Uma causa a outra?"**
 
-::: {.formula}
-$$r = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum (x_i-\bar{x})^2}\sqrt{\sum (y_i-\bar{y})^2}}$$
-:::
+Nenhum coeficiente responde.
 
-::: {.incremental}
-- **$r = 1$** — relação linear positiva perfeita.
-- **$r > 0$** — as duas variáveis crescem juntas.
-- **$r = 0$** — nenhuma relação **linear** (pode haver, e forte).
-- **$r < 0$** — quando uma cresce, a outra cai.
-- **$r = -1$** — relação linear negativa perfeita.
-:::
-
-## Três limites do $r$
-
-:::: {.cards .cols-3}
-::: {.card}
-**Só vê o linear**
-
-Uma relação em U perfeita pode ter $r \approx 0$.
-
-Não é ausência de relação: é ausência de **reta**.
-:::
-
-::: {.card}
-**Um ponto manda**
-
-Um único valor extremo pode levar $r$ de 0,2 para 0,9.
-
-Sempre confira o gráfico.
-:::
-
-::: {.card}
-**É simétrico**
-
-A correlação de $X$ com $Y$ é igual à de $Y$ com $X$.
-
-Ele não diz **quem causa quem**.
+Só o **desenho do estudo** chega perto.
 :::
 ::::
 
-## Relação não é causa {.divider}
+<p class="small fade-up d2">Duas perguntas parecidas, duas respostas de naturezas diferentes. Confundi-las é o erro mais comum do capítulo.</p>
 
-## Quatro explicações para o mesmo $r$
+## O roteiro de hoje
+
+:::: {.cards .cols-2}
+::: {.card .fade-up}
+**1. Olhar antes de calcular**
+
+O gráfico de dispersão e as cinco coisas que ele revela.
+:::
+
+::: {.card .fade-up .d1}
+**2. Medir a força**
+
+Pearson, Spearman e o que cada um enxerga.
+:::
+
+::: {.card .fade-up .d2}
+**3. Duvidar do número**
+
+Curvatura, extremos, faixa restrita, agrupamentos.
+:::
+
+::: {.card .fade-up .d3}
+**4. Da associação à previsão**
+
+A reta, o $R^2$, os resíduos e o limite da extrapolação.
+:::
+::::
+
+## Quatro gráficos, um único número {.divider}
+
+## O quarteto de Anscombe (1973)
+
+Quatro conjuntos. As **mesmas** médias, as **mesmas** variâncias, o **mesmo** $r$.
+
+| Conjunto | Média $x$ | Média $y$ | Variância $x$ | Variância $y$ | $r$ |
+|:--|--:|--:|--:|--:|--:|
+| I, II, III e IV | 9,00 | 7,50 | 11,00 | 4,13 | **0,816** |
+
+<p class="small fade-up">Se as estatísticas são idênticas, os gráficos deveriam ser parecidos. Não são.</p>
+
+::: {.keybox .fade-up .d1}
+O coeficiente é **cego para a forma** da relação. Plotar primeiro não é preciosismo: é a única forma de saber se o número significa algo.
+:::
+
+## O mesmo $r$, quatro histórias
+
+<iframe class="w-frame" src="../../widgets/anscombe-quatro.html" title="Quarteto de Anscombe: quatro conjuntos com o mesmo r e formas diferentes" style="height:430px"></iframe>
+
+<p class="small">Clique em cada painel e use <em>mostrar a reta</em>. O $r$ é 0,816 nos quatro — e a reta só descreve bem o primeiro.</p>
+
+## O que cada painel esconde
+
+::: {.incremental}
+- **I — a reta.** É o único caso em que $r$ descreve o que se vê.
+- **II — a curva.** A relação é fortíssima, mas não é linear. $r$ subestima.
+- **III — o ponto.** Dez pontos quase sem relação e um extremo que fabrica $r = 0{,}816$.
+- **IV — a coluna.** Uma variável praticamente constante e um ponto que decide a reta.
+:::
+
+<p class="small">Nenhum desses problemas aparece no número. Todos aparecem no gráfico.</p>
+
+## As cinco perguntas do gráfico
+
+::: {.incremental}
+1. **Direção** — sobem, descem ou não vão a lugar algum?
+2. **Forma** — faixa reta, curva, U, círculo?
+3. **Força** — nuvem estreita ou dispersa?
+4. **Valores extremos** — há um ponto isolado, longe da nuvem?
+5. **Agrupamentos** — há dois ou três blocos separados?
+:::
+
+::: {.keybox .fade-up}
+Cada resposta decide algo: qual coeficiente usar, se vale calcular, e o que investigar antes.
+:::
+
+## Quem é o "n" do gráfico?
+
+Cada ponto é uma **unidade de análise**.
+
+::: {.incremental}
+- Uma linha da planilha = um paciente → $n$ é o número de pacientes.
+- Uma linha = um dente, um olho, uma medida repetida → o $n$ do gráfico **não** é o $n$ do estudo.
+- Medidas repetidas no mesmo paciente não são independentes: a nuvem fica artificialmente estreita.
+:::
+
+<p class="small">Releia o capítulo 4: unidade de análise errada produz correlação com aparência de precisão.</p>
+
+## O coeficiente de Pearson {.divider}
+
+## A ideia antes da fórmula: quadrantes
+
+| Quadrante | $x-\bar{x}$ | $y-\bar{y}$ | Produto |
+|:--|:--:|:--:|:--:|
+| Superior direito | $+$ | $+$ | $+$ |
+| Inferior esquerdo | $-$ | $-$ | $+$ |
+| Superior esquerdo | $-$ | $+$ | $-$ |
+| Inferior direito | $+$ | $-$ | $-$ |
+
+<p class="small">Se a maioria dos produtos é positiva, os pontos se concentram na diagonal principal.</p>
+
+$$\text{cov}(x,y) = \frac{\sum_{i=1}^{n}(x_i-\bar{x})(y_i-\bar{y})}{n-1}$$
+
+
+## O problema da covariância
+
+::: {.incremental}
+- Ela tem **unidade**: mmHg × anos, g/dL × %.
+- Ela cresce com a escala: multiplicar $x$ por 10 multiplica a covariância por 10.
+- Ela não serve como medida de força — serve como **ingrediente**.
+:::
+
+::: {.keybox .fade-up}
+A covariância é uma **quantia**. O coeficiente de Pearson é uma **razão**: a covariância dividida pelo máximo que ela poderia ser.
+:::
+
+## A fórmula
+
+::: {.formula}
+$$r = \frac{\text{cov}(x,y)}{s_x \cdot s_y} = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum (x_i - \bar{x})^2}\sqrt{\sum (y_i - \bar{y})^2}}$$
+:::
+
+::: {.incremental}
+- **Numerador** — quanto as duas variáveis se movem juntas.
+- **Denominador** — o máximo que elas poderiam se mover juntas.
+- **Resultado** — uma fração entre $-1$ e $1$, sem unidade.
+:::
+
+## A conta em seis pacientes
+
+<p class="small">Três dos seis pacientes, para caber na tela; a linha <strong>Soma</strong> usa os seis.</p>
+
+| Paciente | Idade | PAS | $x-\bar{x}$ | $y-\bar{y}$ | Produto |
+|:--|--:|--:|--:|--:|--:|
+| 1 | 30 | 118 | −21,67 | −15,33 | 332,2 |
+| 3 | 50 | 130 | −1,67 | −3,33 | 5,6 |
+| 6 | 70 | 150 | 18,33 | 16,67 | 305,6 |
+| **Soma** | **310** | **800** | **0** | **0** | **876,8** |
+
+$$r = \frac{876{,}8}{\sqrt{1.133{,}2}\cdot\sqrt{693{,}3}} = 0{,}989$$
+
+<p class="small">Todos os produtos positivos: os pontos estão na diagonal principal.</p>
+
+## As propriedades que você precisa saber de cor
+
+::: {.incremental}
+- **Sem unidade** — não é "mmHg por ano".
+- **Simétrico** — $r(x,y) = r(y,x)$; a fórmula não sabe quem causa quem.
+- **Entre $-1$ e $1$** — fora disso, houve erro de conta.
+- **Invariante a escala** — metros ou centímetros, tanto faz.
+- **Não é porcentagem** — $r = 0{,}5$ não é "50% de relação".
+:::
+
+## Quanto vale um $r$?
+
+| $|r|$ | Leitura | Cuidado |
+|:--|:--|:--|
+| 0 – 0,1 | praticamente nula | pode haver relação não linear forte |
+| 0,1 – 0,3 | fraca | em saúde, muitas relações reais são assim |
+| 0,3 – 0,5 | moderada | já é achado relevante em epidemiologia |
+| 0,5 – 0,7 | forte | exige gráfico para confirmar linearidade |
+| 0,7 – 1,0 | muito forte | desconfie de variáveis derivadas uma da outra |
+
+<p class="small">As faixas são convenção didática, não lei. O contexto manda mais que a tabela.</p>
+
+## $r$ não é porcentagem
 
 :::: {.cards .cols-2}
 ::: {.card}
+**$r = 0{,}50$**
+
+Metade do caminho entre "nada" e "tudo"?
+
+Não. Em termos de variação explicada, é **25%**.
+:::
+
+::: {.card .fade-up .d1}
+**$r^2 = 0{,}25$**
+
+A reta explica um quarto da variação de $y$.
+
+É esse número que se lê em porcentagem — nunca $r$.
+:::
+::::
+
+<p class="small">Por isso a mesma correlação parece grande como $r$ e pequena como $r^2$. As duas leituras são legítimas; misturá-las não é.</p>
+
+## Uso correto, uso incorreto
+
+::: {.callout-tip icon="false"}
+## ✅ Uso correto
+
+"Idade e pressão sistólica apresentaram correlação positiva forte ($r = 0{,}99$, $n = 6$), com aumento médio de 0,77 mmHg por ano."
+
+Direção, força, valor, $n$ e tradução clínica.
+:::
+
+::: {.callout-warning icon="false"}
+## ❌ Uso incorreto
+
+"Idade e pressão têm correlação de 99%, logo o envelhecimento causa hipertensão."
+
+$r$ não é porcentagem, correlação não é causa, e $n = 6$ não generaliza nada.
+:::
+
+## Mão na massa: arraste os pontos
+
+<iframe class="w-frame" src="../../widgets/arraste-pontos.html" title="Diagrama de dispersão com pontos arrastáveis e correlação em tempo real" style="height:430px"></iframe>
+
+<p class="small">Arraste um ponto para longe. Depois use <em>em U</em> e <em>faixa</em>. Cores: quem soma a favor de $r$, quem soma contra.</p>
+
+## O que o $r$ não vê {.divider}
+
+## Curvatura: a relação que o $r$ não enxerga
+
+Uma parábola em U tem $r \approx 0$: a metade ascendente cancela a descendente.
+
+<iframe class="w-frame" src="../../widgets/formas-r.html?f=u" title="Pearson e Spearman diante de relações lineares, curvas, em U e circulares" style="height:350px"></iframe>
+
+<p class="small">Percorra os botões: no U e no círculo, Pearson e Spearman desabam.</p>
+
+## Um único ponto pode fabricar o resultado
+
+::: {.incremental}
+- Um ponto distante do centroide tem **alavancagem**: puxa a reta e o coeficiente.
+- Anscombe construiu o conjunto III exatamente assim.
+- O painel do simulador mostra o $r$ **sem** o ponto de maior contribuição.
+:::
+
+::: {.keybox .fade-up}
+Diferença grande entre "com" e "sem" o ponto = a correlação inteira depende de **uma** observação.
+
+Antes de excluir, pergunte **por quê** ele está longe.
+:::
+
+## Faixa restrita: menos variação, menos $r$
+
+A correlação depende da variabilidade **presente na amostra**.
+
+::: {.incremental}
+- Adultos de 20 a 40 anos: a idade varia pouco → $r$ cai.
+- Doadores de sangue: os anêmicos foram excluídos → $r$ cai.
+- Estudo que exclui os extremos "para limpar os dados" → $r$ cai.
+:::
+
+<p class="small">Não é a relação que enfraqueceu: é a faixa de valores que encolheu.</p>
+
+::: {.keybox .fade-up}
+Ao ler "não houve correlação", a primeira pergunta é: **qual era a amplitude de $x$?**
+:::
+
+## Agrupamentos: o paradoxo de Simpson
+
+| | Cálculos pequenos | Cálculos grandes | Total |
+|:--|:--:|:--:|:--:|
+| **Tratamento A** | 81/87 (93%) | 192/263 (73%) | 273/350 (**78%**) |
+| **Tratamento B** | 234/270 (87%) | 55/80 (69%) | 289/350 (**83%**) |
+
+B tem a melhor taxa **global**; A é melhor nos **dois estratos**.
+
+::: {.keybox .fade-up}
+A recebeu 263 dos 350 casos graves; B recebeu 80. A média geral compara grupos que não são comparáveis.
+:::
+
+## $r = 0$ não é independência
+
+::: {.keybox}
+Independência: saber $x$ não muda nada a seu respeito de $y$.
+
+$r = 0$: não há **tendência linear**. Um círculo perfeito tem $r = 0$ e dependência total.
+:::
+
+::: {.callout-warning icon="false"}
+## A frase a evitar
+
+"Não houve correlação, portanto as variáveis são independentes."
+
+O correto: "não houve **correlação linear**; relações não lineares não foram descartadas".
+:::
+
+## Três armadilhas na literatura
+
+| Armadilha | Como aparece |
+|:--|:--|
+| **Falácia ecológica** | correlação entre cidades apresentada como se fosse entre pessoas |
+| **Faixa restrita** | "sem correlação" em amostra que só incluiu adultos jovens |
+| **Erro de medida** | erro em $x$ **atenua** $r$ em direção a zero |
+| **Multiplicidade** | 12 correlações "significativas" sem correção |
+
+<p class="small">Nenhuma deixa rastro no $r$; todas deixam no desenho do estudo.</p>
+
+## Spearman: quando a relação é monótona {.divider}
+
+## Quando a ordem importa
+
+:::: {.cards .cols-3}
+::: {.card .fade-up}
+**Variável ordinal**
+
+Estágio I–IV, grau de dor, escore de Apgar.
+
+A distância entre "leve" e "moderado" não é numérica.
+:::
+
+::: {.card .fade-up .d1}
+**Relação monótona e curva**
+
+Sempre sobe (ou sempre desce), mas não em linha reta.
+:::
+
+::: {.card .fade-up .d2}
+**Extremos que não se pode excluir**
+
+Os postos limitam a alavancagem do valor extremo.
+:::
+::::
+
+::: {.formula .fade-up .d3}
+$$\rho = 1 - \frac{6\sum d_i^2}{n(n^2-1)}$$
+:::
+
+<p class="small">Válida sem empates. Com empates, use Pearson sobre os postos (postos médios).</p>
+
+## O mesmo exemplo, em postos
+
+| Paciente | Anos | Posto | Dor | Posto | $d$ | $d^2$ |
+|:--|--:|--:|--:|--:|--:|--:|
+| 1 | 1 | 1 | 8 | 6 | −5 | 25 |
+| 2 | 2 | 2 | 7 | 5 | −3 | 9 |
+| 3 | 3 | 3 | 6 | 4 | −1 | 1 |
+| 4 | 5 | 4 | 5 | 3 | 1 | 1 |
+| 5 | 8 | 5 | 3 | 2 | 3 | 9 |
+| 6 | 12 | 6 | 2 | 1 | 5 | 25 |
+| **Soma** | | | | | | **70** |
+
+<p class="small fade-up">$\rho = 1 - 6 \times 70/(6 \times 35) = -1{,}00$ · o Pearson nos valores originais dá apenas $-0{,}977$.</p>
+
+## Pearson ou Spearman?
+
+| Situação | Use |
+|:--|:--|
+| Duas quantitativas, relação linear | **Pearson** — usa a magnitude |
+| Variável ordinal | **Spearman** — só a ordem existe |
+| Monótona, mas curva | **Spearman** — não exige reta |
+| Extremos que não se pode excluir | **Spearman** — postos protegem |
+| $n$ pequeno e muitos empates | **Kendall** ($\tau$) |
+
+<p class="small">Nenhum dos dois prova não linearidade. O $\rho$ diz apenas: a ordem acompanha.</p>
+
+## Correlação não é causalidade {.divider}
+
+## Quatro histórias, um número
+
+:::: {.cards .cols-2}
+::: {.card .fade-up}
 **1. $X$ causa $Y$**
 
 A dose causa a queda da pressão.
@@ -77,67 +393,269 @@ A dose causa a queda da pressão.
 *A única que permite a palavra "causa".*
 :::
 
-::: {.card}
+::: {.card .fade-up .d1}
 **2. $Y$ causa $X$**
 
-A causalidade corre no sentido inverso ao que se imaginou.
+Mais consultas, pior controle: a doença grave é que gera consultas.
 :::
 
-::: {.card}
+::: {.card .fade-up .d2}
 **3. Uma terceira variável**
 
-O tabagismo causa tanto o consumo de café quanto o câncer de pulmão.
-
-*Confundimento.*
+O fumo causa o café **e** o câncer. Confundimento.
 :::
 
-::: {.card}
+::: {.card .fade-up .d3}
 **4. Coincidência**
 
-Com variáveis suficientes, sempre há alguma correlação alta por acaso.
+10 variáveis → 45 pares; a 5%, dois "achados" falsos.
 :::
 ::::
 
-<p class="small">Um $r$ alto nunca distingue esses quatro cenários. Só o desenho do estudo distingue.</p>
+## O confundidor, ao vivo
 
-## Da força à forma {.divider}
+<iframe class="w-frame" src="../../widgets/confundidor.html" title="Simulação de confundimento entre café, fumo e câncer" style="height:380px"></iframe>
 
-## A reta descreve a forma
+<p class="small">Mova <em>força do fumo</em>: o $r$ aparente sobe a 0,8; dentro dos grupos, fica perto de zero.</p>
 
-::: {.formula}
-$$y = \beta_0 + \beta_1 x + \varepsilon$$
+## Correlação parcial
+
+O que sobra da associação depois de remover o efeito da terceira variável.
+
+```r
+cor(resid(lm(cafe   ~ fumo)),
+    resid(lm(cancer ~ fumo)))
+```
+
+::: {.keybox .fade-up}
+No exemplo do café: $r$ aparente $\approx 0{,}80$; parcial $\approx 0{,}05$.
+
+O café não causa nada — ele viaja junto com o fumo.
 :::
+
+## A falácia ecológica
+
+Correlações sobre **médias de grupos** não valem para indivíduos.
+
+::: {.callout-warning icon="false"}
+## O exemplo dos leitos
+
+Municípios com mais leitos por habitante têm maior mortalidade.
+
+Não porque o leito mata — mas porque municípios maiores têm mais leitos **e** mais casos graves.
+
+O achado é sobre municípios; a conclusão seria sobre pacientes.
+:::
+
+<p class="small">Unidades de análise diferentes. O capítulo 4 já avisou.</p>
+
+## Como chegar mais perto da causa
+
+| Evidência | O que acrescenta |
+|:--|:--|
+| Experimentação randomizada | quebra o vínculo com confundidores conhecidos e desconhecidos |
+| Coorte com exposição anterior | garante a ordem temporal |
+| Gradiente dose-resposta | dificulta a coincidência |
+| Ajuste por confundidores medidos | reduz o confundimento |
+| Plausibilidade biológica | dá sentido ao mecanismo |
+| Replicação | reduz a chance de achado local |
+
+## Palavras que denunciam (ou salvam) um artigo
 
 :::: {.cards .cols-2}
 ::: {.card}
-**$\beta_0$ — o intercepto**
+**Descrevem o que foi medido**
 
-Valor previsto de $y$ quando $x = 0$.
+*associado a · relacionado a · prevê*
 
-*Só interprete se $x = 0$ existir na realidade.*
+Compatíveis com estudo transversal.
 :::
 
-::: {.card}
-**$\beta_1$ — a inclinação**
+::: {.card .fade-up .d1}
+**Exigem desenho causal**
 
-Quanto $y$ muda, em média, para cada unidade a mais em $x$.
+*causa · leva a · reduz · previne*
 
-*"6,46 metros por semana" é uma afirmação clínica.*
+Em estudo observacional transversal, são um erro — mesmo com $r = 0{,}95$.
 :::
 ::::
 
-## Correlação e regressão: a mesma informação?
+## A reta: quando a pergunta é "quanto" {.divider}
 
-Na regressão linear simples:
+## O modelo linear simples
 
 ::: {.formula}
-$$R^2 = r^2$$
+$$y_i = \beta_0 + \beta_1 x_i + \varepsilon_i$$
 :::
 
-::: {.keybox}
-$r = 0{,}943$ → $R^2 = 0{,}890$: 89% da variação do desfecho é explicada pela reta.
+:::: {.cards .cols-2}
+::: {.card .fade-up}
+**$\beta_0$ — intercepto**
 
-Mas as perguntas são diferentes: a correlação mede **força** e é simétrica; a regressão impõe uma **direção** e permite prever.
+$y$ previsto quando $x = 0$.
+
+*Só interprete se $x = 0$ existir e fizer sentido.*
+:::
+
+::: {.card .fade-up .d1}
+**$\beta_1$ — inclinação**
+
+Quanto $y$ muda, em média, por unidade a mais de $x$.
+
+*Tem unidade: mmHg por ano, metros por semana.*
+:::
+::::
+
+## Mínimos quadrados
+
+A reta que torna mínima a soma dos quadrados dos resíduos.
+
+::: {.formula}
+$$b_1 = \frac{\sum (x_i-\bar{x})(y_i-\bar{y})}{\sum (x_i-\bar{x})^2} = r \cdot \frac{s_y}{s_x} \qquad b_0 = \bar{y} - b_1\bar{x}$$
+:::
+
+::: {.incremental}
+- **Por que elevar ao quadrado?** penaliza erros grandes e tem solução única.
+- **$b_1 = r \cdot s_y/s_x$** — a inclinação depende da correlação **e** das dispersões.
+- Mesmo $r$, inclinações diferentes: basta uma variável variar muito mais.
+:::
+
+## A reta se desenha
+
+<svg viewBox="0 0 560 300" width="100%" style="max-height:400px" role="img" aria-label="Seis pacientes de idade e pressão com a reta de mínimos quadrados">
+  <line x1="60" y1="260" x2="520" y2="260" stroke="#cbd5e1" stroke-width="2"/>
+  <line x1="60" y1="40" x2="60" y2="260" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="60" y="282" fill="#94a3b8" font-size="13" text-anchor="middle">30</text>
+  <text x="280" y="282" fill="#94a3b8" font-size="13" text-anchor="middle">50</text>
+  <text x="500" y="282" fill="#94a3b8" font-size="13" text-anchor="middle">70</text>
+  <text x="46" y="224" fill="#94a3b8" font-size="13" text-anchor="end">118</text>
+  <text x="46" y="136" fill="#94a3b8" font-size="13" text-anchor="end">136</text>
+  <text x="46" y="68" fill="#94a3b8" font-size="13" text-anchor="end">150</text>
+  <text x="290" y="298" fill="#64748b" font-size="12" text-anchor="middle">idade (anos)</text>
+  <text x="18" y="150" fill="#64748b" font-size="12" text-anchor="middle" transform="rotate(-90 18 150)">PAS (mmHg)</text>
+  <path class="draw" pathLength="100" d="M60,227.6 L500,76.3" stroke="#4f46e5" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="60" cy="220.9" r="6" fill="#0d9488"/>
+  <circle cx="170" cy="191.6" r="6" fill="#0d9488"/>
+  <circle cx="280" cy="162.2" r="6" fill="#0d9488"/>
+  <circle cx="335" cy="132.9" r="6" fill="#0d9488"/>
+  <circle cx="445" cy="103.6" r="6" fill="#0d9488"/>
+  <circle cx="500" cy="64.4" r="6" fill="#0d9488"/>
+</svg>
+
+<p class="small">$b_1 = 876{,}8 / 1.133{,}2 = 0{,}774$ mmHg por ano · $b_0 = 133{,}33 - 0{,}774 \times 51{,}67 = 93{,}4$</p>
+
+## O que a inclinação diz (e o que não diz)
+
+::: {.keybox}
+$$\text{PAS} = 93{,}4 + 0{,}774 \times \text{idade}$$
+:::
+
+::: {.incremental}
+- **Leitura:** cada ano de idade a mais está associado, em média, a 0,77 mmHg a mais de PAS.
+- **Intercepto:** 93,4 seria a PAS de um recém-nascido — âncora matemática, não afirmação clínica.
+- **Só interprete $b_0$** quando $x = 0$ existe e faz sentido.
+:::
+
+## Mão na massa: encontre a reta
+
+<iframe class="w-frame" src="../../widgets/reta-minimos-quadrados.html" title="Reta ajustável com soma dos quadrados dos resíduos" style="height:380px"></iframe>
+
+<p class="small">Arraste as alças e minimize o erro; depois clique em <em>ajustar</em>. Menor SSR = maior $R^2$.</p>
+
+## $R^2$: a parte da história que a reta explica
+
+::: {.formula}
+$$R^2 = r^2 = 1 - \frac{\sum (y_i - \hat{y}_i)^2}{\sum (y_i - \bar{y})^2}$$
+:::
+
+::: {.keybox .fade-up}
+$r = 0{,}943 \;\rightarrow\; R^2 = 0{,}890$: **89%** da variação do TC6 é explicada pela semana do programa.
+:::
+
+<p class="small">Não é porcentagem de acertos, não prova causa e sempre cresce ao acrescentar variáveis — daí o $R^2$ ajustado.</p>
+
+## Resíduos: o que a reta deixou de fora
+
+<p><strong>Resíduo</strong> $e_i = y_i - \hat{y}_i$ — o que a reta deixou de fora.</p>
+
+| Padrão no gráfico | O que sugere |
+|:--|:--|
+| Nuvem sem forma | modelo adequado |
+| Curvatura (arco) | falta termo não linear |
+| Funil | heterocedasticidade |
+| Um ponto afastado | observação influente |
+| Blocos separados | agrupamento não modelado |
+
+<p class="small">Suposições: linearidade, independência, homocedasticidade, normalidade.</p>
+
+## Previsão: dentro e fora da faixa
+
+<iframe class="w-frame" src="../../widgets/extrapolacao.html" title="Previsão dentro e fora da faixa observada" style="height:430px"></iframe>
+
+<p class="small">Arraste a semana: verde é interpolação, âmbar é extrapolação. A reta continua; a evidência, não.</p>
+
+## Duas incertezas diferentes
+
+:::: {.cards .cols-2}
+::: {.card}
+**Intervalo de confiança da média**
+
+Onde está a **reta média**.
+
+Estreito: usa todos os dados.
+:::
+
+::: {.card .fade-up .d1}
+**Intervalo de previsão**
+
+Onde cairá **um novo paciente**.
+
+Largo: soma a variabilidade individual.
+:::
+::::
+
+::: {.formula .fade-up .d2}
+$$\hat{y}_0 \pm t_{n-2}\, s_e \sqrt{1 + \frac{1}{n} + \frac{(x_0-\bar{x})^2}{\sum (x_i-\bar{x})^2}}$$
+:::
+
+<p class="small">Os dois alargam quando $x_0$ se afasta da média: o funil duplo clássico.</p>
+
+## O limite de toda previsão
+
+::: {.keybox}
+No capítulo 7, um modelo "superior" dentro da amostra previu **299 dias de internação** para um paciente que ficou 9.
+
+O modelo não errou por falta de dados: errou porque foi usado fora da região em que foi treinado.
+:::
+
+<p class="small fade-up">Nenhum software avisa quando você extrapola. A pergunta é sempre a mesma: esse valor de $x$ existe nos meus dados?</p>
+
+## Relatar e praticar {.divider}
+
+## Checklist de relato
+
+::: {.incremental}
+1. **O gráfico foi olhado?** Descreva a forma antes do número.
+2. **Qual coeficiente?** Pearson ou Spearman — e por quê.
+3. **Qual o $n$?** E quantas observações independentes ele representa.
+4. **Qual o valor exato?** $r = 0{,}943$, não "correlação alta".
+5. **Qual a incerteza?** IC para $r$ (transformação $z$ de Fisher).
+6. **O teste foi feito?** $t = r\sqrt{n-2}/\sqrt{1-r^2}$, com $n-2$ graus de liberdade.
+7. **A linguagem combina com o desenho?** "Associado", não "causa".
+:::
+
+## Um relato completo
+
+::: {.callout-tip icon="false"}
+## ✅ Relato completo
+
+"Correlação linear positiva forte entre semana de programa e distância no TC6 ($r = 0{,}943$; IC 95% $[0{,}720; 0{,}990]$; $n = 8$; $p \approx 0{,}0004$). O gráfico não mostrou curvatura nem agrupamentos. Cada semana adicional esteve associada a 6,46 metros a mais, com $R^2 = 0{,}890$."
+:::
+
+::: {.callout-warning icon="false"}
+## ❌ O que não dizer
+
+"Correlação de 94%, confirmando que o programa melhora o desempenho."
 :::
 
 ## Correlação e reta no R
@@ -157,28 +675,27 @@ coef(ajuste)
 summary(ajuste)$r.squared
 ```
 
-<p class="small">A saída: $r = 0{,}943$, p $\approx 0{,}0004$, reta $289{,}79 + 6{,}46 \times semana$ e $R^2 = 0{,}890$.</p>
-
-## O limite de toda previsão
-
-A reta permite prever $y$ **dentro** da faixa de $x$ observada. Fora dela, é extrapolação.
-
-::: {.keybox}
-No capítulo 7, um modelo "superior" dentro da amostra previu **299 dias de internação** para um paciente que ficou 9.
-
-Nenhum modelo avisa quando você saiu da região em que ele foi treinado.
-:::
-
-<p class="small">A pergunta que sempre se faz antes de prever: esse valor de $x$ existe nos meus dados?</p>
+<p class="small">Saída: $r = 0{,}943$; $p \approx 0{,}0004$; reta $289{,}79 + 6{,}46\,semana$; $R^2 = 0{,}890$.</p>
 
 ## O que levar daqui
 
 ::: {.incremental}
-- **Gráfico antes do número** — $r$ é cego para curvatura, agrupamentos e outliers.
-- **$r$ mede relação linear**, de $-1$ a $1$, e é simétrico.
+- **Gráfico antes do número** — $r$ é cego para curvatura, agrupamentos e extremos.
+- **$r$ mede relação linear**, de $-1$ a $1$, sem unidade e simétrico; $r^2$ é a fração explicada.
+- **Spearman mede ordem** — para ordinais, curvas monótonas e extremos.
 - **Correlação não é causalidade** — confundimento e coincidência produzem o mesmo coeficiente.
 - **Regressão impõe direção e permite prever** — só dentro da faixa que a sustentou.
 :::
+
+## A pergunta que fecha o capítulo
+
+::: {.keybox .fade-up}
+Um número entre $-1$ e $1$ não decide nada sozinho.
+
+Ele **descreve** uma relação que você já viu no gráfico, **dentro** de um desenho de estudo que você conhece, e **com** uma incerteza que você declarou.
+:::
+
+<p class="small fade-up d1">Fora disso, é decoração com aparência de rigor.</p>
 
 ## Próximos passos
 
@@ -188,7 +705,7 @@ A estatística não elimina a dúvida. Ela a torna **mensurável**.
 
 ::: {.callout-note icon="false"}
 ## 📚 Material de apoio
-Para revisar a teoria, resolver as questões e rodar a correlação, acesse o capítulo no livro interativo.
+Para revisar a teoria, resolver as **30 questões** e rodar a correlação, acesse o capítulo no livro interativo.
 
 [Ir para o Livro Interativo: Capítulo 10](../../cap10_correlacao.html){target="_blank"}
 :::

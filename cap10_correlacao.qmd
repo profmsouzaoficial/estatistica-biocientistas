@@ -2,103 +2,488 @@
 
 [▶ Abrir apresentação](slides/aula10_correlacao/index.html){.deck-btn target="_blank"}
 
-"Essas duas variáveis estão correlacionadas" é provavelmente a frase mais repetida — e mais mal usada — da análise de dados em saúde. Ela costuma vir acompanhada de gráficos, de um número entre -1 e 1 e, com frequência, de uma conclusão causal que os dados não sustentam.
+"Essas duas variáveis estão correlacionadas" é provavelmente a frase mais repetida — e mais mal usada — da análise de dados em saúde. Ela costuma vir acompanhada de um gráfico, de um número entre $-1$ e $1$ e, com frequência, de uma conclusão causal que os dados não sustentam.
 
 Este capítulo apresenta as duas ferramentas que medem relação entre variáveis: a **correlação**, que quantifica o quanto duas variáveis caminham juntas, e a **regressão**, que descreve como uma variável muda em função da outra. Elas respondem perguntas diferentes, e confundi-las é a origem de boa parte dos erros de interpretação [@triola2017].
 
+## Duas variáveis, uma pergunta
+
+Imagine uma planilha com duas colunas: hemoglobina (g/dL) e hematócrito (%). A primeira pergunta que alguém faz é *elas andam juntas?*; a segunda, quase sempre, é *posso concluir que uma causa a outra?*. A primeira tem resposta numérica e rápida. A segunda quase nunca tem — e nenhum coeficiente a responde sozinho.
+
+::: {.callout-note icon="false"}
+## O que este capítulo entrega
+
+- **Calcular e interpretar** o coeficiente de Pearson e o de Spearman.
+- **Reconhecer quando o número mente**: curvatura, extremos, faixa restrita, agrupamentos.
+- **Separar associação de causa**: confundimento, coincidência e causalidade reversa.
+- **Ajustar e ler uma reta** de regressão, com $R^2$, resíduos e o limite da extrapolação.
+:::
+
 ## Sempre comece pelo gráfico
 
-Antes de qualquer número, olhe os dados. Em 1973, o estatístico Francis Anscombe montou quatro conjuntos de dados com médias, variâncias e correlações praticamente idênticas — e formas completamente diferentes no gráfico. Um deles era uma reta limpa; outro, uma curva evidente; outro tinha um único ponto extremo que sustentava toda a correlação.
+Em 1973, Francis Anscombe publicou um artigo com uma provocação simples: quatro conjuntos de dados com médias, variâncias e correlações praticamente idênticas — e formas completamente diferentes no gráfico [@anscombe1973].
 
-A lição permanece: **o coeficiente de correlação é cego para a forma da relação**. Só o diagrama de dispersão revela se a relação é linear, se há curvatura, se existem agrupamentos ou valores extremos.
+| Conjunto | Média de $x$ | Média de $y$ | Variância de $x$ | Variância de $y$ | $r$ |
+|:--|--:|--:|--:|--:|--:|
+| I, II, III e IV | 9,00 | 7,50 | 11,00 | 4,13 | 0,816 |
+
+Os quatro conjuntos são **numericamente indistinguíveis** por essas estatísticas. No gráfico, são quatro histórias:
+
+- **I** — uma reta limpa, com ruído pequeno.
+- **II** — uma parábola evidente: a relação existe, mas não é linear.
+- **III** — dez pontos quase alinhados e um ponto extremo que sustenta tudo.
+- **IV** — uma coluna vertical de pontos e um único ponto distante, que decide a reta.
+
+<iframe class="w-frame" src="widgets/anscombe-quatro.html" title="Quarteto de Anscombe: quatro conjuntos com o mesmo r e formas diferentes" loading="lazy"></iframe>
+
+<p class="small">Clique em cada painel para ler o resumo e use <em>mostrar a reta</em>. Repare que o $r$ exibido é o mesmo nos quatro — e que a reta só descreve bem o primeiro.</p>
 
 ::: {.callout-warning}
 ## A regra prática
-Correlação calculada sem inspeção visual é um número sem contexto. Plote primeiro, calcule depois — sempre.
+
+Correlação calculada sem inspeção visual é um número sem contexto. **Plote primeiro, calcule depois** — sempre. O gráfico não é ilustração do resultado: é parte da análise.
 :::
 
-## O coeficiente de correlação de Pearson
+## A anatomia de um diagrama de dispersão
 
-O coeficiente de Pearson, representado por $r$, mede a **intensidade e a direção da relação linear** entre duas variáveis quantitativas:
+Antes de calcular qualquer coeficiente, olhe o gráfico com cinco perguntas na cabeça. Cada uma decide algo.
 
-$$r = \frac{\sum_{i=1}^{n}(x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum_{i=1}^{n}(x_i - \bar{x})^2} \cdot \sqrt{\sum_{i=1}^{n}(y_i - \bar{y})^2}}$$
+1. **Direção.** Os pontos sobem, descem ou não vão a lugar algum? Isso antecipa o sinal de $r$.
+2. **Forma.** É uma faixa reta? Uma curva? Um U? Um círculo? Só a primeira justifica Pearson.
+3. **Força.** A nuvem é estreita ou dispersa? É o que $r$ vai medir — se a forma permitir.
+4. **Valores extremos.** Existe um ponto isolado, longe da nuvem? Ele pode ser erro de digitação, paciente atípico ou a descoberta mais importante do estudo.
+5. **Agrupamentos.** Há dois ou três blocos separados? Eles podem ser dois hospitais, dois turnos, dois sexos — e a "correlação" pode ser só a diferença entre eles.
 
-Ele varia sempre entre $-1$ e $1$:
+| O que você vê | O que isso pede |
+|:--|:--|
+| Faixa reta e estreita | Pearson é adequado; siga para a reta |
+| Curva monótona (sempre sobe ou sempre desce) | Spearman descreve melhor que Pearson |
+| U, círculo ou onda | Nenhum coeficiente linear descreve; descreva a forma |
+| Um ponto muito distante | Investigue o ponto antes de calcular qualquer coisa |
+| Dois blocos separados | Analise por grupo; suspeite de confundimento |
 
-| Valor de $r$ | Interpretação |
-|---|---|
-| $r = 1$ | relação linear positiva perfeita |
-| $r > 0$ | as duas variáveis crescem juntas |
-| $r = 0$ | nenhuma relação **linear** (pode haver relação não linear) |
-| $r < 0$ | quando uma cresce, a outra cai |
-| $r = -1$ | relação linear negativa perfeita |
+<p class="small">Cada ponto do gráfico é uma unidade de análise — em geral, um paciente. Se cada linha da planilha é um dente, um olho ou uma medida repetida, o $n$ do gráfico não é o $n$ do estudo (releia o capítulo 4).</p>
 
-Três limitações precisam estar sempre em mente:
+## A covariância: a ideia antes da fórmula
 
-1. **$r$ só detecta relação linear.** Uma relação em U perfeita pode ter $r$ próximo de zero.
-2. **$r$ é sensível a valores extremos.** Um único ponto discrepante pode levar $r$ de 0,2 para 0,9.
-3. **$r$ não distingue causa de consequência.** Ele é simétrico: a correlação entre $X$ e $Y$ é idêntica à correlação entre $Y$ e $X$.
+O coeficiente de Pearson nasce de uma ideia geométrica simples: **duas variáveis caminham juntas quando, em média, os desvios de uma acompanham os desvios da outra**.
 
-## Quando a relação não é linear: Spearman
+Marque no gráfico o ponto médio $(\bar{x}, \bar{y})$ — o centroide. Ele divide o plano em quatro quadrantes. Para cada paciente, multiplique o desvio em $x$ pelo desvio em $y$:
 
-Se a relação é monótona mas não linear — cresce sempre, mas em curva —, ou se as variáveis são ordinais, usa-se o coeficiente de **Spearman**, que é simplesmente o Pearson calculado sobre os **postos** (a ordem) dos valores, e não sobre os valores em si.
+| Quadrante | $x - \bar{x}$ | $y - \bar{y}$ | Produto | Leitura |
+|:--|:--:|:--:|:--:|:--|
+| Superior direito | $+$ | $+$ | $+$ | acima da média nos dois |
+| Inferior esquerdo | $-$ | $-$ | $+$ | abaixo da média nos dois |
+| Superior esquerdo | $-$ | $+$ | $-$ | abaixo em $x$, acima em $y$ |
+| Inferior direito | $+$ | $-$ | $-$ | acima em $x$, abaixo em $y$ |
 
-*Exemplo:* relacionar o estágio de uma doença (leve, moderado, grave) com um escore de qualidade de vida. Spearman respeita a ordem sem exigir que a distância entre as categorias seja igual.
+Se a maioria dos produtos é positiva, os pontos se concentram na diagonal principal e a relação é positiva. Se a maioria é negativa, eles se concentram na diagonal secundária e a relação é negativa. Se os sinais se equilibram, o resultado se anula.
+
+A média desses produtos é a **covariância**:
+
+$$\text{cov}(x,y) = \frac{\sum_{i=1}^{n}(x_i-\bar{x})(y_i-\bar{y})}{n-1}$$
+
+O denominador $n-1$ tem a mesma razão de sempre: os desvios são medidos a partir de médias estimadas, e isso gasta um grau de liberdade (capítulo 4).
+
+::: {.callout-warning}
+## O problema da covariância
+
+A covariância tem **unidade**: mmHg × anos, g/dL × %, e por aí vai. Se você medir a pressão em cmH₂O em vez de mmHg, a covariância muda de valor sem que nada tenha mudado nos pacientes.
+
+Ela também cresce com a escala: multiplicar $x$ por 10 multiplica a covariância por 10. Por isso ela não serve como medida de força — serve como **ingrediente**.
+:::
+
+## O coeficiente de Pearson, termo a termo
+
+A solução é dividir a covariância pelo produto dos desvios padrão. O resultado é o coeficiente de correlação de Pearson, $r$ [@pearson1895]:
+
+$$r = \frac{\text{cov}(x,y)}{s_x \cdot s_y} = \frac{\sum_{i=1}^{n}(x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum_{i=1}^{n}(x_i - \bar{x})^2} \cdot \sqrt{\sum_{i=1}^{n}(y_i - \bar{y})^2}}$$
+
+O numerador mede **quanto as duas variáveis se movem juntas**. O denominador mede **o máximo que elas poderiam se mover juntas** — é o produto das dispersões individuais. $r$ é, literalmente, uma razão entre o que aconteceu e o que poderia acontecer no máximo.
+
+### A conta em seis pacientes
+
+Seis pacientes hipotéticos, com idade (anos) e pressão arterial sistólica (mmHg):
+
+| Paciente | $x$ (idade) | $y$ (PAS) | $x - \bar{x}$ | $y - \bar{y}$ | $(x-\bar{x})(y-\bar{y})$ |
+|:--|--:|--:|--:|--:|--:|
+| 1 | 30 | 118 | −21,67 | −15,33 | 332,2 |
+| 2 | 40 | 124 | −11,67 | −9,33 | 108,9 |
+| 3 | 50 | 130 | −1,67 | −3,33 | 5,6 |
+| 4 | 55 | 136 | 3,33 | 2,67 | 8,9 |
+| 5 | 65 | 142 | 13,33 | 8,67 | 115,6 |
+| 6 | 70 | 150 | 18,33 | 16,67 | 305,6 |
+| **Soma** | **310** | **800** | **0** | **0** | **876,8** |
+
+Com $\bar{x} = 51{,}67$ e $\bar{y} = 133{,}33$:
+
+$$\sum (x-\bar{x})^2 = 1.133{,}2 \qquad \sum (y-\bar{y})^2 = 693{,}3$$
+
+$$r = \frac{876{,}8}{\sqrt{1.133{,}2}\cdot\sqrt{693{,}3}} = \frac{876{,}8}{33{,}66 \cdot 26{,}33} = \frac{876{,}8}{886{,}4} = 0{,}989$$
+
+<p class="small">Confira duas coisas na tabela: a soma dos desvios é sempre zero (por construção) e todos os produtos são positivos — por isso $r$ está perto de 1.</p>
+
+### As propriedades que você precisa saber de cor
+
+::: {.incremental}
+- **Não tem unidade.** Não é "mmHg por ano": é um número puro.
+- **É simétrico.** $r(x,y) = r(y,x)$. A fórmula não distingue quem é causa e quem é consequência.
+- **Está sempre entre $-1$ e $1$.** Fora desse intervalo, houve erro de conta.
+- **Não muda se você troca a escala.** Medir altura em centímetros ou metros não altera $r$; inverter o eixo (de "anos de estudo" para "analfabetismo") troca o sinal, não a força.
+- **Não é porcentagem.** $r = 0{,}5$ não significa "50% de relação". Quem se lê em porcentagem é $r^2$.
+:::
+
+### Como ler o valor de $r$
+
+| $\vert r\vert$ | Leitura usual | Cuidado |
+|:--|:--|:--|
+| 0 a 0,1 | praticamente nula | pode haver relação não linear forte |
+| 0,1 a 0,3 | fraca | em saúde, muitas relações reais são assim |
+| 0,3 a 0,5 | moderada | já é achado relevante em epidemiologia |
+| 0,5 a 0,7 | forte | exige gráfico para confirmar linearidade |
+| 0,7 a 0,9 | muito forte | desconfie de variáveis derivadas uma da outra |
+| 0,9 a 1,0 | quase determinística | em biologia, é raro fora de medidas do mesmo fenômeno |
+
+<p class="small">As faixas são convenção didática, não lei. Em ensaios clínicos, $r = 0{,}3$ entre dois métodos de medida já é motivo de artigo; em laboratório, $r = 0{,}95$ pode ser apenas o mesmo exame calculado duas vezes.</p>
+
+::: {.callout-tip}
+## Uso correto
+
+"Idade e pressão arterial sistólica apresentaram correlação positiva forte ($r = 0{,}99$, $n = 6$), com aumento médio de 0,77 mmHg por ano de idade."
+
+A frase traz **direção** (positiva), **força** (forte), **valor**, **n** e uma **tradução clínica** do número.
+:::
+
+::: {.callout-warning}
+## Uso incorreto
+
+"Idade e pressão têm correlação de 99%, logo o envelhecimento causa hipertensão."
+
+Três erros em uma frase: $r$ não é porcentagem, correlação não é causalidade e $n = 6$ não sustenta generalização nenhuma.
+:::
+
+### Mão na massa: arraste os pontos
+
+Até aqui, $r$ foi calculado. Agora veja-o **se mover**. Cada ponto é arrastável; o coeficiente é recalculado a cada movimento, junto com a reta de mínimos quadrados e o centroide.
+
+<iframe class="w-frame" src="widgets/arraste-pontos.html" title="Diagrama de dispersão com pontos arrastáveis e correlação atualizada em tempo real" loading="lazy"></iframe>
+
+<p class="small">Faça três experimentos: (1) arraste um ponto para longe da nuvem e observe o $r$; (2) use o botão <em>em U</em> e veja o $r$ desabar para perto de zero; (3) use <em>faixa</em> e note que a relação continua a mesma, mas o $r$ encolhe. As cores indicam o sinal da contribuição de cada ponto: teal soma a favor, âmbar soma contra.</p>
+
+## O que o $r$ não vê
+
+O coeficiente de Pearson tem cinco pontos cegos. Todos aparecem no gráfico — e nenhum aparece no número.
+
+### Curvatura
+
+$r$ mede ajuste a uma **reta**. Se a relação é uma curva perfeita, $r$ pode ser próximo de zero mesmo que $y$ seja determinado por $x$ com precisão absoluta. Uma parábola em U tem $r \approx 0$ porque a metade ascendente cancela a descendente.
+
+<iframe class="w-frame" src="widgets/formas-r.html" title="Pearson e Spearman diante de relações lineares, curvas, em U e circulares" loading="lazy"></iframe>
+
+<p class="small">Percorra os seis botões. Repare que, na curva monótona, o $r$ fica abaixo de 1 enquanto o $\rho$ de Spearman chega perto de 1; no U e no círculo, os dois desabam. Nenhum coeficiente substitui o gráfico.</p>
+
+### Um único ponto
+
+Um ponto distante do centroide tem **alavancagem**: ele puxa a reta e o coeficiente. Anscombe construiu o conjunto III justamente para isso — dez pontos quase sem relação e um ponto que fabrica $r = 0{,}816$.
+
+No simulador acima, o botão **extremo** mostra o efeito. O painel direito exibe também o $r$ calculado **sem o ponto de maior contribuição**: se os dois valores forem muito diferentes, a correlação inteira depende de uma observação.
+
+::: {.callout-tip}
+## Antes de excluir um ponto
+
+Pergunte **por que** ele está longe: erro de digitação (corrija), paciente com outra doença (analise separadamente) ou população diferente (o achado pode ser a descoberta). Excluir só porque "atrapalha o $r$" é fabricar resultado.
+:::
+
+### Faixa restrita
+
+A correlação depende da **variabilidade presente na amostra**. Se você seleciona apenas adultos jovens saudáveis, a idade varia pouco; se seleciona apenas doadores de sangue, exclui justamente os anêmicos. Em ambos os casos, $r$ cai — não porque a relação enfraqueceu, mas porque a faixa de valores encolheu.
+
+É o botão **faixa** do simulador: os pontos continuam sobre a mesma reta, mas o $r$ despenca. O mesmo acontece na prática quando um estudo exclui os extremos "para limpar os dados".
+
+### Agrupamentos
+
+Quando a amostra contém dois grupos bem separados, $r$ pode ser alto por causa da **distância entre os grupos**, e não da relação dentro de cada um. É o botão **grupos**: as nuvens ficam em cantos opostos e a correlação entre todas as observações passa de 0,9.
+
+O caso clássico é o **paradoxo de Simpson** [@simpson1951]. Dois tratamentos para cálculos renais, estratificados pelo tamanho do cálculo:
+
+| | Cálculos pequenos | Cálculos grandes | Total |
+|:--|:--:|:--:|:--:|
+| **Tratamento A** | 81/87 (93%) | 192/263 (73%) | 273/350 (**78%**) |
+| **Tratamento B** | 234/270 (87%) | 55/80 (69%) | 289/350 (**83%**) |
+
+O tratamento **B** tem a melhor taxa global (83% contra 78%) — e o tratamento **A** é melhor nos dois estratos. O que aconteceu? A distribuição dos casos graves não foi a mesma: A recebeu 263 dos 350 cálculos grandes; B recebeu apenas 80.
+
+Quando a terceira variável (gravidade) é desigualmente distribuída entre os grupos, a média geral pode inverter a conclusão. **Agrupar sem estratificar é uma forma silenciosa de confundir.**
+
+### $r = 0$ não é independência
+
+Independência estatística é uma afirmação mais forte: saber $x$ não muda nada a seu respeito de $y$. $r = 0$ afirma apenas que não há **tendência linear**. Um círculo perfeito tem $r = 0$ e dependência total.
+
+::: {.callout-warning}
+## A frase a evitar
+
+"Não houve correlação, portanto as variáveis são independentes."
+
+O correto: "não houve **correlação linear**; relações não lineares não foram descartadas". E, se o gráfico não foi olhado, nem isso se pode afirmar.
+:::
+## Spearman: quando a relação é monótona, não reta
+
+Muita coisa em saúde não é medida em escala intervalar: estadiamento (I a IV), grau de dor (leve, moderado, intenso), classificação de ASA, escore de Apgar. E muita relação real é curva — a dor cai rápido no início do tratamento e depois estabiliza.
+
+Para esses casos existe o coeficiente de **Spearman**, $\rho$ (rho) [@spearman1904]. A ideia é engenhosa: em vez de correlacionar os valores, correlacione os **postos** — a ordem de cada observação.
+
+$$\rho = 1 - \frac{6\sum d_i^2}{n(n^2-1)}$$
+
+em que $d_i$ é a diferença entre o posto de $x_i$ e o posto de $y_i$. Essa fórmula só vale **sem empates**; com empates, usa-se a correlação de Pearson calculada sobre os postos (com postos médios para os valores repetidos).
+
+### Um exemplo com seis pacientes
+
+Anos de doença e escore de dor (0 a 10):
+
+| Paciente | Anos de doença | Posto $x$ | Dor | Posto $y$ | $d$ | $d^2$ |
+|:--|--:|--:|--:|--:|--:|--:|
+| 1 | 1 | 1 | 8 | 6 | −5 | 25 |
+| 2 | 2 | 2 | 7 | 5 | −3 | 9 |
+| 3 | 3 | 3 | 6 | 4 | −1 | 1 |
+| 4 | 5 | 4 | 5 | 3 | 1 | 1 |
+| 5 | 8 | 5 | 3 | 2 | 3 | 9 |
+| 6 | 12 | 6 | 2 | 1 | 5 | 25 |
+| **Soma** | | | | | | **70** |
+
+$$\rho = 1 - \frac{6 \times 70}{6 \times (36-1)} = 1 - \frac{420}{210} = -1{,}00$$
+
+O Pearson nos valores originais dá $r = -0{,}977$: forte, mas não perfeito, porque a relação é curva (a dor cai mais devagar no fim). O Spearman dá $-1{,}00$: **a ordem é perfeitamente invertida** — quem tem mais anos de doença tem sempre menos dor. Para uma variável ordinal e uma relação monótona, essa é a descrição correta.
+
+### Pearson ou Spearman?
+
+| Situação | Use | Por quê |
+|:--|:--|:--|
+| Duas variáveis quantitativas, relação linear | **Pearson** | usa a magnitude; é mais eficiente |
+| Variável ordinal (estágio, grau, escore) | **Spearman** | a distância entre "leve" e "moderado" não é numérica |
+| Relação monótona, mas curva | **Spearman** | não exige reta, só ordem |
+| Valores extremos que não se pode excluir | **Spearman** | postos limitam a alavancagem do extremo |
+| Amostra pequena e muitos empates | **Kendall** ($\tau$) | mais estável com empates e $n$ pequeno |
+
+<p class="small">Nenhum dos dois "prova" não linearidade. O Spearman diz apenas: a ordem acompanha. Se dois valores de $x$ muito distantes produzem $y$ parecidos, o $\rho$ não vê — ele só vê a ordem.</p>
+
+::: {.callout-tip}
+## Como relatar
+
+"Anos de doença e escore de dor mostraram associação negativa perfeita na ordem: $\rho = -1{,}00$ com $n = 6$, indicando que pacientes com mais tempo de doença relatam menos dor nesta amostra."
+
+**Associação na ordem** — não "a doença reduz a dor".
+:::
 
 ## Correlação não é causalidade
 
-Esta é a advertência mais importante do capítulo.
+Um $r$ alto é compatível com pelo menos quatro histórias diferentes. Nenhuma delas é distinguível pelo coeficiente.
 
-Duas variáveis podem se mover juntas por pelo menos quatro motivos:
+:::: {.cards .cols-2}
+::: {.card}
+**1. $X$ causa $Y$**
 
-* **$X$ causa $Y$** — a dose do fármaco causa a queda da pressão.
-* **$Y$ causa $X$** — a causalidade corre no sentido inverso ao imaginado.
-* **Uma terceira variável causa as duas** — confundimento. O consumo de café se associa a câncer de pulmão porque o tabagismo causa as duas coisas.
-* **Coincidência** — com variáveis suficientes, sempre existe alguma correlação alta por acaso.
+A dose do anti-hipertensivo causa a queda da pressão.
 
-Nenhum coeficiente de correlação, por si só, distingue esses quatro cenários. Para sustentar causalidade são necessários desenho adequado — intervenção, aleatorização, controle de confundidores —, e não um $r$ alto.
-
-## A regressão linear simples
-
-Enquanto a correlação mede a **força** da relação, a regressão descreve a **forma** dela e permite prever valores:
-
-$$y = \beta_0 + \beta_1 x + \varepsilon$$
-
-* $\beta_0$ é o **intercepto** — o valor previsto de $y$ quando $x = 0$.
-* $\beta_1$ é a **inclinação** — quanto $y$ muda, em média, para cada unidade a mais em $x$.
-* $\varepsilon$ é o erro aleatório, como no capítulo 7.
-
-O coeficiente $\beta_1$ é a peça interpretativa central. Dizer que $\beta_1 = 6{,}46$ metros por semana é uma afirmação clínica: a cada semana de programa, a distância percorrida aumenta, em média, 6,46 metros.
-
-::: {.callout-important}
-## Cuidado com o intercepto
-O intercepto só tem significado quando $x = 0$ é um valor possível e relevante. Num modelo de distância percorrida em função da semana, o intercepto estima o desempenho na semana zero — que pode não existir, se o programa começa na semana 1. Não interprete $\beta_0$ fora do intervalo observado dos dados.
+*É a hipótese que interessa — e a que exige o desenho mais forte.*
 :::
 
-## Correlação e regressão: a mesma informação?
+::: {.card}
+**2. $Y$ causa $X$**
 
-Na regressão linear simples, existe uma relação exata:
+A causalidade corre no sentido inverso ao que se imaginou.
 
-$$R^2 = r^2$$
+*Pacientes com mais consultas têm pior controle glicêmico: a doença grave é que gera consultas.*
+:::
 
-Ou seja, o coeficiente de determinação é o quadrado do coeficiente de Pearson. Um $r = 0{,}94$ corresponde a $R^2 = 0{,}89$: 89% da variabilidade do desfecho é explicada pela reta.
+::: {.card}
+**3. Uma terceira variável**
 
-Mas as duas ferramentas respondem perguntas distintas. A correlação é simétrica e não estabelece direção. A regressão **impõe uma direção** — escolhe quem é resposta e quem é preditor — e produz uma equação utilizável para previsão.
+O tabagismo causa tanto o consumo de café quanto o câncer de pulmão.
 
-## Resíduos e diagnóstico
+*Confundimento: a variável oculta explica os dois lados.*
+:::
 
-Como em qualquer modelo, a regressão precisa ser checada. Os resíduos ($e_i = y_i - \hat{y}_i$) devem se distribuir aleatoriamente em torno de zero, sem padrão.
+::: {.card}
+**4. Coincidência**
 
-Um resíduo grande e isolado merece investigação: pode ser erro de digitação, pode ser um paciente atípico — e, em ambos os casos, influencia desproporcionalmente a reta. Vale rodar a análise com e sem o ponto para ver o quanto as conclusões mudam.
+Com variáveis suficientes, sempre há alguma correlação alta por acaso.
 
-## Previsão e extrapolação
+*Em 10 variáveis há 45 pares; a 5%, esperam-se dois "achados" falsos.*
+:::
+::::
 
-A reta ajustada permite prever $y$ para novos valores de $x$ **dentro do intervalo observado**. Fora dele, a previsão é extrapolação — e extrapolar é exatamente o que produziu os 299 dias de internação do capítulo 7.
+### O confundidor, ao vivo
+
+O exemplo do café e do câncer é o mais didático: quem fuma bebe mais café **e** tem mais câncer. O café não causa nada — ele apenas viaja junto com o fumo.
+
+<iframe class="w-frame" src="widgets/confundidor.html" title="Simulação de confundimento entre café, fumo e câncer" loading="lazy"></iframe>
+
+<p class="small">Mova o controle <em>força do fumo</em> da esquerda para a direita. O $r$ aparente sobe até perto de 0,8; o $r$ dentro dos grupos fica perto de zero o tempo todo. As duas retas de cada grupo são praticamente horizontais — e é isso que a análise estratificada mostra.</p>
+
+A correlação que sobra depois de remover o efeito do confundidor chama-se **correlação parcial**. No exemplo, ela é aproximadamente zero. Na prática, ela é obtida ajustando um modelo com a terceira variável — o que o capítulo 7 fez com a regressão múltipla.
+
+### A falácia ecológica
+
+Correlações calculadas sobre **médias de grupos** não valem para indivíduos. Municípios com mais leitos por habitante podem ter maior mortalidade — não porque o leito mata, mas porque municípios maiores têm mais leitos **e** mais casos graves. O achado é sobre municípios; a conclusão seria sobre pacientes. São unidades de análise diferentes (capítulo 4).
+
+### Como chegar mais perto da causa
+
+Nenhum coeficiente transforma associação em causa. O que aproxima disso é o **desenho**:
+
+| Evidência | O que ela acrescenta |
+|:--|:--|
+| Experimento randomizado | o sorteio quebra o vínculo com confundidores conhecidos e desconhecidos |
+| Coorte com exposição anterior ao desfecho | garante a ordem temporal |
+| Gradiente dose-resposta | mais exposição, mais desfecho — dificulta a coincidência |
+| Ajuste por confundidores medidos | reduz (não elimina) o confundimento |
+| Plausibilidade biológica | dá sentido ao mecanismo |
+| Replicação em populações diferentes | reduz a chance de achado local |
 
 ::: {.callout-warning}
-## O limite da previsão
-Nenhum modelo avisa quando você saiu da região em que foi treinado. A responsabilidade é do pesquisador: verifique sempre se o valor de $x$ para o qual você quer prever está dentro da faixa de dados que sustentou o ajuste.
+## Palavras que denunciam (ou salvam) um artigo
+
+**Associado a**, **relacionado a**, **prevê**, **correlaciona-se com** — descrevem o que foi medido.
+
+**Causa**, **leva a**, **reduz**, **previne** — exigem desenho causal. Se o estudo é transversal e observacional, essas palavras são um erro, mesmo que o $r$ seja 0,95.
 :::
+
+## A reta: quando a pergunta é "quanto"
+
+Correlação responde *andam juntos?*. Regressão responde *quanto muda um quando o outro muda?* — e permite prever.
+
+O modelo linear simples é
+
+$$y_i = \beta_0 + \beta_1 x_i + \varepsilon_i$$
+
+em que $\beta_0$ é o intercepto, $\beta_1$ é a inclinação e $\varepsilon_i$ é o erro — tudo o que o modelo não explica. Estimamos $\beta_0$ e $\beta_1$ por **mínimos quadrados**: a reta que torna mínima a soma dos quadrados dos resíduos.
+
+$$b_1 = \frac{\sum (x_i-\bar{x})(y_i-\bar{y})}{\sum (x_i-\bar{x})^2} = r \cdot \frac{s_y}{s_x} \qquad b_0 = \bar{y} - b_1\bar{x}$$
+
+A forma $b_1 = r \cdot s_y/s_x$ mostra o que muita gente esquece: **a inclinação depende da correlação e das dispersões**. Duas variáveis com o mesmo $r$ podem ter inclinações completamente diferentes se uma delas variar muito mais.
+
+### A conta nos mesmos seis pacientes
+
+$$b_1 = \frac{876{,}8}{1.133{,}2} = 0{,}774 \text{ mmHg por ano} \qquad b_0 = 133{,}33 - 0{,}774 \times 51{,}67 = 93{,}4$$
+
+$$\text{PAS estimada} = 93{,}4 + 0{,}774 \times \text{idade}$$
+
+Leitura: **cada ano de idade a mais está associado, em média, a 0,77 mmHg a mais de pressão sistólica** nesta amostra.
+
+E o intercepto? $b_0 = 93{,}4$ seria a pressão prevista para idade zero — um recém-nascido com 93 mmHg de sistólica. O número é uma âncora matemática, não uma afirmação clínica. **Só interprete o intercepto quando $x = 0$ existe e faz sentido.**
+
+### Mão na massa: encontre a reta
+
+<iframe class="w-frame" src="widgets/reta-minimos-quadrados.html" title="Reta ajustável sobre dados de reabilitação com soma dos quadrados dos resíduos" loading="lazy"></iframe>
+
+<p class="small">Arraste as duas alças e tente deixar a soma dos quadrados dos resíduos o menor possível. Depois clique em <em>ajustar</em> e veja o valor mínimo. Note que o $R^2$ e o SSR são dois lados da mesma moeda: quanto menor o erro, maior a variação explicada.</p>
+
+### Correlação e regressão não são a mesma coisa
+
+| Pergunta | Ferramenta | O que devolve |
+|:--|:--|:--|
+| As duas variáveis andam juntas? | correlação | um número entre $-1$ e $1$, simétrico |
+| Quanto $y$ muda por unidade de $x$? | regressão | inclinação, com unidade |
+| Qual $y$ esperar para um $x$ dado? | regressão | previsão (com incerteza) |
+| Quem é causa e quem é efeito? | **nenhuma das duas** | exige desenho de estudo |
+
+<p class="small">A correlação é simétrica; a regressão não. Trocar $x$ e $y$ muda a reta, mas não muda o $r$.</p>
+
+## $R^2$: a parte da história que a reta explica
+
+Na regressão linear simples, o quadrado da correlação tem um nome e um sentido:
+
+$$R^2 = r^2 = 1 - \frac{\sum (y_i - \hat{y}_i)^2}{\sum (y_i - \bar{y})^2}$$
+
+O denominador é a variação total de $y$ em torno da média; o numerador é o que a reta **não** explicou. A diferença é a fração da variação que a reta explica.
+
+No exemplo: $R^2 = 0{,}989^2 = 0{,}978$ — **97,8% da variação da pressão é explicada pela idade** nesta amostra.
+
+::: {.callout-warning}
+## O que o $R^2$ não é
+
+- **Não é porcentagem de acertos.** Um $R^2$ de 0,98 não significa que o modelo acerta 98% das previsões.
+- **Não é prova de causa.** Um confundidor forte produz $R^2$ alto sem nenhuma relação causal.
+- **Não é comparável entre desfechos diferentes.** $R^2$ de 0,3 para um desfecho psicossocial pode ser tão bom quanto 0,9 para uma medida de laboratório.
+- **Sempre cresce quando se acrescentam variáveis** — em regressão múltipla, é por isso que se usa $R^2$ ajustado.
+:::
+
+## Resíduos: o que a reta deixou de fora
+
+O resíduo é a distância vertical entre o ponto observado e a reta:
+
+$$e_i = y_i - \hat{y}_i$$
+
+A reta de mínimos quadrados é a única que faz $\sum e_i = 0$ e minimiza $\sum e_i^2$. Mas a soma zero não garante bom ajuste: um padrão sistemático nos resíduos significa que a reta está errada — mesmo com $R^2$ alto.
+
+| Padrão no gráfico de resíduos | O que sugere | O que fazer |
+|:--|:--|:--|
+| Nuvem sem forma, centrada em zero | o modelo linear é adequado | seguir |
+| Curvatura (U, arco) | falta um termo não linear | transformar $x$ ou ajustar curva |
+| Funil (dispersão cresce com $x$) | heterocedasticidade | transformar $y$ ou usar modelo robusto |
+| Um ponto muito afastado | observação influente | investigar (Cook, alavancagem) |
+| Blocos separados | agrupamento não modelado | incluir a variável de grupo |
+
+O desvio padrão dos resíduos, $s_e = \sqrt{\sum e_i^2/(n-2)}$, mede o erro típico da previsão — no exemplo, $s_e = 1{,}95$ mmHg. É ele que entra nos intervalos de previsão.
+
+::: {.callout-tip}
+## As quatro suposições, em linguagem de bolso
+
+**Linearidade** (a forma é reta), **independência** (um paciente não influencia outro), **homocedasticidade** (a dispersão é constante) e **normalidade dos resíduos** (para os testes e intervalos). As três primeiras se verificam no gráfico de resíduos; a quarta, no QQ-plot.
+:::
+
+## Previsão: dentro e fora da faixa
+
+A reta permite prever $y$ para qualquer $x$. Mas só existe evidência onde existem dados.
+
+<iframe class="w-frame" src="widgets/extrapolacao.html" title="Previsão dentro e fora da faixa observada de semanas de reabilitação" loading="lazy"></iframe>
+
+<p class="small">Arraste o controle da semana. Enquanto o marcador está na faixa verde, a previsão interpola entre observações. Ao cruzar a semana 8, ele entra na faixa âmbar: a reta continua, mas nenhum paciente foi seguido até ali.</p>
+
+Há duas incertezas diferentes em jogo:
+
+- **Intervalo de confiança da média:** onde está a *reta média* — estreito, porque usa todos os dados.
+- **Intervalo de previsão:** onde cairá *um novo paciente* — bem mais largo, porque soma a variabilidade individual.
+
+$$ \hat{y}_0 \pm t_{n-2} \cdot s_e \sqrt{1 + \frac{1}{n} + \frac{(x_0-\bar{x})^2}{\sum (x_i-\bar{x})^2}} $$
+
+O termo $\sqrt{1+\cdots}$ é o que torna o intervalo de previsão maior que o de confiança. E os dois **alargam** quando $x_0$ se afasta da média — a forma de funil duplo clássica.
+
+::: {.callout-warning}
+## O caso dos 299 dias
+
+No capítulo 7, um modelo "superior" dentro da amostra previu **299 dias de internação** para um paciente que ficou 9. O modelo não errou por falta de dados: errou porque foi usado fora da região em que foi treinado.
+
+Nenhum software avisa quando você extrapola. A pergunta é sempre a mesma: **esse valor de $x$ existe nos meus dados?**
+:::
+
+## Três armadilhas de quem lê correlações na literatura
+
+| Armadilha | Como aparece | Como detectar |
+|:--|:--|:--|
+| **Falácia ecológica** | correlação entre médias de cidades apresentada como se fosse entre pessoas | verificar a unidade de análise do estudo |
+| **Faixa restrita** | "não houve correlação entre idade e função renal" em amostra de 20 a 40 anos | olhar os critérios de inclusão e a amplitude real de $x$ |
+| **Erro de medida** | correlação fraca entre dois métodos que deveriam concordar | lembrar que erro no $x$ **atenua** $r$ em direção a zero |
+| **Multiplicidade** | "achamos 12 correlações significativas" sem corrigir | contar quantos testes foram feitos e ajustar |
+
+<p class="small">O erro de medida merece um comentário: se $x$ é medido com ruído, o $r$ observado é **menor** que o verdadeiro. Isso se chama atenuação — e é uma das razões pelas quais correlações fracas em questionários não provam ausência de relação.</p>
+
+## Como relatar uma correlação
+
+Um relato completo responde a sete perguntas. Se faltar alguma, o leitor não consegue julgar o achado.
+
+::: {.callout-tip}
+## Checklist de relato
+
+1. **O gráfico foi olhado?** Descreva a forma antes do número.
+2. **Qual coeficiente?** Pearson ou Spearman — e por quê.
+3. **Qual o $n$?** E quantas observações independentes ele representa.
+4. **Qual o valor exato?** $r = 0{,}943$, não "correlação alta".
+5. **Qual a incerteza?** Intervalo de confiança para $r$ (via transformação $z$ de Fisher).
+6. **O teste foi feito?** $t = r\sqrt{n-2}/\sqrt{1-r^2}$, com $n-2$ graus de liberdade.
+7. **A linguagem é compatível com o desenho?** "Associado", não "causa".
+:::
+
+Para o exemplo do TC6, com $n = 8$: $r = 0{,}943$, IC 95% $[0{,}720;\; 0{,}990]$ e $p \approx 0{,}0004$. O intervalo é largo — oito pacientes não estreitam muita coisa, mesmo com $r$ alto.
 
 ## Prática Interativa: correlação e regressão no R
 
@@ -116,88 +501,511 @@ plot(semana, metros, pch = 19, col = "#0d9488")
 cor(semana, metros)
 cor.test(semana, metros)
 
-# 3. A reta de regressão
+# 3. Spearman, para comparar
+cor(semana, metros, method = "spearman")
+
+# 4. A reta de regressão
 ajuste <- lm(metros ~ semana)
 coef(ajuste)
 summary(ajuste)$r.squared
 
-# 4. Previsão para a semana 10 (extrapolação!)
-predict(ajuste, data.frame(semana = 10))
+# 5. Resíduos: o que a reta deixou de fora
+plot(ajuste$fitted.values, ajuste$residuals, pch = 19)
+abline(h = 0, lty = 2)
+
+# 6. Previsão para a semana 10 (extrapolação!)
+predict(ajuste, data.frame(semana = 10), interval = "prediction")
 ```
 
 Lendo o resultado:
 
-* A correlação é $r = 0{,}943$ — forte e positiva. O teste devolve p-valor de aproximadamente 0,0004, com intervalo de confiança de $[0{,}711;\; 0{,}990]$ para $r$.
-* A reta é $\widehat{\text{metros}} = 289{,}79 + 6{,}46 \times \text{semana}$. Cada semana adicional acrescenta, em média, **6,46 metros** ao TC6.
+* A correlação é $r = 0{,}943$ — forte e positiva. O teste devolve p-valor de aproximadamente 0,0004, com intervalo de confiança de $[0{,}720;\; 0{,}990]$ para $r$.
+* O Spearman dá $\rho = 0{,}905$: um pouco menor, como esperado quando a relação é quase reta mas com um ponto fora da curva.
+* A reta estimada é $\text{metros} = 289{,}79 + 6{,}46 \times \text{semana}$. Cada semana adicional acrescenta, em média, **6,46 metros** ao TC6.
 * O $R^2$ é 0,890 — a semana explica 89% da variação na distância percorrida.
-* Para a semana 10, a previsão é de 354 metros. Como o estudo foi até a semana 8, **esse valor é extrapolação** e deve ser lido como tal.
+* O intervalo de **previsão** para a semana 10 é bem mais largo que o intervalo de confiança da reta — e a semana 10 está fora da faixa estudada.
+
+### Experimento 2: fabricando um confundidor
+
+```{webr-r}
+set.seed(1)
+fumo   <- rbinom(200, 1, 0.45)          # confundidor
+cafe   <- 1 + 4 * fumo + rnorm(200)     # café depende do fumo
+cancer <- 10 + 6 * fumo + rnorm(200)    # câncer depende do fumo
+cor(cafe, cancer)                        # r aparente, alto
+
+# correlação parcial: removendo o efeito do fumo
+cor(resid(lm(cafe ~ fumo)), resid(lm(cancer ~ fumo)))
+```
+
+O primeiro `cor()` mostra uma correlação forte entre café e câncer. O segundo remove de cada variável o que o fumo explica — e o valor cai para perto de zero. **É a mesma lição do simulador, agora em três linhas de código.**
 
 ## O que levar deste capítulo
 
 ::: {.callout-note icon="false"}
-## Resumo em quatro pontos
+## Resumo em cinco pontos
 
-1. **Gráfico antes do número.** O coeficiente é cego para curvatura, agrupamentos e valores extremos.
-2. **$r$ mede relação linear**, de $-1$ a $1$, e é simétrico entre as variáveis.
-3. **Correlação não é causalidade.** Confundimento e coincidência produzem os mesmos coeficientes altos.
-4. **Regressão impõe direção e permite prever** — mas só dentro da faixa de dados que a sustentou.
+1. **Gráfico antes do número.** $r$ é cego para curvatura, extremos, faixa restrita e agrupamentos.
+2. **$r$ mede relação linear**, de $-1$ a $1$, sem unidade e simétrico — e $r^2$ é a fração da variação explicada.
+3. **Spearman mede ordem**, não reta: é a escolha para variáveis ordinais, relações monótonas e amostras com extremos.
+4. **Correlação não é causalidade.** Confundimento, causalidade reversa e coincidência produzem o mesmo coeficiente.
+5. **Regressão impõe direção e permite prever** — mas só dentro da faixa que sustentou o ajuste, e com a incerteza declarada.
 
-Com isso, o livro percorreu o caminho completo: do dado bruto à conclusão com incerteza declarada. A estatística não elimina a dúvida; ela a torna mensurável.
+O capítulo fecha a formação: do dado bruto ao modelo, sempre com a dúvida medida em vez de escondida.
 :::
-
 ## 🧠 Exercícios de fixação
 
 *A cada acesso, 3 novas questões são sorteadas. Teve dúvida em alguma? Anote o ID da questão e chame o Tutor Virtual no canto inferior direito!*
 
+As 30 questões cobrem os cinco blocos do capítulo: o gráfico antes do número, o coeficiente de Pearson, os limites do coeficiente, Spearman, causalidade e confundimento, e a reta de regressão com seus resíduos e previsões. Todas ficam disponíveis no **Painel de Exercícios** logo acima da primeira questão — no seletor *Ir para*, escolha qualquer uma pelo ID.
+
 ::: {.questao-banco}
 **Questão #CAP10-01**
 ```quizdown
-# Um estudo encontrou correlação de Pearson igual a 0,85 entre o consumo de café e o câncer de pulmão. Qual é a conclusão mais defensável?
-- [ ] O café causa câncer de pulmão, pois a correlação é forte.
-  > **Incorreto.** Correlação não estabelece causalidade. É preciso verificar se há confundidores e qual foi o desenho do estudo.
-- [x] Existe associação positiva entre as duas variáveis, mas o tabagismo pode confundir essa relação.
-  > **Correto!** O tabagismo se associa tanto ao consumo de café quanto ao câncer, e é o confundidor clássico desse exemplo.
-- [ ] Não há nenhuma relação, porque correlação não prova nada.
-  > **Incorreto.** Há uma associação real nos dados. O que não se pode concluir é a causalidade.
+# Quatro conjuntos de dados têm a mesma média, a mesma variância e a mesma correlação de Pearson (r = 0,816), mas gráficos muito diferentes. O que o quarteto de Anscombe demonstra?
+- [ ] Que o coeficiente de Pearson está errado quando os dados têm formas diferentes.
+  > **Incorreto.** O cálculo está correto nos quatro casos; o problema é o que o número não informa.
+- [ ] Que a correlação só pode ser calculada quando a relação é comprovadamente linear.
+  > **Incorreto.** Ela é calculada em qualquer caso — o que se deve verificar é se ela descreve algo útil.
+- [x] Que o coeficiente não descreve a forma da relação, e o gráfico é indispensável para interpretá-lo.
+  > **Correto!** Estatísticas idênticas podem esconder uma reta, uma curva, um ponto extremo ou uma coluna de pontos.
+- [ ] Que média e variância são suficientes para descrever qualquer conjunto de dados.
+  > **Incorreto.** Elas são idênticas nos quatro conjuntos, que são radicalmente diferentes.
 ```
 :::
 
 ::: {.questao-banco}
 **Questão #CAP10-02**
 ```quizdown
-# Um coeficiente de Pearson entre duas variáveis resultou em aproximadamente zero. O que isso permite concluir?
-- [ ] Que as duas variáveis são independentes em qualquer sentido.
-  > **Incorreto.** Independência estatística é mais forte que ausência de correlação linear.
-- [x] Que não existe relação LINEAR entre elas, mas pode existir uma relação não linear.
-  > **Correto!** Pearson mede apenas associação linear. Uma relação em U pode ter r próximo de zero.
-- [ ] Que houve erro de cálculo, pois toda relação gera correlação.
-  > **Incorreto.** Relações não lineares produzem, legitimamente, correlação de Pearson próxima de zero.
+# Um estudo relata r = 0,85 entre tempo de tela e IMC em adolescentes. Qual leitura é correta?
+- [ ] 85% dos adolescentes com mais tempo de tela têm sobrepeso.
+  > **Incorreto.** r não é proporção de pessoas; não descreve quantos indivíduos estão em cada categoria.
+- [x] Há associação linear positiva forte; o valor não diz quantos nem quanto.
+  > **Correto!** r mede direção e intensidade da relação linear, não prevalência nem magnitude do efeito.
+- [ ] Cada hora de tela aumenta o IMC em 0,85 kg/m².
+  > **Incorreto.** Isso seria a inclinação da reta de regressão, que tem unidade e outro valor.
+- [ ] A relação é causal, porque r é alto.
+  > **Incorreto.** Nenhum valor de r estabelece causalidade; o desenho do estudo é que decide.
 ```
 :::
 
 ::: {.questao-banco}
 **Questão #CAP10-03**
 ```quizdown
-# Em uma regressão linear simples, a inclinação estimada foi 6,46 metros por semana. Como interpretar esse valor?
-- [ ] Que o paciente percorre 6,46 metros na primeira semana do programa.
-  > **Incorreto.** Esse valor é o do intercepto, não o da inclinação.
-- [x] Que, a cada semana adicional, a distância percorrida aumenta em média 6,46 metros.
-  > **Correto!** A inclinação é a mudança média no desfecho para cada unidade de aumento no preditor.
-- [ ] Que 6,46% da variação da distância é explicada pela semana.
-  > **Incorreto.** Isso seria uma leitura do R-quadrado, e o valor é outro: 0,890.
+# Um coeficiente de Pearson entre duas variáveis resultou em 0,02. O que isso permite concluir?
+- [ ] Que as duas variáveis são independentes em qualquer sentido.
+  > **Incorreto.** Independência é uma afirmação mais forte; um círculo perfeito tem r = 0 e dependência total.
+- [ ] Que houve erro de cálculo, pois toda relação gera correlação.
+  > **Incorreto.** Relações não lineares produzem, legitimamente, correlação linear próxima de zero.
+- [x] Que não há evidência de relação linear, mas relações não lineares continuam possíveis.
+  > **Correto!** Pearson mede apenas ajuste a uma reta; a forma precisa ser vista no gráfico.
+- [ ] Que a amostra é pequena demais para qualquer conclusão.
+  > **Incorreto.** O valor de r não informa o tamanho da amostra; a precisão é outra questão.
 ```
 :::
 
 ::: {.questao-banco}
 **Questão #CAP10-04**
 ```quizdown
-# Por que prever a distância no TC6 para a semana 20 com um modelo ajustado em dados das semanas 1 a 8 é arriscado?
-- [ ] Porque a regressão deixa de funcionar depois de oito observações.
-  > **Incorreto.** Não há limite de observações; o problema é outro.
-- [x] Porque é extrapolação: o modelo foi ajustado numa faixa de valores e nada garante que a relação se mantenha fora dela.
-  > **Correto!** Extrapolar assume que a forma da relação continua válida além dos dados observados, o que raramente se pode verificar.
-- [ ] Porque o R-quadrado ficaria maior que 1.
-  > **Incorreto.** O R-quadrado não é recalculado com o novo valor; a previsão não altera o ajuste.
+# Em 120 pacientes, a correlação entre horas de sono e escore de fadiga foi r = -0,72. Como interpretar?
+- [x] Associação linear negativa forte: mais sono, menos fadiga, em média.
+  > **Correto!** O sinal indica a direção (uma sobe, a outra desce) e o módulo indica a força.
+- [ ] Associação negativa fraca, sem importância clínica.
+  > **Incorreto.** 0,72 é considerado forte pela convenção usual; o julgamento clínico é outro passo.
+- [ ] Que o sono causa 72% da redução da fadiga.
+  > **Incorreto.** r não é porcentagem e não mede efeito causal.
+- [ ] Que dormir uma hora a mais reduz a fadiga em 0,72 pontos.
+  > **Incorreto.** Essa é uma afirmação sobre a inclinação, que exige o ajuste da reta.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP10-05**
+```quizdown
+# Qual propriedade do coeficiente de Pearson está correta?
+- [ ] Depende da unidade das variáveis: mudar de mmHg para cmH₂O altera r.
+  > **Incorreto.** r é adimensional; a covariância é que tem unidade.
+- [ ] Trocar x por y inverte o sinal de r.
+  > **Incorreto.** r é simétrico: r(x,y) = r(y,x).
+- [ ] É sempre igual ao quadrado do R².
+  > **Incorreto.** A relação é R² = r², e apenas na regressão linear simples.
+- [x] É adimensional, simétrico e varia de -1 a 1.
+  > **Correto!** Essas três propriedades vêm direto da definição como razão entre covariância e produto dos desvios padrão.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP10-06**
+```quizdown
+# Uma correlação de r = 0,60 foi encontrada entre escolaridade e escore de saúde. Qual é a fração da variação explicada?
+- [x] 36%, pois r² = 0,36.
+  > **Correto!** Elevar r ao quadrado é o que transforma correlação em fração de variação explicada.
+- [ ] 60%, pois o valor de r é a porcentagem explicada.
+  > **Incorreto.** A variação explicada é r², não r.
+- [ ] 40%, pois o restante não é explicado.
+  > **Incorreto.** 1 − r² é a fração não explicada, e vale 0,64 neste caso — não 0,40.
+- [ ] 36% dos pacientes seguiram a reta.
+  > **Incorreto.** r² não conta pacientes; ele decompõe a variância do desfecho.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP10-07**
+```quizdown
+# Se a altura de todos os pacientes for convertida de metros para centímetros, o que acontece com a correlação entre altura e peso?
+- [ ] Multiplica-se por 100, porque os valores ficaram 100 vezes maiores.
+  > **Incorreto.** A correlação não herda a unidade nem a escala da variável.
+- [x] Não muda: r é invariante a mudanças lineares de escala.
+  > **Correto!** Multiplicar uma variável por uma constante positiva não altera r; o numerador e o denominador são afetados na mesma proporção.
+- [ ] Divide-se por 100, porque o desvio padrão também muda.
+  > **Incorreto.** O desvio padrão muda, mas o efeito se cancela na razão.
+- [ ] Passa a ser 1, porque as variáveis ficam na mesma escala.
+  > **Incorreto.** Escalas diferentes não impedem correlação alta, e iguais não a garantem.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP10-08**
+```quizdown
+# Em 40 pacientes, r = 0,21. Ao acrescentar um paciente com valores extremos nos dois eixos, r sobe para 0,78. Qual é a conclusão mais defensável?
+- [ ] A relação é forte; o primeiro valor era erro de cálculo.
+  > **Incorreto.** Nada indica erro: um único ponto mudou o coeficiente de forma dramática.
+- [ ] Deve-se excluir o paciente e relatar r = 0,21.
+  > **Incorreto.** Excluir sem investigar também é uma decisão arbitrária e pode apagar um achado real.
+- [ ] O r de 0,78 é o verdadeiro, porque a amostra ficou maior.
+  > **Incorreto.** Acrescentar uma observação não "corrige" o coeficiente; pode distorcê-lo.
+- [x] A correlação depende de uma única observação e precisa ser investigada antes de qualquer conclusão.
+  > **Correto!** Diferença grande entre o r com e sem o ponto é sinal de alavancagem; o gráfico e o prontuário decidem o que fazer.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP10-09**
+```quizdown
+# Por que a correlação entre idade e função renal pode parecer fraca em um estudo que inclui apenas adultos de 20 a 40 anos?
+- [ ] Porque a função renal não varia com a idade nessa faixa.
+  > **Incorreto.** Ela varia; o problema é a variabilidade disponível para detectar a variação.
+- [x] Porque a faixa de idade é restrita, o que reduz a correlação mesmo que a relação exista.
+  > **Correto!** Restringir a amplitude de x encolhe a covariância e atenua r — é a restrição da faixa.
+- [ ] Porque o coeficiente de Pearson exige normalidade das duas variáveis.
+  > **Incorreto.** Normalidade influencia testes e intervalos, não o valor de r.
+- [ ] Porque amostras de 20 a 40 anos são sempre pequenas.
+  > **Incorreto.** O tamanho da amostra é independente da faixa etária escolhida.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP10-10**
+```quizdown
+# Um gráfico mostra uma relação em U perfeita entre dose e efeito, com r = 0,05. Qual é a melhor conduta?
+- [x] Descrever a forma não linear e ajustar um modelo adequado, como um termo quadrático.
+  > **Correto!** O gráfico já mostrou a forma; o modelo precisa acomodá-la.
+- [ ] Concluir que não há relação entre dose e efeito.
+  > **Incorreto.** Há relação fortíssima; o que não há é relação linear.
+- [ ] Aplicar Spearman, que certamente detectará a relação.
+  > **Incorreto.** O Spearman também é próximo de zero: a ordem não é monótona, ela sobe e desce.
+- [ ] Refazer a coleta de dados, pois valores em U indicam erro.
+  > **Incorreto.** U é uma forma biológica comum (dose-resposta, hormese); não é erro.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP10-11**
+```quizdown
+# Em qual situação o coeficiente de Spearman é a escolha mais adequada?
+- [ ] Duas variáveis contínuas com relação linear e sem valores extremos.
+  > **Incorreto.** Nesse caso o Pearson usa melhor a informação de magnitude.
+- [ ] Quando se quer estimar quantas unidades y muda por unidade de x.
+  > **Incorreto.** Isso é a inclinação da regressão, não um coeficiente de correlação.
+- [ ] Quando há muitos dados e nenhum empate, para ganhar precisão.
+  > **Incorreto.** Com relação linear, Pearson é mais eficiente; Spearman descarta a magnitude.
+- [x] Estágio da doença (I a IV) e escore de qualidade de vida.
+  > **Correto!** Variável ordinal pede coeficiente baseado em postos.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP10-12**
+```quizdown
+# Um coeficiente de Spearman igual a -1,00 significa:
+- [ ] Correlação linear negativa perfeita entre os valores originais.
+  > **Incorreto.** Linear perfeita é a leitura do r de Pearson; o rho fala de ordem.
+- [x] Ordem perfeitamente invertida: quando x cresce, y sempre decresce.
+  > **Correto!** A relação é monótona decrescente, mesmo que a curva não seja uma reta.
+- [ ] Que houve erro, pois rho não pode ser negativo.
+  > **Incorreto.** rho varia de -1 a 1, como o Pearson.
+- [ ] Que a relação tem forma de U.
+  > **Incorreto.** Em U a ordem não é monótona, e o rho fica próximo de zero.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP10-13**
+```quizdown
+# Em um conjunto com um valor extremo muito influente, o que se espera ao comparar Pearson e Spearman?
+- [ ] Os dois se alteram na mesma proporção.
+  > **Incorreto.** O Spearman trabalha com postos e limita o efeito da magnitude do extremo.
+- [ ] O Spearman é mais afetado, porque usa posições.
+  > **Incorreto.** É o contrário: usar posições protege contra o valor extremo.
+- [ ] Os dois ficam iguais a zero automaticamente.
+  > **Incorreto.** Um extremo pode até aumentar o rho, se mantiver a ordem.
+- [x] O Pearson é muito afetado e o Spearman muda pouco.
+  > **Correto!** Por isso o rho é preferível quando não se pode excluir o extremo com segurança.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP10-14**
+```quizdown
+# O que é um confundidor em um estudo observacional?
+- [x] Uma terceira variável associada à exposição e ao desfecho, capaz de criar ou mascarar a associação.
+  > **Correto!** É a variável oculta que explica os dois lados e faz a associação parecer causal.
+- [ ] Uma variável medida com erro sistemático.
+  > **Incorreto.** Erro de medida é outro problema: ele atenua a correlação observada.
+- [ ] Um valor extremo que distorce a reta.
+  > **Incorreto.** Isso é uma observação influente, não um confundidor.
+- [ ] Um erro de digitação que inverte o sinal da correlação.
+  > **Incorreto.** Erro de digitação é erro de dados, não uma variável do estudo.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP10-15**
+```quizdown
+# A correlação entre consumo de café e câncer de pulmão cai de 0,80 para 0,05 depois do ajuste pelo tabagismo. Qual é a interpretação?
+- [ ] O café protege contra o câncer, pois a correlação diminuiu.
+  > **Incorreto.** Ajustar não inverte o efeito; remove o que a terceira variável explicava.
+- [ ] O ajuste eliminou a causalidade que existia.
+  > **Incorreto.** Não havia causalidade demonstrada; o ajuste mostrou que a associação era do fumo.
+- [x] A associação aparente era explicada pelo tabagismo: um caso clássico de confundimento.
+  > **Correto!** O fumo se associa ao café e ao câncer; controlado o fumo, sobra quase nada.
+- [ ] Houve erro no cálculo da correlação parcial.
+  > **Incorreto.** Esse é exatamente o resultado esperado quando o confundidor explica a associação.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP10-16**
+```quizdown
+# No paradoxo de Simpson, o tratamento B tem melhor taxa global de sucesso, mas o tratamento A é melhor em cada estrato de gravidade. Por que isso acontece?
+- [ ] Porque B é realmente superior e os estratos estão errados.
+  > **Incorreto.** O resultado estratificado é o que compara grupos semelhantes; ele é mais informativo.
+- [ ] Porque a taxa global sempre prevalece sobre a estratificada.
+  > **Incorreto.** A taxa global mistura gravidades e pode inverter a conclusão.
+- [ ] Porque houve erro de arredondamento nas porcentagens.
+  > **Incorreto.** A inversão é real e tem causa estrutural, não aritmética.
+- [x] Porque a distribuição de casos graves entre os grupos é desigual, e a média geral mistura estratos.
+  > **Correto!** A recebeu muito mais casos difíceis; a média global compara grupos que não são comparáveis.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP10-17**
+```quizdown
+# Em municípios, a correlação entre leitos por habitante e mortalidade é positiva. O que NÃO se pode concluir desse achado?
+- [ ] Que municípios maiores tendem a ter mais leitos e mais mortes.
+  > **Incorreto.** Isso é uma descrição plausível do padrão agregado e não é a conclusão indevida.
+- [ ] Que a unidade de análise do estudo é o município.
+  > **Incorreto.** Isso é justamente o que o enunciado informa.
+- [x] Que cada leito adicional aumenta o risco individual de um paciente morrer.
+  > **Correto!** É a falácia ecológica: o achado é sobre municípios, não sobre pacientes.
+- [ ] Que o coeficiente foi calculado sobre médias de grupos.
+  > **Incorreto.** É uma correlação ecológica, por definição calculada sobre agregados.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP10-18**
+```quizdown
+# Pacientes que consultam mais vezes têm pior controle glicêmico. Qual explicação é a mais plausível?
+- [ ] As consultas pioram o controle glicêmico.
+  > **Incorreto.** É a leitura causal direta, e a mais improvável clinicamente.
+- [x] A gravidade da doença leva a mais consultas e a pior controle ao mesmo tempo.
+  > **Correto!** A gravidade é confundidora e a direção temporal também aponta para causalidade reversa.
+- [ ] A correlação é espúria, fruto do acaso.
+  > **Incorreto.** O padrão é sistemático e tem explicação clínica; não é coincidência.
+- [ ] O controle glicêmico causa mais consultas e melhora o quadro.
+  > **Incorreto.** O controle ruim é que costuma gerar acompanhamento mais frequente.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP10-19**
+```quizdown
+# Um estudo testou 45 correlações e encontrou 4 com p < 0,05. Qual é a leitura mais adequada?
+- [x] Parte dos achados pode ser falso-positiva; é preciso corrigir para multiplicidade e replicar.
+  > **Correto!** Ajuste para múltiplas comparações e replicação separam sinal de ruído.
+- [ ] As quatro correlações são achados reais, pois p < 0,05.
+  > **Incorreto.** Com 45 testes a 5%, esperam-se cerca de dois falsos-positivos só por azar.
+- [ ] Nenhum dos achados tem valor, pois foram muitos testes.
+  > **Incorreto.** Podem existir achados reais; o problema é a inflação do erro tipo I.
+- [ ] Basta aumentar a amostra para que os quatro achados se confirmem.
+  > **Incorreto.** Mais dados aumentam a precisão, não transformam ruído em efeito.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP10-20**
+```quizdown
+# Um estudo transversal encontra r = 0,62 entre atividade física e saúde mental. Qual frase é adequada para o resumo?
+- [ ] A atividade física melhora a saúde mental.
+  > **Incorreto.** "Melhora" é verbo causal; o desenho transversal não permite essa conclusão.
+- [ ] A saúde mental é a causa da prática de atividade física.
+  > **Incorreto.** Também é causal, e no sentido inverso; nenhum dos dois é sustentado pelo desenho.
+- [x] Maior nível de atividade física está associado a melhor saúde mental, sem implicar causalidade.
+  > **Correto!** "Está associado" descreve o que foi medido, sem afirmar direção nem causa.
+- [ ] A relação é espúria só porque o estudo é transversal.
+  > **Incorreto.** Transversal não permite causalidade, mas não torna a associação falsa.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP10-21**
+```quizdown
+# Em uma regressão, a inclinação estimada foi 1,8 mg/dL por ano de idade. Como interpretar?
+- [ ] O valor inicial da glicemia é 1,8 mg/dL.
+  > **Incorreto.** O valor inicial é o intercepto; a inclinação descreve a mudança.
+- [x] Cada ano a mais está associado, em média, a 1,8 mg/dL a mais de glicemia.
+  > **Correto!** A inclinação tem unidade de y por unidade de x e descreve a mudança média.
+- [ ] 1,8% da variação da glicemia é explicada pela idade.
+  > **Incorreto.** A fração explicada é o R², que é outra conta.
+- [ ] A glicemia dobra a cada ano de idade.
+  > **Incorreto.** Dobrar seria crescimento multiplicativo, incompatível com uma reta.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP10-22**
+```quizdown
+# A reta ajustada é PAS = 93,4 + 0,77 × idade. Por que não se deve afirmar que um recém-nascido tem pressão de 93,4 mmHg?
+- [ ] Porque a inclinação está subestimada.
+  > **Incorreto.** A inclinação descreve a mudança por ano; o problema está no ponto x = 0.
+- [ ] Porque o R² é baixo e o modelo não serve.
+  > **Incorreto.** O R² é alto (0,978); a questão é a extrapolação, não o ajuste.
+- [ ] Porque pressão arterial não é uma variável quantitativa.
+  > **Incorreto.** É quantitativa e contínua; o problema é outro.
+- [x] Porque idade zero está fora da faixa observada e o intercepto é apenas uma âncora matemática.
+  > **Correto!** Intercepto só tem interpretação clínica quando x = 0 existe e faz sentido.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP10-23**
+```quizdown
+# Duas variáveis têm r = 0,80. Em qual situação a inclinação de y em função de x será maior?
+- [x] Quando o desvio padrão de y for maior que o de x.
+  > **Correto!** b1 = r · (sy/sx): inclinação grande exige sy grande em relação a sx.
+- [ ] Quando o desvio padrão de x for maior que o de y.
+  > **Incorreto.** Nesse caso a inclinação fica menor, pois sy/sx é pequeno.
+- [ ] Quando o tamanho da amostra for maior.
+  > **Incorreto.** n afeta a precisão, não o valor esperado da inclinação.
+- [ ] Quando o intercepto for igual a zero.
+  > **Incorreto.** O intercepto posiciona a reta; não altera a sua inclinação.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP10-24**
+```quizdown
+# Um modelo de regressão apresenta R² = 0,64. Qual é a interpretação correta?
+- [x] 64% da variação de y é explicada pela reta ajustada.
+  > **Correto!** É a fração da variância total de y que o modelo reproduz.
+- [ ] 64% das previsões do modelo estão corretas.
+  > **Incorreto.** R² não conta acertos; ele decompõe a variação do desfecho.
+- [ ] A correlação entre x e y é 0,64.
+  > **Incorreto.** A correlação é a raiz de R², em módulo: 0,80.
+- [ ] 64% dos pacientes estão acima da média.
+  > **Incorreto.** Isso descreveria a posição dos pontos, não a variação explicada.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP10-25**
+```quizdown
+# Qual é uma limitação conhecida do R²?
+- [ ] Só pode ser calculado em regressão linear simples.
+  > **Incorreto.** Ele existe em qualquer modelo com desfecho quantitativo.
+- [ ] Não pode ser obtido em softwares como o R.
+  > **Incorreto.** É uma das primeiras saídas de qualquer sumário de modelo.
+- [ ] É sempre menor que o valor de r.
+  > **Incorreto.** Em módulo, R² = r² é menor ou igual a |r| apenas quando |r| ≤ 1 — o que é sempre verdade, mas trivial.
+- [x] Cresce ao acrescentar variáveis, mesmo que elas não expliquem nada de real.
+  > **Correto!** Por isso, em modelos múltiplos, usa-se o R² ajustado e se valida fora da amostra.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP10-26**
+```quizdown
+# O gráfico de resíduos de uma regressão mostra um arco evidente. O que isso indica?
+- [ ] Que o modelo está adequado e os resíduos são aleatórios.
+  > **Incorreto.** Um arco é padrão sistemático, não aleatório.
+- [x] Que a relação não é linear e falta um termo curvo ou uma transformação.
+  > **Correto!** O resíduo guarda a forma que a reta não capturou.
+- [ ] Que há heterocedasticidade, mas a forma está correta.
+  > **Incorreto.** Heterocedasticidade é funil na dispersão, não arco na média.
+- [ ] Que o tamanho da amostra é insuficiente.
+  > **Incorreto.** O padrão apareceria com qualquer n; é problema de especificação.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP10-27**
+```quizdown
+# No gráfico de resíduos, a dispersão cresce à medida que x aumenta, formando um funil. Isso indica:
+- [ ] Linearidade perfeita.
+  > **Incorreto.** Linearidade se lê na média dos resíduos, não na dispersão.
+- [ ] Normalidade dos resíduos.
+  > **Incorreto.** Normalidade se avalia no QQ-plot ou no histograma dos resíduos.
+- [x] Heterocedasticidade: a variância dos resíduos não é constante.
+  > **Correto!** O funil viola a suposição de variância constante e afeta testes e intervalos.
+- [ ] Independência entre as observações.
+  > **Incorreto.** Independência se avalia pelo desenho e pela ordem de coleta.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP10-28**
+```quizdown
+# Um modelo ajustado com dados das semanas 1 a 8 prevê 445 metros para a semana 18. Qual é o problema dessa previsão?
+- [x] É extrapolação: não há dados além da semana 8 que sustentem a forma da relação.
+  > **Correto!** A reta continua matematicamente, mas a evidência empírica termina onde os dados terminam.
+- [ ] O R² é baixo, então a previsão é inválida.
+  > **Incorreto.** O R² é alto; o problema não é o ajuste dentro da faixa.
+- [ ] Modelos lineares não podem prever valores acima de 400.
+  > **Incorreto.** Não há limite numérico; há limite de evidência.
+- [ ] A previsão é válida porque a reta é infinita.
+  > **Incorreto.** A reta é infinita; a confiança nela, não.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP10-29**
+```quizdown
+# Por que o intervalo de previsão para um novo paciente é mais largo que o intervalo de confiança para a reta média?
+- [ ] Porque usa menos observações no cálculo.
+  > **Incorreto.** Os dois usam os mesmos n e o mesmo modelo.
+- [x] Porque soma a variabilidade individual do paciente à incerteza sobre a posição da reta.
+  > **Correto!** Prever um indivíduo é mais incerto do que estimar uma média.
+- [ ] Porque o nível de confiança escolhido é maior.
+  > **Incorreto.** É possível usar o mesmo nível; a diferença está na variância envolvida.
+- [ ] Porque o R² diminui quando se faz uma previsão.
+  > **Incorreto.** O R² é do modelo e não muda com a previsão.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP10-30**
+```quizdown
+# Qual relato de correlação traz as informações necessárias para o leitor julgar o achado?
+- [ ] "Houve correlação significativa entre as variáveis (p < 0,05)."
+  > **Incorreto.** Falta o coeficiente, o n, a direção e a inspeção gráfica.
+- [ ] "A correlação foi de 72%, confirmando a causalidade."
+  > **Incorreto.** r não é porcentagem e não confirma causalidade.
+- [x] "Correlação linear positiva forte (r = 0,72; IC 95% 0,58–0,82; n = 60), sem curvatura ou agrupamentos no gráfico."
+  > **Correto!** Coeficiente, direção, força, incerteza, n e inspeção gráfica: o leitor tem o que precisa.
+- [ ] "r = 0,72, portanto 72% dos pacientes melhoraram."
+  > **Incorreto.** r não mede proporção de pacientes que melhoraram.
 ```
 :::
 

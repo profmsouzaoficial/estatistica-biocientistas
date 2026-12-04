@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pearson e Spearman diante de formas diferentes</title>
+<style>
+html,body{margin:0;height:100%;background:transparent}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#334155;-webkit-font-smoothing:antialiased}
+.w-fm{--w-ink:#0b1220;--w-body:#334155;--w-muted:#64748b;--w-line:#e6ecf5;--w-teal:#0d9488;--w-amber:#d97706;--w-indigo:#4f46e5;
+  height:100%;box-sizing:border-box;display:flex;flex-direction:column;background:#fff;padding:10px 16px 8px;border-radius:14px;color:var(--w-body)}
+.w-fm svg{flex:1 1 auto;min-height:0;width:100%;display:block}
+.w-fm .w-top,.w-fm .w-bot{flex:0 0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.w-fm .w-tag{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--w-teal)}
+.w-fm .w-hint{font-size:14px;color:var(--w-muted)}
+.w-fm .w-bot{margin-top:4px}
+.w-fm .w-btn{font:inherit;font-size:12px;font-weight:600;padding:4px 11px;border-radius:999px;border:1px solid var(--w-line);background:#f8fafc;color:var(--w-ink);cursor:pointer}
+.w-fm .w-btn:hover{background:#eef2f8}
+.w-fm .w-btn.on{background:#0d9488;border-color:#0d9488;color:#fff}
+.w-fm .w-grid{stroke:#eef2f8;stroke-width:1}
+.w-fm .w-ax{stroke:#cbd5e1;stroke-width:1.2}
+.w-fm .w-tick{fill:#94a3b8;font-size:13.5px;font-family:inherit}
+.w-fm .w-axis{fill:#94a3b8;font-size:16px;font-family:inherit;font-style:italic}
+.w-fm .w-dot{fill:#0d9488;stroke:#fff;stroke-width:1.4;opacity:.85}
+.w-fm .w-ols{stroke:#94a3b8;stroke-width:2;stroke-dasharray:5 5}
+.w-fm .w-lab{fill:#64748b;font-size:13.5px;font-family:inherit;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+.w-fm .w-num{font-size:40px;font-weight:800;font-family:inherit;font-variant-numeric:tabular-nums}
+.w-fm .w-bar{fill:#eef2f8}
+.w-fm .w-bar-r{fill:#0d9488}
+.w-fm .w-bar-s{fill:#4f46e5}
+.w-fm .w-note{fill:#334155;font-size:15px;font-family:inherit}
+.w-fm .w-sep{stroke:#e6ecf5;stroke-width:1}
+
+@media (max-width: 720px){
+  .w-fm .w-hint{display:none}
+  .w-fm .w-tag{font-size:10.5px}
+  .w-fm .w-btn{font-size:10.5px;padding:3px 8px}
+  .w-fm .w-range{font-size:11px}
+  .w-fm .w-top{gap:6px}
+  .w-fm .w-bot{gap:5px}
+}
+</style>
+</head>
+<body>
+<div class="w-fm">
+  <div class="w-top">
+    <span class="w-tag">Forma × coeficiente</span>
+    <span class="w-hint">45 pontos &middot; Pearson mede reta; Spearman mede ordem</span>
+  </div>
+  <svg viewBox="0 0 1000 386" role="img" aria-label="Comparação entre Pearson e Spearman para diferentes formas de relação"></svg>
+  <div class="w-bot">
+    <button class="w-btn on" data-f="linear">reta</button>
+    <button class="w-btn" data-f="exp">monótona</button>
+    <button class="w-btn" data-f="u">parábola</button>
+    <button class="w-btn" data-f="circulo">círculo</button>
+    <button class="w-btn" data-f="grupos">grupos</button>
+    <button class="w-btn" data-f="degraus">degraus</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var host = document.querySelector('.w-fm'); if (!host) return;
+  var NS = 'http://www.w3.org/2000/svg';
+  function mk(t, a, p) { var e = document.createElementNS(NS, t); for (var k in (a || {})) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+  function tx(p, x, y, s, cls, extra) { var e = mk('text', Object.assign({ x: x, y: y, 'class': cls || '' }, extra || {}), p); e.textContent = s; return e; }
+  var svg = host.querySelector('svg');
+
+  var X0 = 62, Y0 = 20, W = 560, H = 330;
+  function px(v) { return X0 + W * v / 100; }
+  function py(v) { return Y0 + H - H * v / 100; }
+  for (var i = 0; i <= 100; i += 20) {
+    mk('line', { x1: px(i), x2: px(i), y1: py(0), y2: py(100), 'class': 'w-grid' }, svg);
+    mk('line', { x1: px(0), x2: px(100), y1: py(i), y2: py(i), 'class': 'w-grid' }, svg);
+    if (i % 40 === 0) { tx(svg, px(i), py(0) + 16, String(i), 'w-tick', { 'text-anchor': 'middle' }); tx(svg, px(0) - 8, py(i) + 4, String(i), 'w-tick', { 'text-anchor': 'end' }); }
+  }
+  mk('line', { x1: px(0), x2: px(100), y1: py(0), y2: py(0), 'class': 'w-ax' }, svg);
+  mk('line', { x1: px(0), x2: px(0), y1: py(0), y2: py(100), 'class': 'w-ax' }, svg);
+  tx(svg, px(100) + 10, py(0) + 4, 'x', 'w-axis');
+  tx(svg, px(0) - 4, py(100) - 8, 'y', 'w-axis', { 'text-anchor': 'middle' });
+
+  var gLine = mk('g', {}, svg), gPts = mk('g', {}, svg);
+  var ols = mk('line', { 'class': 'w-ols' }, gLine);
+
+  var RX = 680;
+  tx(svg, RX, 30, 'Pearson · r', 'w-lab');
+  var nR = tx(svg, RX, 66, '0,00', 'w-num');
+  nR.setAttribute('fill', '#0d9488');
+  mk('rect', { x: RX, y: 78, width: 290, height: 8, rx: 4, 'class': 'w-bar' }, svg);
+  var barR = mk('rect', { x: RX, y: 78, width: 0, height: 8, rx: 4, 'class': 'w-bar-r' }, svg);
+
+  tx(svg, RX, 122, 'Spearman · rho', 'w-lab');
+  var nS = tx(svg, RX, 158, '0,00', 'w-num');
+  nS.setAttribute('fill', '#4f46e5');
+  mk('rect', { x: RX, y: 170, width: 290, height: 8, rx: 4, 'class': 'w-bar' }, svg);
+  var barS = mk('rect', { x: RX, y: 170, width: 0, height: 8, rx: 4, 'class': 'w-bar-s' }, svg);
+
+  mk('line', { x1: RX, x2: 970, y1: 200, y2: 200, 'class': 'w-sep' }, svg);
+  tx(svg, RX, 224, 'o que está acontecendo', 'w-lab');
+  var l1 = tx(svg, RX, 248, '', 'w-note'), l2 = tx(svg, RX, 268, '', 'w-note'),
+      l3 = tx(svg, RX, 288, '', 'w-note'), l4 = tx(svg, RX, 308, '', 'w-note');
+
+  function fmt(v) { return v.toFixed(2).replace('.', ',').replace('-', '\u2212'); }
+  function pearson(a, b) {
+    var n = a.length, ma = 0, mb = 0, i;
+    for (i = 0; i < n; i++) { ma += a[i]; mb += b[i]; } ma /= n; mb /= n;
+    var sab = 0, saa = 0, sbb = 0;
+    for (i = 0; i < n; i++) { var da = a[i] - ma, db = b[i] - mb; saa += da * da; sbb += db * db; sab += da * db; }
+    return sab / Math.sqrt(saa * sbb);
+  }
+  function postos(v) {
+    var idx = v.map(function (x, i) { return i; }).sort(function (i, j) { return v[i] - v[j]; });
+    var r = new Array(v.length), i = 0;
+    while (i < idx.length) {
+      var j = i; while (j + 1 < idx.length && v[idx[j + 1]] === v[idx[i]]) j++;
+      var media = (i + j) / 2 + 1;
+      for (var k = i; k <= j; k++) r[idx[k]] = media;
+      i = j + 1;
+    }
+    return r;
+  }
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+
+  function gerar(f) {
+    var p = [], i;
+    if (f === 'linear') { for (i = 0; i < 45; i++) { var x = rnd(4, 96); p.push([x, 12 + .72 * x + rnd(-7, 7)]); } }
+    else if (f === 'exp') { for (i = 0; i < 45; i++) { var x2 = rnd(2, 98); p.push([x2, 6 + 78 * Math.pow(x2 / 100, 2.3) + rnd(-3, 3)]); } }
+    else if (f === 'u') { for (i = 0; i < 45; i++) { var x3 = rnd(4, 96); p.push([x3, 18 + .017 * Math.pow(x3 - 50, 2) + rnd(-4, 4)]); } }
+    else if (f === 'circulo') { for (i = 0; i < 45; i++) { var t = rnd(0, Math.PI * 2); p.push([50 + 38 * Math.cos(t) + rnd(-1.5, 1.5), 50 + 38 * Math.sin(t) + rnd(-1.5, 1.5)]); } }
+    else if (f === 'grupos') { for (i = 0; i < 22; i++) p.push([rnd(8, 30), rnd(15, 38)]); for (i = 0; i < 23; i++) p.push([rnd(65, 92), rnd(60, 88)]); }
+    else { var passo = [10, 22, 34, 46, 58, 70, 82, 94]; for (i = 0; i < 45; i++) { var g = Math.floor(Math.random() * 8); p.push([rnd(g * 12 + 2, g * 12 + 13), passo[g] + rnd(-2, 2)]); } }
+    return p;
+  }
+
+  var TEXTOS = {
+    linear: ['A relação é reta, então r e ρ', 'concordam: os dois medem a mesma', 'coisa, de ângulos diferentes.', ''],
+    exp: ['A curva é monótona: sempre cresce,', 'mas não em linha reta. O r fica abaixo', 'de 1; o ρ chega perto de 1 — ele só', 'precisa da ordem, não da reta.'],
+    u: ['A parábola tem relação fortíssima,', 'mas não linear: quem sobe, desce.', 'r ≈ 0 e ρ ≈ 0 — nenhum dos dois', 'descreve a forma em U.'],
+    circulo: ['No círculo, cada x tem dois y.', 'Não há direção: r ≈ 0 e ρ ≈ 0.', 'O gráfico mostra o que o número esconde.'],
+    grupos: ['Dois grupos separados: r alto', 'sem nenhuma relação dentro de', 'cada grupo. É o confundimento', 'disfarçado de correlação.'],
+    degraus: ['Variável ordinal com empates:', 'ρ usa os postos e lida bem com isso.', 'O r é aceitável aqui, mas o ρ é o', 'coeficiente mais adequado.']
+  };
+
+  function desenhar(p) {
+    gPts.textContent = '';
+    p.forEach(function (q) {
+      mk('circle', { cx: px(q[0]), cy: py(q[1]), r: 4.4, 'class': 'w-dot' }, gPts);
+    });
+    var xs = p.map(function (q) { return q[0]; }), ys = p.map(function (q) { return q[1]; });
+    var r = pearson(xs, ys), rho = pearson(postos(xs), postos(ys));
+    // reta de mínimos quadrados
+    var n = xs.length, mx = 0, my = 0, sxy = 0, sxx = 0, k;
+    for (k = 0; k < n; k++) { mx += xs[k]; my += ys[k]; } mx /= n; my /= n;
+    for (k = 0; k < n; k++) { sxy += (xs[k] - mx) * (ys[k] - my); sxx += (xs[k] - mx) * (xs[k] - mx); }
+    var b1 = sxy / sxx, b0 = my - b1 * mx;
+    ols.setAttribute('x1', px(0)); ols.setAttribute('y1', py(b0));
+    ols.setAttribute('x2', px(100)); ols.setAttribute('y2', py(b0 + 100 * b1));
+    ols.style.display = (Math.abs(b1) > 40) ? 'none' : '';
+
+    nR.textContent = fmt(r); nS.textContent = fmt(rho);
+    barR.setAttribute('width', (Math.abs(r) * 290).toFixed(1));
+    barS.setAttribute('width', (Math.abs(rho) * 290).toFixed(1));
+    return { r: r, rho: rho };
+  }
+
+  var atual = 'linear';
+  function trocar(f) {
+    atual = f;
+    desenhar(gerar(f));
+    var t = TEXTOS[f];
+    l1.textContent = t[0]; l2.textContent = t[1]; l3.textContent = t[2]; l4.textContent = t[3] || '';
+    host.querySelectorAll('[data-f]').forEach(function (b) { b.classList.toggle('on', b.dataset.f === f); });
+  }
+
+  host.querySelectorAll('[data-f]').forEach(function (b) {
+    b.addEventListener('click', function () { trocar(b.dataset.f); });
+  });
+
+  // Permite abrir já em uma forma: formas-r.html?f=u
+  var q = new URLSearchParams(location.search).get('f');
+  trocar(['linear', 'exp', 'u', 'circulo', 'grupos', 'degraus'].indexOf(q) >= 0 ? q : 'linear');
+})();
+</script>
+
+</body>
+</html>

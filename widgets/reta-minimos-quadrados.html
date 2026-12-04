@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mínimos quadrados: encontre a reta que minimiza os resíduos</title>
+<style>
+html,body{margin:0;height:100%;background:transparent}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#334155;-webkit-font-smoothing:antialiased}
+.w-mq{--w-ink:#0b1220;--w-body:#334155;--w-muted:#64748b;--w-line:#e6ecf5;--w-teal:#0d9488;--w-amber:#d97706;--w-indigo:#4f46e5;
+  height:100%;box-sizing:border-box;display:flex;flex-direction:column;background:#fff;padding:10px 16px 8px;border-radius:14px;color:var(--w-body)}
+.w-mq svg{flex:1 1 auto;min-height:0;width:100%;display:block;touch-action:none}
+.w-mq .w-top,.w-mq .w-bot{flex:0 0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.w-mq .w-tag{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--w-teal)}
+.w-mq .w-hint{font-size:14px;color:var(--w-muted)}
+.w-mq .w-bot{margin-top:4px}
+.w-mq .w-btn{font:inherit;font-size:12px;font-weight:600;padding:4px 11px;border-radius:999px;border:1px solid var(--w-line);background:#f8fafc;color:var(--w-ink);cursor:pointer}
+.w-mq .w-btn:hover{background:#eef2f8}
+.w-mq .w-btn.on{background:#0d9488;border-color:#0d9488;color:#fff}
+.w-mq .w-grid{stroke:#eef2f8;stroke-width:1}
+.w-mq .w-ax{stroke:#cbd5e1;stroke-width:1.2}
+.w-mq .w-tick{fill:#94a3b8;font-size:13.5px;font-family:inherit}
+.w-mq .w-axis{fill:#94a3b8;font-size:15px;font-family:inherit;font-style:italic}
+.w-mq .w-dot{fill:#0d9488;stroke:#fff;stroke-width:1.6}
+.w-mq .w-line{stroke:#4f46e5;stroke-width:2.6;stroke-linecap:round;opacity:.9}
+.w-mq .w-res{stroke:#d97706;stroke-width:2;stroke-dasharray:3 3;opacity:.75}
+.w-mq .w-h{fill:#fff;stroke:#4f46e5;stroke-width:2.4;cursor:ns-resize}
+.w-mq .w-lab{fill:#64748b;font-size:13.5px;font-family:inherit;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+.w-mq .w-big{font-size:38px;font-weight:800;font-family:inherit;font-variant-numeric:tabular-nums;fill:#0b1220}
+.w-mq .w-st{fill:#334155;font-size:15px;font-family:inherit;font-variant-numeric:tabular-nums}
+.w-mq .w-note{fill:#64748b;font-size:14px;font-family:inherit}
+.w-mq .w-sep{stroke:#e6ecf5;stroke-width:1}
+.w-mq .w-bar{fill:#eef2f8}
+.w-mq .w-bar2{fill:#0d9488}
+
+@media (max-width: 720px){
+  .w-mq .w-hint{display:none}
+  .w-mq .w-tag{font-size:10.5px}
+  .w-mq .w-btn{font-size:10.5px;padding:3px 8px}
+  .w-mq .w-range{font-size:11px}
+  .w-mq .w-top{gap:6px}
+  .w-mq .w-bot{gap:5px}
+}
+</style>
+</head>
+<body>
+<div class="w-mq">
+  <div class="w-top">
+    <span class="w-tag">Mínimos quadrados</span>
+    <span class="w-hint">arraste as alças da reta &middot; o computador procura o menor SSR</span>
+  </div>
+  <svg viewBox="0 0 1000 380" role="img" aria-label="Reta ajustável sobre dados de reabilitação e soma dos quadrados dos resíduos"></svg>
+  <div class="w-bot">
+    <button class="w-btn on" id="wRes" type="button">ver resíduos</button>
+    <button class="w-btn" id="wFit" type="button">ajustar</button>
+    <button class="w-btn" id="wRnd" type="button">↻ novos dados</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var host = document.querySelector('.w-mq'); if (!host) return;
+  var NS = 'http://www.w3.org/2000/svg';
+  function mk(t, a, p) { var e = document.createElementNS(NS, t); for (var k in (a || {})) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+  function tx(p, x, y, s, cls, extra) { var e = mk('text', Object.assign({ x: x, y: y, 'class': cls || '' }, extra || {}), p); e.textContent = s; return e; }
+  var svg = host.querySelector('svg');
+
+  var X0 = 70, Y0 = 22, W = 540, H = 318;
+  var XMIN = 0, XMAX = 9, YMIN = 280, YMAX = 360;
+  function px(v) { return X0 + W * (v - XMIN) / (XMAX - XMIN); }
+  function py(v) { return Y0 + H - H * (v - YMIN) / (YMAX - YMIN); }
+
+  for (var v = 1; v <= 8; v++) {
+    mk('line', { x1: px(v), x2: px(v), y1: py(YMIN), y2: py(YMAX), 'class': 'w-grid' }, svg);
+    tx(svg, px(v), py(YMIN) + 16, String(v), 'w-tick', { 'text-anchor': 'middle' });
+  }
+  for (v = 290; v <= 350; v += 20) {
+    mk('line', { x1: px(XMIN), x2: px(XMAX), y1: py(v), y2: py(v), 'class': 'w-grid' }, svg);
+    tx(svg, px(XMIN) - 8, py(v) + 4, String(v), 'w-tick', { 'text-anchor': 'end' });
+  }
+  mk('line', { x1: px(XMIN), x2: px(XMAX), y1: py(YMIN), y2: py(YMIN), 'class': 'w-ax' }, svg);
+  mk('line', { x1: px(XMIN), x2: px(XMIN), y1: py(YMIN), y2: py(YMAX), 'class': 'w-ax' }, svg);
+  tx(svg, px((XMIN + XMAX) / 2), py(YMIN) + 34, 'semanas de reabilitação', 'w-axis', { 'text-anchor': 'middle' });
+  tx(svg, px(XMIN) - 52, py((YMIN + YMAX) / 2), 'metros no TC6', 'w-axis', { 'text-anchor': 'middle', transform: 'rotate(-90 ' + (px(XMIN) - 52) + ' ' + py((YMIN + YMAX) / 2) + ')' });
+
+  var gRes = mk('g', {}, svg), gLine = mk('g', {}, svg), gPts = mk('g', {}, svg);
+  var linha = mk('line', { 'class': 'w-line' }, gLine);
+  var hL = mk('circle', { r: 8, 'class': 'w-h' }, gLine);
+  var hR = mk('circle', { r: 8, 'class': 'w-h' }, gLine);
+
+  var RX = 660;
+  tx(svg, RX, 30, 'soma dos quadrados dos resíduos', 'w-lab');
+  var nSSR = tx(svg, RX, 68, '0', 'w-big');
+  var nMin = tx(svg, RX, 90, 'mínimo possível: —', 'w-note');
+  mk('line', { x1: RX, x2: 978, y1: 104, y2: 104, 'class': 'w-sep' }, svg);
+  var eq = tx(svg, RX, 128, 'y = 0,00 + 0,00x', 'w-st');
+  var r2 = tx(svg, RX, 150, 'R² = 0,00', 'w-st');
+  tx(svg, RX, 182, 'variação explicada', 'w-lab');
+  mk('rect', { x: RX, y: 192, width: 300, height: 8, rx: 4, 'class': 'w-bar' }, svg);
+  var bar = mk('rect', { x: RX, y: 192, width: 0, height: 8, rx: 4, 'class': 'w-bar2' }, svg);
+  mk('line', { x1: RX, x2: 978, y1: 216, y2: 216, 'class': 'w-sep' }, svg);
+  tx(svg, RX, 240, 'a lição', 'w-lab');
+  var l1 = tx(svg, RX, 262, 'A reta de mínimos quadrados é a que', 'w-note');
+  var l2 = tx(svg, RX, 280, 'deixa a soma dos quadrados menor.', 'w-note');
+  var l3 = tx(svg, RX, 298, 'Quadrado = penaliza o erro grande.', 'w-note');
+
+  var dados = [], dots = [], res = [], a = 296, b = 5.2, iniciado = false;
+  var N = 16;
+
+  function gerar() {
+    dados = []; dots.forEach(function (d) { d.remove(); }); dots = [];
+    for (var i = 0; i < N; i++) {
+      var x = 1 + (i % 8) + (i < 8 ? 0 : 0.14);
+      var y = 292 + 6.3 * x + (Math.random() - .5) * 11;
+      dados.push([x, y]);
+      dots.push(mk('circle', { cx: px(x), cy: py(y), r: 5, 'class': 'w-dot' }, gPts));
+    }
+    dados.sort(function (p, q) { return p[0] - q[0]; });
+    ols();
+  }
+
+  function calcReta() {
+    var n = dados.length, mx = 0, my = 0, i;
+    for (i = 0; i < n; i++) { mx += dados[i][0]; my += dados[i][1]; } mx /= n; my /= n;
+    var sxy = 0, sxx = 0, syy = 0;
+    for (i = 0; i < n; i++) {
+      var dx = dados[i][0] - mx, dy = dados[i][1] - my;
+      sxy += dx * dy; sxx += dx * dx; syy += dy * dy;
+    }
+    var bb = sxy / sxx, aa = my - bb * mx;
+    var ssr = 0;
+    for (i = 0; i < n; i++) { var e = dados[i][1] - (aa + bb * dados[i][0]); ssr += e * e; }
+    return { a: aa, b: bb, ssr: ssr, sst: syy };
+  }
+  var otimo = { a: 0, b: 0, ssr: 0, sst: 0 };
+  function ols() { otimo = calcReta(); }
+
+  function ssrDe(aa, bb) {
+    var s = 0;
+    for (var i = 0; i < dados.length; i++) { var e = dados[i][1] - (aa + bb * dados[i][0]); s += e * e; }
+    return s;
+  }
+
+  var verRes = true;
+  function desenhar() {
+    gRes.textContent = '';
+    var ssr = ssrDe(a, b);
+    dados.forEach(function (q) {
+      var yhat = a + b * q[0];
+      if (verRes) mk('line', { x1: px(q[0]), y1: py(q[1]), x2: px(q[0]), y2: py(yhat), 'class': 'w-res' }, gRes);
+    });
+    linha.setAttribute('x1', px(XMIN)); linha.setAttribute('y1', py(a + b * XMIN));
+    linha.setAttribute('x2', px(XMAX)); linha.setAttribute('y2', py(a + b * XMAX));
+    hL.setAttribute('cx', px(1)); hL.setAttribute('cy', py(a + b * 1));
+    hR.setAttribute('cx', px(8)); hR.setAttribute('cy', py(a + b * 8));
+
+    nSSR.textContent = Math.round(ssr).toLocaleString('pt-BR');
+    nMin.textContent = 'mínimo possível: ' + Math.round(otimo.ssr).toLocaleString('pt-BR');
+    var m1 = function(v){ return Math.abs(v).toFixed(2).replace('.', ','); };
+    eq.textContent = 'y = ' + a.toFixed(1).replace('.', ',').replace('-', '\u2212')
+      + (b < 0 ? ' \u2212 ' : ' + ') + m1(b) + 'x';
+    var rq = Math.max(0, 1 - ssr / otimo.sst);
+    r2.textContent = 'R² = ' + rq.toFixed(3).replace('.', ',').replace('-', '\u2212');
+    bar.setAttribute('width', (Math.max(0, Math.min(1, rq)) * 300).toFixed(1));
+    l3.textContent = ssr <= otimo.ssr + 1 ? 'Agora sim: nenhuma reta erra menos.' : 'Quadrado = penaliza o erro grande.';
+    l3.setAttribute('fill', ssr <= otimo.ssr + 1 ? '#0d9488' : '#64748b');
+  }
+
+  var alvo = null;
+  function paraY(ev) {
+    var r = svg.getBoundingClientRect();
+    var y = (ev.clientY - r.top) * 380 / r.height;
+    return YMIN + (py(YMIN) - y) * (YMAX - YMIN) / H;
+  }
+  hL.addEventListener('pointerdown', function (ev) { alvo = 'L'; svg.setPointerCapture(ev.pointerId); ev.preventDefault(); });
+  hR.addEventListener('pointerdown', function (ev) { alvo = 'R'; svg.setPointerCapture(ev.pointerId); ev.preventDefault(); });
+  svg.addEventListener('pointermove', function (ev) {
+    if (!alvo) return;
+    var y = paraY(ev);
+    if (alvo === 'L') a = y - b;
+    else b = (y - a) / 8;
+    b = Math.max(-8, Math.min(18, b));
+    desenhar();
+  });
+  svg.addEventListener('pointerup', function () { alvo = null; });
+  svg.addEventListener('pointercancel', function () { alvo = null; });
+
+  function animarPara(a1, b1) {
+    var a0 = a, b0 = b, t0 = performance.now();
+    function passo(t) {
+      var u = Math.min(1, (t - t0) / 650), e = 1 - Math.pow(1 - u, 3);
+      a = a0 + (a1 - a0) * e; b = b0 + (b1 - b0) * e;
+      desenhar();
+      if (u < 1) requestAnimationFrame(passo);
+    }
+    requestAnimationFrame(passo);
+  }
+
+  document.getElementById('wFit').addEventListener('click', function () {
+    ols(); animarPara(otimo.a, otimo.b);
+  });
+  document.getElementById('wRes').addEventListener('click', function () {
+    verRes = !verRes; this.classList.toggle('on', verRes); desenhar();
+  });
+  document.getElementById('wRnd').addEventListener('click', function () {
+    gerar(); a = 300; b = 2.5; ols(); desenhar();
+  });
+
+  gerar();
+  a = 300; b = 2.5;
+  desenhar();
+})();
+</script>
+
+</body>
+</html>

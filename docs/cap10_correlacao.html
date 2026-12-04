@@ -616,7 +616,7 @@ globalThis.qwebrCustomizedWebROptions = {
 };
 
 // Store cell data
-globalThis.qwebrCellDetails = [{"code":"# Semana do programa e distância no TC6 (metros)\nsemana <- c(1, 2, 3, 4, 5, 6, 7, 8)\nmetros <- c(295, 308, 302, 321, 318, 334, 328, 345)\n\n# 1. Sempre comece pelo gráfico\nplot(semana, metros, pch = 19, col = \"#0d9488\")\n\n# 2. Correlação de Pearson e seu teste\ncor(semana, metros)\ncor.test(semana, metros)\n\n# 3. A reta de regressão\najuste <- lm(metros ~ semana)\ncoef(ajuste)\nsummary(ajuste)$r.squared\n\n# 4. Previsão para a semana 10 (extrapolação!)\npredict(ajuste, data.frame(semana = 10))","id":1,"options":{"autorun":"false","classes":"","comment":"","context":"interactive","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","fig-cap":"","fig-height":5,"fig-width":7,"label":"unnamed-chunk-1","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","warning":"true"}}];
+globalThis.qwebrCellDetails = [{"code":"# Semana do programa e distância no TC6 (metros)\nsemana <- c(1, 2, 3, 4, 5, 6, 7, 8)\nmetros <- c(295, 308, 302, 321, 318, 334, 328, 345)\n\n# 1. Sempre comece pelo gráfico\nplot(semana, metros, pch = 19, col = \"#0d9488\")\n\n# 2. Correlação de Pearson e seu teste\ncor(semana, metros)\ncor.test(semana, metros)\n\n# 3. Spearman, para comparar\ncor(semana, metros, method = \"spearman\")\n\n# 4. A reta de regressão\najuste <- lm(metros ~ semana)\ncoef(ajuste)\nsummary(ajuste)$r.squared\n\n# 5. Resíduos: o que a reta deixou de fora\nplot(ajuste$fitted.values, ajuste$residuals, pch = 19)\nabline(h = 0, lty = 2)\n\n# 6. Previsão para a semana 10 (extrapolação!)\npredict(ajuste, data.frame(semana = 10), interval = \"prediction\")","id":1,"options":{"autorun":"false","classes":"","comment":"","context":"interactive","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","fig-cap":"","fig-height":5,"fig-width":7,"label":"unnamed-chunk-1","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","warning":"true"}},{"code":"set.seed(1)\nfumo   <- rbinom(200, 1, 0.45)          # confundidor\ncafe   <- 1 + 4 * fumo + rnorm(200)     # café depende do fumo\ncancer <- 10 + 6 * fumo + rnorm(200)    # câncer depende do fumo\ncor(cafe, cancer)                        # r aparente, alto\n\n# correlação parcial: removendo o efeito do fumo\ncor(resid(lm(cafe ~ fumo)), resid(lm(cancer ~ fumo)))","id":2,"options":{"autorun":"false","classes":"","comment":"","context":"interactive","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","fig-cap":"","fig-height":5,"fig-width":7,"label":"unnamed-chunk-2","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","warning":"true"}}];
 
 </script>
 <script type="module">
@@ -2021,17 +2021,53 @@ window.Quarto = {
     <h2 id="toc-title">Índice</h2>
    
   <ul>
-  <li><a href="#sempre-comece-pelo-gráfico" id="toc-sempre-comece-pelo-gráfico" class="nav-link active" data-scroll-target="#sempre-comece-pelo-gráfico"><span class="header-section-number">10.1</span> Sempre comece pelo gráfico</a></li>
-  <li><a href="#o-coeficiente-de-correlação-de-pearson" id="toc-o-coeficiente-de-correlação-de-pearson" class="nav-link" data-scroll-target="#o-coeficiente-de-correlação-de-pearson"><span class="header-section-number">10.2</span> O coeficiente de correlação de Pearson</a></li>
-  <li><a href="#quando-a-relação-não-é-linear-spearman" id="toc-quando-a-relação-não-é-linear-spearman" class="nav-link" data-scroll-target="#quando-a-relação-não-é-linear-spearman"><span class="header-section-number">10.3</span> Quando a relação não é linear: Spearman</a></li>
-  <li><a href="#correlação-não-é-causalidade" id="toc-correlação-não-é-causalidade" class="nav-link" data-scroll-target="#correlação-não-é-causalidade"><span class="header-section-number">10.4</span> Correlação não é causalidade</a></li>
-  <li><a href="#a-regressão-linear-simples" id="toc-a-regressão-linear-simples" class="nav-link" data-scroll-target="#a-regressão-linear-simples"><span class="header-section-number">10.5</span> A regressão linear simples</a></li>
-  <li><a href="#correlação-e-regressão-a-mesma-informação" id="toc-correlação-e-regressão-a-mesma-informação" class="nav-link" data-scroll-target="#correlação-e-regressão-a-mesma-informação"><span class="header-section-number">10.6</span> Correlação e regressão: a mesma informação?</a></li>
-  <li><a href="#resíduos-e-diagnóstico" id="toc-resíduos-e-diagnóstico" class="nav-link" data-scroll-target="#resíduos-e-diagnóstico"><span class="header-section-number">10.7</span> Resíduos e diagnóstico</a></li>
-  <li><a href="#previsão-e-extrapolação" id="toc-previsão-e-extrapolação" class="nav-link" data-scroll-target="#previsão-e-extrapolação"><span class="header-section-number">10.8</span> Previsão e extrapolação</a></li>
-  <li><a href="#prática-interativa-correlação-e-regressão-no-r" id="toc-prática-interativa-correlação-e-regressão-no-r" class="nav-link" data-scroll-target="#prática-interativa-correlação-e-regressão-no-r"><span class="header-section-number">10.9</span> Prática Interativa: correlação e regressão no R</a></li>
-  <li><a href="#o-que-levar-deste-capítulo" id="toc-o-que-levar-deste-capítulo" class="nav-link" data-scroll-target="#o-que-levar-deste-capítulo"><span class="header-section-number">10.10</span> O que levar deste capítulo</a></li>
-  <li><a href="#exercícios-de-fixação" id="toc-exercícios-de-fixação" class="nav-link" data-scroll-target="#exercícios-de-fixação"><span class="header-section-number">10.11</span> 🧠 Exercícios de fixação</a></li>
+  <li><a href="#duas-variáveis-uma-pergunta" id="toc-duas-variáveis-uma-pergunta" class="nav-link active" data-scroll-target="#duas-variáveis-uma-pergunta"><span class="header-section-number">10.1</span> Duas variáveis, uma pergunta</a></li>
+  <li><a href="#sempre-comece-pelo-gráfico" id="toc-sempre-comece-pelo-gráfico" class="nav-link" data-scroll-target="#sempre-comece-pelo-gráfico"><span class="header-section-number">10.2</span> Sempre comece pelo gráfico</a></li>
+  <li><a href="#a-anatomia-de-um-diagrama-de-dispersão" id="toc-a-anatomia-de-um-diagrama-de-dispersão" class="nav-link" data-scroll-target="#a-anatomia-de-um-diagrama-de-dispersão"><span class="header-section-number">10.3</span> A anatomia de um diagrama de dispersão</a></li>
+  <li><a href="#a-covariância-a-ideia-antes-da-fórmula" id="toc-a-covariância-a-ideia-antes-da-fórmula" class="nav-link" data-scroll-target="#a-covariância-a-ideia-antes-da-fórmula"><span class="header-section-number">10.4</span> A covariância: a ideia antes da fórmula</a></li>
+  <li><a href="#o-coeficiente-de-pearson-termo-a-termo" id="toc-o-coeficiente-de-pearson-termo-a-termo" class="nav-link" data-scroll-target="#o-coeficiente-de-pearson-termo-a-termo"><span class="header-section-number">10.5</span> O coeficiente de Pearson, termo a termo</a>
+  <ul class="collapse">
+  <li><a href="#a-conta-em-seis-pacientes" id="toc-a-conta-em-seis-pacientes" class="nav-link" data-scroll-target="#a-conta-em-seis-pacientes"><span class="header-section-number">10.5.1</span> A conta em seis pacientes</a></li>
+  <li><a href="#as-propriedades-que-você-precisa-saber-de-cor" id="toc-as-propriedades-que-você-precisa-saber-de-cor" class="nav-link" data-scroll-target="#as-propriedades-que-você-precisa-saber-de-cor"><span class="header-section-number">10.5.2</span> As propriedades que você precisa saber de cor</a></li>
+  <li><a href="#como-ler-o-valor-de-r" id="toc-como-ler-o-valor-de-r" class="nav-link" data-scroll-target="#como-ler-o-valor-de-r"><span class="header-section-number">10.5.3</span> Como ler o valor de <span class="math inline">\(r\)</span></a></li>
+  <li><a href="#mão-na-massa-arraste-os-pontos" id="toc-mão-na-massa-arraste-os-pontos" class="nav-link" data-scroll-target="#mão-na-massa-arraste-os-pontos"><span class="header-section-number">10.5.4</span> Mão na massa: arraste os pontos</a></li>
+  </ul></li>
+  <li><a href="#o-que-o-r-não-vê" id="toc-o-que-o-r-não-vê" class="nav-link" data-scroll-target="#o-que-o-r-não-vê"><span class="header-section-number">10.6</span> O que o <span class="math inline">\(r\)</span> não vê</a>
+  <ul class="collapse">
+  <li><a href="#curvatura" id="toc-curvatura" class="nav-link" data-scroll-target="#curvatura"><span class="header-section-number">10.6.1</span> Curvatura</a></li>
+  <li><a href="#um-único-ponto" id="toc-um-único-ponto" class="nav-link" data-scroll-target="#um-único-ponto"><span class="header-section-number">10.6.2</span> Um único ponto</a></li>
+  <li><a href="#faixa-restrita" id="toc-faixa-restrita" class="nav-link" data-scroll-target="#faixa-restrita"><span class="header-section-number">10.6.3</span> Faixa restrita</a></li>
+  <li><a href="#agrupamentos" id="toc-agrupamentos" class="nav-link" data-scroll-target="#agrupamentos"><span class="header-section-number">10.6.4</span> Agrupamentos</a></li>
+  <li><a href="#r-0-não-é-independência" id="toc-r-0-não-é-independência" class="nav-link" data-scroll-target="#r-0-não-é-independência"><span class="header-section-number">10.6.5</span> <span class="math inline">\(r = 0\)</span> não é independência</a></li>
+  </ul></li>
+  <li><a href="#spearman-quando-a-relação-é-monótona-não-reta" id="toc-spearman-quando-a-relação-é-monótona-não-reta" class="nav-link" data-scroll-target="#spearman-quando-a-relação-é-monótona-não-reta"><span class="header-section-number">10.7</span> Spearman: quando a relação é monótona, não reta</a>
+  <ul class="collapse">
+  <li><a href="#um-exemplo-com-seis-pacientes" id="toc-um-exemplo-com-seis-pacientes" class="nav-link" data-scroll-target="#um-exemplo-com-seis-pacientes"><span class="header-section-number">10.7.1</span> Um exemplo com seis pacientes</a></li>
+  <li><a href="#pearson-ou-spearman" id="toc-pearson-ou-spearman" class="nav-link" data-scroll-target="#pearson-ou-spearman"><span class="header-section-number">10.7.2</span> Pearson ou Spearman?</a></li>
+  </ul></li>
+  <li><a href="#correlação-não-é-causalidade" id="toc-correlação-não-é-causalidade" class="nav-link" data-scroll-target="#correlação-não-é-causalidade"><span class="header-section-number">10.8</span> Correlação não é causalidade</a>
+  <ul class="collapse">
+  <li><a href="#o-confundidor-ao-vivo" id="toc-o-confundidor-ao-vivo" class="nav-link" data-scroll-target="#o-confundidor-ao-vivo"><span class="header-section-number">10.8.1</span> O confundidor, ao vivo</a></li>
+  <li><a href="#a-falácia-ecológica" id="toc-a-falácia-ecológica" class="nav-link" data-scroll-target="#a-falácia-ecológica"><span class="header-section-number">10.8.2</span> A falácia ecológica</a></li>
+  <li><a href="#como-chegar-mais-perto-da-causa" id="toc-como-chegar-mais-perto-da-causa" class="nav-link" data-scroll-target="#como-chegar-mais-perto-da-causa"><span class="header-section-number">10.8.3</span> Como chegar mais perto da causa</a></li>
+  </ul></li>
+  <li><a href="#a-reta-quando-a-pergunta-é-quanto" id="toc-a-reta-quando-a-pergunta-é-quanto" class="nav-link" data-scroll-target="#a-reta-quando-a-pergunta-é-quanto"><span class="header-section-number">10.9</span> A reta: quando a pergunta é “quanto”</a>
+  <ul class="collapse">
+  <li><a href="#a-conta-nos-mesmos-seis-pacientes" id="toc-a-conta-nos-mesmos-seis-pacientes" class="nav-link" data-scroll-target="#a-conta-nos-mesmos-seis-pacientes"><span class="header-section-number">10.9.1</span> A conta nos mesmos seis pacientes</a></li>
+  <li><a href="#mão-na-massa-encontre-a-reta" id="toc-mão-na-massa-encontre-a-reta" class="nav-link" data-scroll-target="#mão-na-massa-encontre-a-reta"><span class="header-section-number">10.9.2</span> Mão na massa: encontre a reta</a></li>
+  <li><a href="#correlação-e-regressão-não-são-a-mesma-coisa" id="toc-correlação-e-regressão-não-são-a-mesma-coisa" class="nav-link" data-scroll-target="#correlação-e-regressão-não-são-a-mesma-coisa"><span class="header-section-number">10.9.3</span> Correlação e regressão não são a mesma coisa</a></li>
+  </ul></li>
+  <li><a href="#r2-a-parte-da-história-que-a-reta-explica" id="toc-r2-a-parte-da-história-que-a-reta-explica" class="nav-link" data-scroll-target="#r2-a-parte-da-história-que-a-reta-explica"><span class="header-section-number">10.10</span> <span class="math inline">\(R^2\)</span>: a parte da história que a reta explica</a></li>
+  <li><a href="#resíduos-o-que-a-reta-deixou-de-fora" id="toc-resíduos-o-que-a-reta-deixou-de-fora" class="nav-link" data-scroll-target="#resíduos-o-que-a-reta-deixou-de-fora"><span class="header-section-number">10.11</span> Resíduos: o que a reta deixou de fora</a></li>
+  <li><a href="#previsão-dentro-e-fora-da-faixa" id="toc-previsão-dentro-e-fora-da-faixa" class="nav-link" data-scroll-target="#previsão-dentro-e-fora-da-faixa"><span class="header-section-number">10.12</span> Previsão: dentro e fora da faixa</a></li>
+  <li><a href="#três-armadilhas-de-quem-lê-correlações-na-literatura" id="toc-três-armadilhas-de-quem-lê-correlações-na-literatura" class="nav-link" data-scroll-target="#três-armadilhas-de-quem-lê-correlações-na-literatura"><span class="header-section-number">10.13</span> Três armadilhas de quem lê correlações na literatura</a></li>
+  <li><a href="#como-relatar-uma-correlação" id="toc-como-relatar-uma-correlação" class="nav-link" data-scroll-target="#como-relatar-uma-correlação"><span class="header-section-number">10.14</span> Como relatar uma correlação</a></li>
+  <li><a href="#prática-interativa-correlação-e-regressão-no-r" id="toc-prática-interativa-correlação-e-regressão-no-r" class="nav-link" data-scroll-target="#prática-interativa-correlação-e-regressão-no-r"><span class="header-section-number">10.15</span> Prática Interativa: correlação e regressão no R</a>
+  <ul class="collapse">
+  <li><a href="#experimento-2-fabricando-um-confundidor" id="toc-experimento-2-fabricando-um-confundidor" class="nav-link" data-scroll-target="#experimento-2-fabricando-um-confundidor"><span class="header-section-number">10.15.1</span> Experimento 2: fabricando um confundidor</a></li>
+  </ul></li>
+  <li><a href="#o-que-levar-deste-capítulo" id="toc-o-que-levar-deste-capítulo" class="nav-link" data-scroll-target="#o-que-levar-deste-capítulo"><span class="header-section-number">10.16</span> O que levar deste capítulo</a></li>
+  <li><a href="#exercícios-de-fixação" id="toc-exercícios-de-fixação" class="nav-link" data-scroll-target="#exercícios-de-fixação"><span class="header-section-number">10.17</span> 🧠 Exercícios de fixação</a></li>
   </ul>
 </nav>
     </div>
@@ -2342,12 +2378,75 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
 
 
 <p><a href="slides/aula10_correlacao/index.html" class="deck-btn" target="_blank">▶ Abrir apresentação</a></p>
-<p>“Essas duas variáveis estão correlacionadas” é provavelmente a frase mais repetida — e mais mal usada — da análise de dados em saúde. Ela costuma vir acompanhada de gráficos, de um número entre -1 e 1 e, com frequência, de uma conclusão causal que os dados não sustentam.</p>
+<p>“Essas duas variáveis estão correlacionadas” é provavelmente a frase mais repetida — e mais mal usada — da análise de dados em saúde. Ela costuma vir acompanhada de um gráfico, de um número entre <span class="math inline">\(-1\)</span> e <span class="math inline">\(1\)</span> e, com frequência, de uma conclusão causal que os dados não sustentam.</p>
 <p>Este capítulo apresenta as duas ferramentas que medem relação entre variáveis: a <strong>correlação</strong>, que quantifica o quanto duas variáveis caminham juntas, e a <strong>regressão</strong>, que descreve como uma variável muda em função da outra. Elas respondem perguntas diferentes, e confundi-las é a origem de boa parte dos erros de interpretação <span class="citation" data-cites="triola2017">(<a href="referencias.html#ref-triola2017" role="doc-biblioref">Triola 2017</a>)</span>.</p>
-<section id="sempre-comece-pelo-gráfico" class="level2" data-number="10.1">
-<h2 data-number="10.1" class="anchored" data-anchor-id="sempre-comece-pelo-gráfico"><span class="header-section-number">10.1</span> Sempre comece pelo gráfico</h2>
-<p>Antes de qualquer número, olhe os dados. Em 1973, o estatístico Francis Anscombe montou quatro conjuntos de dados com médias, variâncias e correlações praticamente idênticas — e formas completamente diferentes no gráfico. Um deles era uma reta limpa; outro, uma curva evidente; outro tinha um único ponto extremo que sustentava toda a correlação.</p>
-<p>A lição permanece: <strong>o coeficiente de correlação é cego para a forma da relação</strong>. Só o diagrama de dispersão revela se a relação é linear, se há curvatura, se existem agrupamentos ou valores extremos.</p>
+<section id="duas-variáveis-uma-pergunta" class="level2" data-number="10.1">
+<h2 data-number="10.1" class="anchored" data-anchor-id="duas-variáveis-uma-pergunta"><span class="header-section-number">10.1</span> Duas variáveis, uma pergunta</h2>
+<p>Imagine uma planilha com duas colunas: hemoglobina (g/dL) e hematócrito (%). A primeira pergunta que alguém faz é <em>elas andam juntas?</em>; a segunda, quase sempre, é <em>posso concluir que uma causa a outra?</em>. A primeira tem resposta numérica e rápida. A segunda quase nunca tem — e nenhum coeficiente a responde sozinho.</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>O que este capítulo entrega
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Calcular e interpretar</strong> o coeficiente de Pearson e o de Spearman.</li>
+<li><strong>Reconhecer quando o número mente</strong>: curvatura, extremos, faixa restrita, agrupamentos.</li>
+<li><strong>Separar associação de causa</strong>: confundimento, coincidência e causalidade reversa.</li>
+<li><strong>Ajustar e ler uma reta</strong> de regressão, com <span class="math inline">\(R^2\)</span>, resíduos e o limite da extrapolação.</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="sempre-comece-pelo-gráfico" class="level2" data-number="10.2">
+<h2 data-number="10.2" class="anchored" data-anchor-id="sempre-comece-pelo-gráfico"><span class="header-section-number">10.2</span> Sempre comece pelo gráfico</h2>
+<p>Em 1973, Francis Anscombe publicou um artigo com uma provocação simples: quatro conjuntos de dados com médias, variâncias e correlações praticamente idênticas — e formas completamente diferentes no gráfico <span class="citation" data-cites="anscombe1973">(<a href="referencias.html#ref-anscombe1973" role="doc-biblioref">Anscombe 1973</a>)</span>.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Conjunto</th>
+<th style="text-align: right;">Média de <span class="math inline">\(x\)</span></th>
+<th style="text-align: right;">Média de <span class="math inline">\(y\)</span></th>
+<th style="text-align: right;">Variância de <span class="math inline">\(x\)</span></th>
+<th style="text-align: right;">Variância de <span class="math inline">\(y\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(r\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">I, II, III e IV</td>
+<td style="text-align: right;">9,00</td>
+<td style="text-align: right;">7,50</td>
+<td style="text-align: right;">11,00</td>
+<td style="text-align: right;">4,13</td>
+<td style="text-align: right;">0,816</td>
+</tr>
+</tbody>
+</table>
+<p>Os quatro conjuntos são <strong>numericamente indistinguíveis</strong> por essas estatísticas. No gráfico, são quatro histórias:</p>
+<ul>
+<li><strong>I</strong> — uma reta limpa, com ruído pequeno.</li>
+<li><strong>II</strong> — uma parábola evidente: a relação existe, mas não é linear.</li>
+<li><strong>III</strong> — dez pontos quase alinhados e um ponto extremo que sustenta tudo.</li>
+<li><strong>IV</strong> — uma coluna vertical de pontos e um único ponto distante, que decide a reta.</li>
+</ul>
+<iframe class="w-frame" src="widgets/anscombe-quatro.html" title="Quarteto de Anscombe: quatro conjuntos com o mesmo r e formas diferentes" loading="lazy">
+</iframe>
+<p class="small">
+Clique em cada painel para ler o resumo e use <em>mostrar a reta</em>. Repare que o <span class="math inline">\(r\)</span> exibido é o mesmo nos quatro — e que a reta só descreve bem o primeiro.
+</p>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -2358,199 +2457,1315 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Correlação calculada sem inspeção visual é um número sem contexto. Plote primeiro, calcule depois — sempre.</p>
+<p>Correlação calculada sem inspeção visual é um número sem contexto. <strong>Plote primeiro, calcule depois</strong> — sempre. O gráfico não é ilustração do resultado: é parte da análise.</p>
 </div>
 </div>
 </section>
-<section id="o-coeficiente-de-correlação-de-pearson" class="level2" data-number="10.2">
-<h2 data-number="10.2" class="anchored" data-anchor-id="o-coeficiente-de-correlação-de-pearson"><span class="header-section-number">10.2</span> O coeficiente de correlação de Pearson</h2>
-<p>O coeficiente de Pearson, representado por <span class="math inline">\(r\)</span>, mede a <strong>intensidade e a direção da relação linear</strong> entre duas variáveis quantitativas:</p>
-<p><span class="math display">\[r = \frac{\sum_{i=1}^{n}(x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum_{i=1}^{n}(x_i - \bar{x})^2} \cdot \sqrt{\sum_{i=1}^{n}(y_i - \bar{y})^2}}\]</span></p>
-<p>Ele varia sempre entre <span class="math inline">\(-1\)</span> e <span class="math inline">\(1\)</span>:</p>
+<section id="a-anatomia-de-um-diagrama-de-dispersão" class="level2" data-number="10.3">
+<h2 data-number="10.3" class="anchored" data-anchor-id="a-anatomia-de-um-diagrama-de-dispersão"><span class="header-section-number">10.3</span> A anatomia de um diagrama de dispersão</h2>
+<p>Antes de calcular qualquer coeficiente, olhe o gráfico com cinco perguntas na cabeça. Cada uma decide algo.</p>
+<ol type="1">
+<li><strong>Direção.</strong> Os pontos sobem, descem ou não vão a lugar algum? Isso antecipa o sinal de <span class="math inline">\(r\)</span>.</li>
+<li><strong>Forma.</strong> É uma faixa reta? Uma curva? Um U? Um círculo? Só a primeira justifica Pearson.</li>
+<li><strong>Força.</strong> A nuvem é estreita ou dispersa? É o que <span class="math inline">\(r\)</span> vai medir — se a forma permitir.</li>
+<li><strong>Valores extremos.</strong> Existe um ponto isolado, longe da nuvem? Ele pode ser erro de digitação, paciente atípico ou a descoberta mais importante do estudo.</li>
+<li><strong>Agrupamentos.</strong> Há dois ou três blocos separados? Eles podem ser dois hospitais, dois turnos, dois sexos — e a “correlação” pode ser só a diferença entre eles.</li>
+</ol>
 <table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
 <thead>
 <tr class="header">
-<th>Valor de <span class="math inline">\(r\)</span></th>
-<th>Interpretação</th>
+<th style="text-align: left;">O que você vê</th>
+<th style="text-align: left;">O que isso pede</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><span class="math inline">\(r = 1\)</span></td>
-<td>relação linear positiva perfeita</td>
+<td style="text-align: left;">Faixa reta e estreita</td>
+<td style="text-align: left;">Pearson é adequado; siga para a reta</td>
 </tr>
 <tr class="even">
-<td><span class="math inline">\(r &gt; 0\)</span></td>
-<td>as duas variáveis crescem juntas</td>
+<td style="text-align: left;">Curva monótona (sempre sobe ou sempre desce)</td>
+<td style="text-align: left;">Spearman descreve melhor que Pearson</td>
 </tr>
 <tr class="odd">
-<td><span class="math inline">\(r = 0\)</span></td>
-<td>nenhuma relação <strong>linear</strong> (pode haver relação não linear)</td>
+<td style="text-align: left;">U, círculo ou onda</td>
+<td style="text-align: left;">Nenhum coeficiente linear descreve; descreva a forma</td>
 </tr>
 <tr class="even">
-<td><span class="math inline">\(r &lt; 0\)</span></td>
-<td>quando uma cresce, a outra cai</td>
+<td style="text-align: left;">Um ponto muito distante</td>
+<td style="text-align: left;">Investigue o ponto antes de calcular qualquer coisa</td>
 </tr>
 <tr class="odd">
-<td><span class="math inline">\(r = -1\)</span></td>
-<td>relação linear negativa perfeita</td>
+<td style="text-align: left;">Dois blocos separados</td>
+<td style="text-align: left;">Analise por grupo; suspeite de confundimento</td>
 </tr>
 </tbody>
 </table>
-<p>Três limitações precisam estar sempre em mente:</p>
-<ol type="1">
-<li><strong><span class="math inline">\(r\)</span> só detecta relação linear.</strong> Uma relação em U perfeita pode ter <span class="math inline">\(r\)</span> próximo de zero.</li>
-<li><strong><span class="math inline">\(r\)</span> é sensível a valores extremos.</strong> Um único ponto discrepante pode levar <span class="math inline">\(r\)</span> de 0,2 para 0,9.</li>
-<li><strong><span class="math inline">\(r\)</span> não distingue causa de consequência.</strong> Ele é simétrico: a correlação entre <span class="math inline">\(X\)</span> e <span class="math inline">\(Y\)</span> é idêntica à correlação entre <span class="math inline">\(Y\)</span> e <span class="math inline">\(X\)</span>.</li>
-</ol>
+<p class="small">
+Cada ponto do gráfico é uma unidade de análise — em geral, um paciente. Se cada linha da planilha é um dente, um olho ou uma medida repetida, o <span class="math inline">\(n\)</span> do gráfico não é o <span class="math inline">\(n\)</span> do estudo (releia o capítulo 4).
+</p>
 </section>
-<section id="quando-a-relação-não-é-linear-spearman" class="level2" data-number="10.3">
-<h2 data-number="10.3" class="anchored" data-anchor-id="quando-a-relação-não-é-linear-spearman"><span class="header-section-number">10.3</span> Quando a relação não é linear: Spearman</h2>
-<p>Se a relação é monótona mas não linear — cresce sempre, mas em curva —, ou se as variáveis são ordinais, usa-se o coeficiente de <strong>Spearman</strong>, que é simplesmente o Pearson calculado sobre os <strong>postos</strong> (a ordem) dos valores, e não sobre os valores em si.</p>
-<p><em>Exemplo:</em> relacionar o estágio de uma doença (leve, moderado, grave) com um escore de qualidade de vida. Spearman respeita a ordem sem exigir que a distância entre as categorias seja igual.</p>
-</section>
-<section id="correlação-não-é-causalidade" class="level2" data-number="10.4">
-<h2 data-number="10.4" class="anchored" data-anchor-id="correlação-não-é-causalidade"><span class="header-section-number">10.4</span> Correlação não é causalidade</h2>
-<p>Esta é a advertência mais importante do capítulo.</p>
-<p>Duas variáveis podem se mover juntas por pelo menos quatro motivos:</p>
-<ul>
-<li><strong><span class="math inline">\(X\)</span> causa <span class="math inline">\(Y\)</span></strong> — a dose do fármaco causa a queda da pressão.</li>
-<li><strong><span class="math inline">\(Y\)</span> causa <span class="math inline">\(X\)</span></strong> — a causalidade corre no sentido inverso ao imaginado.</li>
-<li><strong>Uma terceira variável causa as duas</strong> — confundimento. O consumo de café se associa a câncer de pulmão porque o tabagismo causa as duas coisas.</li>
-<li><strong>Coincidência</strong> — com variáveis suficientes, sempre existe alguma correlação alta por acaso.</li>
-</ul>
-<p>Nenhum coeficiente de correlação, por si só, distingue esses quatro cenários. Para sustentar causalidade são necessários desenho adequado — intervenção, aleatorização, controle de confundidores —, e não um <span class="math inline">\(r\)</span> alto.</p>
-</section>
-<section id="a-regressão-linear-simples" class="level2" data-number="10.5">
-<h2 data-number="10.5" class="anchored" data-anchor-id="a-regressão-linear-simples"><span class="header-section-number">10.5</span> A regressão linear simples</h2>
-<p>Enquanto a correlação mede a <strong>força</strong> da relação, a regressão descreve a <strong>forma</strong> dela e permite prever valores:</p>
-<p><span class="math display">\[y = \beta_0 + \beta_1 x + \varepsilon\]</span></p>
-<ul>
-<li><span class="math inline">\(\beta_0\)</span> é o <strong>intercepto</strong> — o valor previsto de <span class="math inline">\(y\)</span> quando <span class="math inline">\(x = 0\)</span>.</li>
-<li><span class="math inline">\(\beta_1\)</span> é a <strong>inclinação</strong> — quanto <span class="math inline">\(y\)</span> muda, em média, para cada unidade a mais em <span class="math inline">\(x\)</span>.</li>
-<li><span class="math inline">\(\varepsilon\)</span> é o erro aleatório, como no capítulo 7.</li>
-</ul>
-<p>O coeficiente <span class="math inline">\(\beta_1\)</span> é a peça interpretativa central. Dizer que <span class="math inline">\(\beta_1 = 6{,}46\)</span> metros por semana é uma afirmação clínica: a cada semana de programa, a distância percorrida aumenta, em média, 6,46 metros.</p>
-<div class="callout callout-style-default callout-important callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Importante</span>Cuidado com o intercepto
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>O intercepto só tem significado quando <span class="math inline">\(x = 0\)</span> é um valor possível e relevante. Num modelo de distância percorrida em função da semana, o intercepto estima o desempenho na semana zero — que pode não existir, se o programa começa na semana 1. Não interprete <span class="math inline">\(\beta_0\)</span> fora do intervalo observado dos dados.</p>
-</div>
-</div>
-</section>
-<section id="correlação-e-regressão-a-mesma-informação" class="level2" data-number="10.6">
-<h2 data-number="10.6" class="anchored" data-anchor-id="correlação-e-regressão-a-mesma-informação"><span class="header-section-number">10.6</span> Correlação e regressão: a mesma informação?</h2>
-<p>Na regressão linear simples, existe uma relação exata:</p>
-<p><span class="math display">\[R^2 = r^2\]</span></p>
-<p>Ou seja, o coeficiente de determinação é o quadrado do coeficiente de Pearson. Um <span class="math inline">\(r = 0{,}94\)</span> corresponde a <span class="math inline">\(R^2 = 0{,}89\)</span>: 89% da variabilidade do desfecho é explicada pela reta.</p>
-<p>Mas as duas ferramentas respondem perguntas distintas. A correlação é simétrica e não estabelece direção. A regressão <strong>impõe uma direção</strong> — escolhe quem é resposta e quem é preditor — e produz uma equação utilizável para previsão.</p>
-</section>
-<section id="resíduos-e-diagnóstico" class="level2" data-number="10.7">
-<h2 data-number="10.7" class="anchored" data-anchor-id="resíduos-e-diagnóstico"><span class="header-section-number">10.7</span> Resíduos e diagnóstico</h2>
-<p>Como em qualquer modelo, a regressão precisa ser checada. Os resíduos (<span class="math inline">\(e_i = y_i - \hat{y}_i\)</span>) devem se distribuir aleatoriamente em torno de zero, sem padrão.</p>
-<p>Um resíduo grande e isolado merece investigação: pode ser erro de digitação, pode ser um paciente atípico — e, em ambos os casos, influencia desproporcionalmente a reta. Vale rodar a análise com e sem o ponto para ver o quanto as conclusões mudam.</p>
-</section>
-<section id="previsão-e-extrapolação" class="level2" data-number="10.8">
-<h2 data-number="10.8" class="anchored" data-anchor-id="previsão-e-extrapolação"><span class="header-section-number">10.8</span> Previsão e extrapolação</h2>
-<p>A reta ajustada permite prever <span class="math inline">\(y\)</span> para novos valores de <span class="math inline">\(x\)</span> <strong>dentro do intervalo observado</strong>. Fora dele, a previsão é extrapolação — e extrapolar é exatamente o que produziu os 299 dias de internação do capítulo 7.</p>
+<section id="a-covariância-a-ideia-antes-da-fórmula" class="level2" data-number="10.4">
+<h2 data-number="10.4" class="anchored" data-anchor-id="a-covariância-a-ideia-antes-da-fórmula"><span class="header-section-number">10.4</span> A covariância: a ideia antes da fórmula</h2>
+<p>O coeficiente de Pearson nasce de uma ideia geométrica simples: <strong>duas variáveis caminham juntas quando, em média, os desvios de uma acompanham os desvios da outra</strong>.</p>
+<p>Marque no gráfico o ponto médio <span class="math inline">\((\bar{x}, \bar{y})\)</span> — o centroide. Ele divide o plano em quatro quadrantes. Para cada paciente, multiplique o desvio em <span class="math inline">\(x\)</span> pelo desvio em <span class="math inline">\(y\)</span>:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Quadrante</th>
+<th style="text-align: center;"><span class="math inline">\(x - \bar{x}\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(y - \bar{y}\)</span></th>
+<th style="text-align: center;">Produto</th>
+<th style="text-align: left;">Leitura</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Superior direito</td>
+<td style="text-align: center;"><span class="math inline">\(+\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(+\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(+\)</span></td>
+<td style="text-align: left;">acima da média nos dois</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Inferior esquerdo</td>
+<td style="text-align: center;"><span class="math inline">\(-\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(+\)</span></td>
+<td style="text-align: left;">abaixo da média nos dois</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Superior esquerdo</td>
+<td style="text-align: center;"><span class="math inline">\(-\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(+\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-\)</span></td>
+<td style="text-align: left;">abaixo em <span class="math inline">\(x\)</span>, acima em <span class="math inline">\(y\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Inferior direito</td>
+<td style="text-align: center;"><span class="math inline">\(+\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-\)</span></td>
+<td style="text-align: left;">acima em <span class="math inline">\(x\)</span>, abaixo em <span class="math inline">\(y\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>Se a maioria dos produtos é positiva, os pontos se concentram na diagonal principal e a relação é positiva. Se a maioria é negativa, eles se concentram na diagonal secundária e a relação é negativa. Se os sinais se equilibram, o resultado se anula.</p>
+<p>A média desses produtos é a <strong>covariância</strong>:</p>
+<p><span class="math display">\[\text{cov}(x,y) = \frac{\sum_{i=1}^{n}(x_i-\bar{x})(y_i-\bar{y})}{n-1}\]</span></p>
+<p>O denominador <span class="math inline">\(n-1\)</span> tem a mesma razão de sempre: os desvios são medidos a partir de médias estimadas, e isso gasta um grau de liberdade (capítulo 4).</p>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Aviso</span>O limite da previsão
+<span class="screen-reader-only">Aviso</span>O problema da covariância
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Nenhum modelo avisa quando você saiu da região em que foi treinado. A responsabilidade é do pesquisador: verifique sempre se o valor de <span class="math inline">\(x\)</span> para o qual você quer prever está dentro da faixa de dados que sustentou o ajuste.</p>
+<p>A covariância tem <strong>unidade</strong>: mmHg × anos, g/dL × %, e por aí vai. Se você medir a pressão em cmH₂O em vez de mmHg, a covariância muda de valor sem que nada tenha mudado nos pacientes.</p>
+<p>Ela também cresce com a escala: multiplicar <span class="math inline">\(x\)</span> por 10 multiplica a covariância por 10. Por isso ela não serve como medida de força — serve como <strong>ingrediente</strong>.</p>
 </div>
 </div>
 </section>
-<section id="prática-interativa-correlação-e-regressão-no-r" class="level2" data-number="10.9">
-<h2 data-number="10.9" class="anchored" data-anchor-id="prática-interativa-correlação-e-regressão-no-r"><span class="header-section-number">10.9</span> Prática Interativa: correlação e regressão no R</h2>
+<section id="o-coeficiente-de-pearson-termo-a-termo" class="level2" data-number="10.5">
+<h2 data-number="10.5" class="anchored" data-anchor-id="o-coeficiente-de-pearson-termo-a-termo"><span class="header-section-number">10.5</span> O coeficiente de Pearson, termo a termo</h2>
+<p>A solução é dividir a covariância pelo produto dos desvios padrão. O resultado é o coeficiente de correlação de Pearson, <span class="math inline">\(r\)</span> <span class="citation" data-cites="pearson1895">(<a href="referencias.html#ref-pearson1895" role="doc-biblioref">Pearson 1895</a>)</span>:</p>
+<p><span class="math display">\[r = \frac{\text{cov}(x,y)}{s_x \cdot s_y} = \frac{\sum_{i=1}^{n}(x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum_{i=1}^{n}(x_i - \bar{x})^2} \cdot \sqrt{\sum_{i=1}^{n}(y_i - \bar{y})^2}}\]</span></p>
+<p>O numerador mede <strong>quanto as duas variáveis se movem juntas</strong>. O denominador mede <strong>o máximo que elas poderiam se mover juntas</strong> — é o produto das dispersões individuais. <span class="math inline">\(r\)</span> é, literalmente, uma razão entre o que aconteceu e o que poderia acontecer no máximo.</p>
+<section id="a-conta-em-seis-pacientes" class="level3" data-number="10.5.1">
+<h3 data-number="10.5.1" class="anchored" data-anchor-id="a-conta-em-seis-pacientes"><span class="header-section-number">10.5.1</span> A conta em seis pacientes</h3>
+<p>Seis pacientes hipotéticos, com idade (anos) e pressão arterial sistólica (mmHg):</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Paciente</th>
+<th style="text-align: right;"><span class="math inline">\(x\)</span> (idade)</th>
+<th style="text-align: right;"><span class="math inline">\(y\)</span> (PAS)</th>
+<th style="text-align: right;"><span class="math inline">\(x - \bar{x}\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(y - \bar{y}\)</span></th>
+<th style="text-align: right;"><span class="math inline">\((x-\bar{x})(y-\bar{y})\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">118</td>
+<td style="text-align: right;">−21,67</td>
+<td style="text-align: right;">−15,33</td>
+<td style="text-align: right;">332,2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">124</td>
+<td style="text-align: right;">−11,67</td>
+<td style="text-align: right;">−9,33</td>
+<td style="text-align: right;">108,9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">130</td>
+<td style="text-align: right;">−1,67</td>
+<td style="text-align: right;">−3,33</td>
+<td style="text-align: right;">5,6</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">4</td>
+<td style="text-align: right;">55</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">3,33</td>
+<td style="text-align: right;">2,67</td>
+<td style="text-align: right;">8,9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">5</td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;">142</td>
+<td style="text-align: right;">13,33</td>
+<td style="text-align: right;">8,67</td>
+<td style="text-align: right;">115,6</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">6</td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">150</td>
+<td style="text-align: right;">18,33</td>
+<td style="text-align: right;">16,67</td>
+<td style="text-align: right;">305,6</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Soma</strong></td>
+<td style="text-align: right;"><strong>310</strong></td>
+<td style="text-align: right;"><strong>800</strong></td>
+<td style="text-align: right;"><strong>0</strong></td>
+<td style="text-align: right;"><strong>0</strong></td>
+<td style="text-align: right;"><strong>876,8</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Com <span class="math inline">\(\bar{x} = 51{,}67\)</span> e <span class="math inline">\(\bar{y} = 133{,}33\)</span>:</p>
+<p><span class="math display">\[\sum (x-\bar{x})^2 = 1.133{,}2 \qquad \sum (y-\bar{y})^2 = 693{,}3\]</span></p>
+<p><span class="math display">\[r = \frac{876{,}8}{\sqrt{1.133{,}2}\cdot\sqrt{693{,}3}} = \frac{876{,}8}{33{,}66 \cdot 26{,}33} = \frac{876{,}8}{886{,}4} = 0{,}989\]</span></p>
+<p class="small">
+Confira duas coisas na tabela: a soma dos desvios é sempre zero (por construção) e todos os produtos são positivos — por isso <span class="math inline">\(r\)</span> está perto de 1.
+</p>
+</section>
+<section id="as-propriedades-que-você-precisa-saber-de-cor" class="level3" data-number="10.5.2">
+<h3 data-number="10.5.2" class="anchored" data-anchor-id="as-propriedades-que-você-precisa-saber-de-cor"><span class="header-section-number">10.5.2</span> As propriedades que você precisa saber de cor</h3>
+<div class="incremental">
+<ul class="incremental">
+<li><strong>Não tem unidade.</strong> Não é “mmHg por ano”: é um número puro.</li>
+<li><strong>É simétrico.</strong> <span class="math inline">\(r(x,y) = r(y,x)\)</span>. A fórmula não distingue quem é causa e quem é consequência.</li>
+<li><strong>Está sempre entre <span class="math inline">\(-1\)</span> e <span class="math inline">\(1\)</span>.</strong> Fora desse intervalo, houve erro de conta.</li>
+<li><strong>Não muda se você troca a escala.</strong> Medir altura em centímetros ou metros não altera <span class="math inline">\(r\)</span>; inverter o eixo (de “anos de estudo” para “analfabetismo”) troca o sinal, não a força.</li>
+<li><strong>Não é porcentagem.</strong> <span class="math inline">\(r = 0{,}5\)</span> não significa “50% de relação”. Quem se lê em porcentagem é <span class="math inline">\(r^2\)</span>.</li>
+</ul>
+</div>
+</section>
+<section id="como-ler-o-valor-de-r" class="level3" data-number="10.5.3">
+<h3 data-number="10.5.3" class="anchored" data-anchor-id="como-ler-o-valor-de-r"><span class="header-section-number">10.5.3</span> Como ler o valor de <span class="math inline">\(r\)</span></h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"><span class="math inline">\(\vert r\vert\)</span></th>
+<th style="text-align: left;">Leitura usual</th>
+<th style="text-align: left;">Cuidado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">0 a 0,1</td>
+<td style="text-align: left;">praticamente nula</td>
+<td style="text-align: left;">pode haver relação não linear forte</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">0,1 a 0,3</td>
+<td style="text-align: left;">fraca</td>
+<td style="text-align: left;">em saúde, muitas relações reais são assim</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">0,3 a 0,5</td>
+<td style="text-align: left;">moderada</td>
+<td style="text-align: left;">já é achado relevante em epidemiologia</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">0,5 a 0,7</td>
+<td style="text-align: left;">forte</td>
+<td style="text-align: left;">exige gráfico para confirmar linearidade</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">0,7 a 0,9</td>
+<td style="text-align: left;">muito forte</td>
+<td style="text-align: left;">desconfie de variáveis derivadas uma da outra</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">0,9 a 1,0</td>
+<td style="text-align: left;">quase determinística</td>
+<td style="text-align: left;">em biologia, é raro fora de medidas do mesmo fenômeno</td>
+</tr>
+</tbody>
+</table>
+<p class="small">
+As faixas são convenção didática, não lei. Em ensaios clínicos, <span class="math inline">\(r = 0{,}3\)</span> entre dois métodos de medida já é motivo de artigo; em laboratório, <span class="math inline">\(r = 0{,}95\)</span> pode ser apenas o mesmo exame calculado duas vezes.
+</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Dica</span>Uso correto
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>“Idade e pressão arterial sistólica apresentaram correlação positiva forte (<span class="math inline">\(r = 0{,}99\)</span>, <span class="math inline">\(n = 6\)</span>), com aumento médio de 0,77 mmHg por ano de idade.”</p>
+<p>A frase traz <strong>direção</strong> (positiva), <strong>força</strong> (forte), <strong>valor</strong>, <strong>n</strong> e uma <strong>tradução clínica</strong> do número.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Aviso</span>Uso incorreto
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>“Idade e pressão têm correlação de 99%, logo o envelhecimento causa hipertensão.”</p>
+<p>Três erros em uma frase: <span class="math inline">\(r\)</span> não é porcentagem, correlação não é causalidade e <span class="math inline">\(n = 6\)</span> não sustenta generalização nenhuma.</p>
+</div>
+</div>
+</section>
+<section id="mão-na-massa-arraste-os-pontos" class="level3" data-number="10.5.4">
+<h3 data-number="10.5.4" class="anchored" data-anchor-id="mão-na-massa-arraste-os-pontos"><span class="header-section-number">10.5.4</span> Mão na massa: arraste os pontos</h3>
+<p>Até aqui, <span class="math inline">\(r\)</span> foi calculado. Agora veja-o <strong>se mover</strong>. Cada ponto é arrastável; o coeficiente é recalculado a cada movimento, junto com a reta de mínimos quadrados e o centroide.</p>
+<iframe class="w-frame" src="widgets/arraste-pontos.html" title="Diagrama de dispersão com pontos arrastáveis e correlação atualizada em tempo real" loading="lazy">
+</iframe>
+<p class="small">
+Faça três experimentos: (1) arraste um ponto para longe da nuvem e observe o <span class="math inline">\(r\)</span>; (2) use o botão <em>em U</em> e veja o <span class="math inline">\(r\)</span> desabar para perto de zero; (3) use <em>faixa</em> e note que a relação continua a mesma, mas o <span class="math inline">\(r\)</span> encolhe. As cores indicam o sinal da contribuição de cada ponto: teal soma a favor, âmbar soma contra.
+</p>
+</section>
+</section>
+<section id="o-que-o-r-não-vê" class="level2" data-number="10.6">
+<h2 data-number="10.6" class="anchored" data-anchor-id="o-que-o-r-não-vê"><span class="header-section-number">10.6</span> O que o <span class="math inline">\(r\)</span> não vê</h2>
+<p>O coeficiente de Pearson tem cinco pontos cegos. Todos aparecem no gráfico — e nenhum aparece no número.</p>
+<section id="curvatura" class="level3" data-number="10.6.1">
+<h3 data-number="10.6.1" class="anchored" data-anchor-id="curvatura"><span class="header-section-number">10.6.1</span> Curvatura</h3>
+<p><span class="math inline">\(r\)</span> mede ajuste a uma <strong>reta</strong>. Se a relação é uma curva perfeita, <span class="math inline">\(r\)</span> pode ser próximo de zero mesmo que <span class="math inline">\(y\)</span> seja determinado por <span class="math inline">\(x\)</span> com precisão absoluta. Uma parábola em U tem <span class="math inline">\(r \approx 0\)</span> porque a metade ascendente cancela a descendente.</p>
+<iframe class="w-frame" src="widgets/formas-r.html" title="Pearson e Spearman diante de relações lineares, curvas, em U e circulares" loading="lazy">
+</iframe>
+<p class="small">
+Percorra os seis botões. Repare que, na curva monótona, o <span class="math inline">\(r\)</span> fica abaixo de 1 enquanto o <span class="math inline">\(\rho\)</span> de Spearman chega perto de 1; no U e no círculo, os dois desabam. Nenhum coeficiente substitui o gráfico.
+</p>
+</section>
+<section id="um-único-ponto" class="level3" data-number="10.6.2">
+<h3 data-number="10.6.2" class="anchored" data-anchor-id="um-único-ponto"><span class="header-section-number">10.6.2</span> Um único ponto</h3>
+<p>Um ponto distante do centroide tem <strong>alavancagem</strong>: ele puxa a reta e o coeficiente. Anscombe construiu o conjunto III justamente para isso — dez pontos quase sem relação e um ponto que fabrica <span class="math inline">\(r = 0{,}816\)</span>.</p>
+<p>No simulador acima, o botão <strong>extremo</strong> mostra o efeito. O painel direito exibe também o <span class="math inline">\(r\)</span> calculado <strong>sem o ponto de maior contribuição</strong>: se os dois valores forem muito diferentes, a correlação inteira depende de uma observação.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Dica</span>Antes de excluir um ponto
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Pergunte <strong>por que</strong> ele está longe: erro de digitação (corrija), paciente com outra doença (analise separadamente) ou população diferente (o achado pode ser a descoberta). Excluir só porque “atrapalha o <span class="math inline">\(r\)</span>” é fabricar resultado.</p>
+</div>
+</div>
+</section>
+<section id="faixa-restrita" class="level3" data-number="10.6.3">
+<h3 data-number="10.6.3" class="anchored" data-anchor-id="faixa-restrita"><span class="header-section-number">10.6.3</span> Faixa restrita</h3>
+<p>A correlação depende da <strong>variabilidade presente na amostra</strong>. Se você seleciona apenas adultos jovens saudáveis, a idade varia pouco; se seleciona apenas doadores de sangue, exclui justamente os anêmicos. Em ambos os casos, <span class="math inline">\(r\)</span> cai — não porque a relação enfraqueceu, mas porque a faixa de valores encolheu.</p>
+<p>É o botão <strong>faixa</strong> do simulador: os pontos continuam sobre a mesma reta, mas o <span class="math inline">\(r\)</span> despenca. O mesmo acontece na prática quando um estudo exclui os extremos “para limpar os dados”.</p>
+</section>
+<section id="agrupamentos" class="level3" data-number="10.6.4">
+<h3 data-number="10.6.4" class="anchored" data-anchor-id="agrupamentos"><span class="header-section-number">10.6.4</span> Agrupamentos</h3>
+<p>Quando a amostra contém dois grupos bem separados, <span class="math inline">\(r\)</span> pode ser alto por causa da <strong>distância entre os grupos</strong>, e não da relação dentro de cada um. É o botão <strong>grupos</strong>: as nuvens ficam em cantos opostos e a correlação entre todas as observações passa de 0,9.</p>
+<p>O caso clássico é o <strong>paradoxo de Simpson</strong> <span class="citation" data-cites="simpson1951">(<a href="referencias.html#ref-simpson1951" role="doc-biblioref">Simpson 1951</a>)</span>. Dois tratamentos para cálculos renais, estratificados pelo tamanho do cálculo:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: center;">Cálculos pequenos</th>
+<th style="text-align: center;">Cálculos grandes</th>
+<th style="text-align: center;">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Tratamento A</strong></td>
+<td style="text-align: center;">81/87 (93%)</td>
+<td style="text-align: center;">192/263 (73%)</td>
+<td style="text-align: center;">273/350 (<strong>78%</strong>)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Tratamento B</strong></td>
+<td style="text-align: center;">234/270 (87%)</td>
+<td style="text-align: center;">55/80 (69%)</td>
+<td style="text-align: center;">289/350 (<strong>83%</strong>)</td>
+</tr>
+</tbody>
+</table>
+<p>O tratamento <strong>B</strong> tem a melhor taxa global (83% contra 78%) — e o tratamento <strong>A</strong> é melhor nos dois estratos. O que aconteceu? A distribuição dos casos graves não foi a mesma: A recebeu 263 dos 350 cálculos grandes; B recebeu apenas 80.</p>
+<p>Quando a terceira variável (gravidade) é desigualmente distribuída entre os grupos, a média geral pode inverter a conclusão. <strong>Agrupar sem estratificar é uma forma silenciosa de confundir.</strong></p>
+</section>
+<section id="r-0-não-é-independência" class="level3" data-number="10.6.5">
+<h3 data-number="10.6.5" class="anchored" data-anchor-id="r-0-não-é-independência"><span class="header-section-number">10.6.5</span> <span class="math inline">\(r = 0\)</span> não é independência</h3>
+<p>Independência estatística é uma afirmação mais forte: saber <span class="math inline">\(x\)</span> não muda nada a seu respeito de <span class="math inline">\(y\)</span>. <span class="math inline">\(r = 0\)</span> afirma apenas que não há <strong>tendência linear</strong>. Um círculo perfeito tem <span class="math inline">\(r = 0\)</span> e dependência total.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Aviso</span>A frase a evitar
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>“Não houve correlação, portanto as variáveis são independentes.”</p>
+<p>O correto: “não houve <strong>correlação linear</strong>; relações não lineares não foram descartadas”. E, se o gráfico não foi olhado, nem isso se pode afirmar.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="spearman-quando-a-relação-é-monótona-não-reta" class="level2" data-number="10.7">
+<h2 data-number="10.7" class="anchored" data-anchor-id="spearman-quando-a-relação-é-monótona-não-reta"><span class="header-section-number">10.7</span> Spearman: quando a relação é monótona, não reta</h2>
+<p>Muita coisa em saúde não é medida em escala intervalar: estadiamento (I a IV), grau de dor (leve, moderado, intenso), classificação de ASA, escore de Apgar. E muita relação real é curva — a dor cai rápido no início do tratamento e depois estabiliza.</p>
+<p>Para esses casos existe o coeficiente de <strong>Spearman</strong>, <span class="math inline">\(\rho\)</span> (rho) <span class="citation" data-cites="spearman1904">(<a href="referencias.html#ref-spearman1904" role="doc-biblioref">Spearman 1904</a>)</span>. A ideia é engenhosa: em vez de correlacionar os valores, correlacione os <strong>postos</strong> — a ordem de cada observação.</p>
+<p><span class="math display">\[\rho = 1 - \frac{6\sum d_i^2}{n(n^2-1)}\]</span></p>
+<p>em que <span class="math inline">\(d_i\)</span> é a diferença entre o posto de <span class="math inline">\(x_i\)</span> e o posto de <span class="math inline">\(y_i\)</span>. Essa fórmula só vale <strong>sem empates</strong>; com empates, usa-se a correlação de Pearson calculada sobre os postos (com postos médios para os valores repetidos).</p>
+<section id="um-exemplo-com-seis-pacientes" class="level3" data-number="10.7.1">
+<h3 data-number="10.7.1" class="anchored" data-anchor-id="um-exemplo-com-seis-pacientes"><span class="header-section-number">10.7.1</span> Um exemplo com seis pacientes</h3>
+<p>Anos de doença e escore de dor (0 a 10):</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Paciente</th>
+<th style="text-align: right;">Anos de doença</th>
+<th style="text-align: right;">Posto <span class="math inline">\(x\)</span></th>
+<th style="text-align: right;">Dor</th>
+<th style="text-align: right;">Posto <span class="math inline">\(y\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(d\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(d^2\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">−5</td>
+<td style="text-align: right;">25</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">−3</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">−1</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">4</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">5</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">6</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">25</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Soma</strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"><strong>70</strong></td>
+</tr>
+</tbody>
+</table>
+<p><span class="math display">\[\rho = 1 - \frac{6 \times 70}{6 \times (36-1)} = 1 - \frac{420}{210} = -1{,}00\]</span></p>
+<p>O Pearson nos valores originais dá <span class="math inline">\(r = -0{,}977\)</span>: forte, mas não perfeito, porque a relação é curva (a dor cai mais devagar no fim). O Spearman dá <span class="math inline">\(-1{,}00\)</span>: <strong>a ordem é perfeitamente invertida</strong> — quem tem mais anos de doença tem sempre menos dor. Para uma variável ordinal e uma relação monótona, essa é a descrição correta.</p>
+</section>
+<section id="pearson-ou-spearman" class="level3" data-number="10.7.2">
+<h3 data-number="10.7.2" class="anchored" data-anchor-id="pearson-ou-spearman"><span class="header-section-number">10.7.2</span> Pearson ou Spearman?</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Situação</th>
+<th style="text-align: left;">Use</th>
+<th style="text-align: left;">Por quê</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Duas variáveis quantitativas, relação linear</td>
+<td style="text-align: left;"><strong>Pearson</strong></td>
+<td style="text-align: left;">usa a magnitude; é mais eficiente</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Variável ordinal (estágio, grau, escore)</td>
+<td style="text-align: left;"><strong>Spearman</strong></td>
+<td style="text-align: left;">a distância entre “leve” e “moderado” não é numérica</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Relação monótona, mas curva</td>
+<td style="text-align: left;"><strong>Spearman</strong></td>
+<td style="text-align: left;">não exige reta, só ordem</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Valores extremos que não se pode excluir</td>
+<td style="text-align: left;"><strong>Spearman</strong></td>
+<td style="text-align: left;">postos limitam a alavancagem do extremo</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Amostra pequena e muitos empates</td>
+<td style="text-align: left;"><strong>Kendall</strong> (<span class="math inline">\(\tau\)</span>)</td>
+<td style="text-align: left;">mais estável com empates e <span class="math inline">\(n\)</span> pequeno</td>
+</tr>
+</tbody>
+</table>
+<p class="small">
+Nenhum dos dois “prova” não linearidade. O Spearman diz apenas: a ordem acompanha. Se dois valores de <span class="math inline">\(x\)</span> muito distantes produzem <span class="math inline">\(y\)</span> parecidos, o <span class="math inline">\(\rho\)</span> não vê — ele só vê a ordem.
+</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Dica</span>Como relatar
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>“Anos de doença e escore de dor mostraram associação negativa perfeita na ordem: <span class="math inline">\(\rho = -1{,}00\)</span> com <span class="math inline">\(n = 6\)</span>, indicando que pacientes com mais tempo de doença relatam menos dor nesta amostra.”</p>
+<p><strong>Associação na ordem</strong> — não “a doença reduz a dor”.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="correlação-não-é-causalidade" class="level2" data-number="10.8">
+<h2 data-number="10.8" class="anchored" data-anchor-id="correlação-não-é-causalidade"><span class="header-section-number">10.8</span> Correlação não é causalidade</h2>
+<p>Um <span class="math inline">\(r\)</span> alto é compatível com pelo menos quatro histórias diferentes. Nenhuma delas é distinguível pelo coeficiente.</p>
+<div class="cards cols-2">
+<div class="card">
+<p><strong>1. <span class="math inline">\(X\)</span> causa <span class="math inline">\(Y\)</span></strong></p>
+<p>A dose do anti-hipertensivo causa a queda da pressão.</p>
+<p><em>É a hipótese que interessa — e a que exige o desenho mais forte.</em></p>
+</div>
+<div class="card">
+<p><strong>2. <span class="math inline">\(Y\)</span> causa <span class="math inline">\(X\)</span></strong></p>
+<p>A causalidade corre no sentido inverso ao que se imaginou.</p>
+<p><em>Pacientes com mais consultas têm pior controle glicêmico: a doença grave é que gera consultas.</em></p>
+</div>
+<div class="card">
+<p><strong>3. Uma terceira variável</strong></p>
+<p>O tabagismo causa tanto o consumo de café quanto o câncer de pulmão.</p>
+<p><em>Confundimento: a variável oculta explica os dois lados.</em></p>
+</div>
+<div class="card">
+<p><strong>4. Coincidência</strong></p>
+<p>Com variáveis suficientes, sempre há alguma correlação alta por acaso.</p>
+<p><em>Em 10 variáveis há 45 pares; a 5%, esperam-se dois “achados” falsos.</em></p>
+</div>
+</div>
+<section id="o-confundidor-ao-vivo" class="level3" data-number="10.8.1">
+<h3 data-number="10.8.1" class="anchored" data-anchor-id="o-confundidor-ao-vivo"><span class="header-section-number">10.8.1</span> O confundidor, ao vivo</h3>
+<p>O exemplo do café e do câncer é o mais didático: quem fuma bebe mais café <strong>e</strong> tem mais câncer. O café não causa nada — ele apenas viaja junto com o fumo.</p>
+<iframe class="w-frame" src="widgets/confundidor.html" title="Simulação de confundimento entre café, fumo e câncer" loading="lazy">
+</iframe>
+<p class="small">
+Mova o controle <em>força do fumo</em> da esquerda para a direita. O <span class="math inline">\(r\)</span> aparente sobe até perto de 0,8; o <span class="math inline">\(r\)</span> dentro dos grupos fica perto de zero o tempo todo. As duas retas de cada grupo são praticamente horizontais — e é isso que a análise estratificada mostra.
+</p>
+<p>A correlação que sobra depois de remover o efeito do confundidor chama-se <strong>correlação parcial</strong>. No exemplo, ela é aproximadamente zero. Na prática, ela é obtida ajustando um modelo com a terceira variável — o que o capítulo 7 fez com a regressão múltipla.</p>
+</section>
+<section id="a-falácia-ecológica" class="level3" data-number="10.8.2">
+<h3 data-number="10.8.2" class="anchored" data-anchor-id="a-falácia-ecológica"><span class="header-section-number">10.8.2</span> A falácia ecológica</h3>
+<p>Correlações calculadas sobre <strong>médias de grupos</strong> não valem para indivíduos. Municípios com mais leitos por habitante podem ter maior mortalidade — não porque o leito mata, mas porque municípios maiores têm mais leitos <strong>e</strong> mais casos graves. O achado é sobre municípios; a conclusão seria sobre pacientes. São unidades de análise diferentes (capítulo 4).</p>
+</section>
+<section id="como-chegar-mais-perto-da-causa" class="level3" data-number="10.8.3">
+<h3 data-number="10.8.3" class="anchored" data-anchor-id="como-chegar-mais-perto-da-causa"><span class="header-section-number">10.8.3</span> Como chegar mais perto da causa</h3>
+<p>Nenhum coeficiente transforma associação em causa. O que aproxima disso é o <strong>desenho</strong>:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Evidência</th>
+<th style="text-align: left;">O que ela acrescenta</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Experimento randomizado</td>
+<td style="text-align: left;">o sorteio quebra o vínculo com confundidores conhecidos e desconhecidos</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Coorte com exposição anterior ao desfecho</td>
+<td style="text-align: left;">garante a ordem temporal</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Gradiente dose-resposta</td>
+<td style="text-align: left;">mais exposição, mais desfecho — dificulta a coincidência</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Ajuste por confundidores medidos</td>
+<td style="text-align: left;">reduz (não elimina) o confundimento</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Plausibilidade biológica</td>
+<td style="text-align: left;">dá sentido ao mecanismo</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Replicação em populações diferentes</td>
+<td style="text-align: left;">reduz a chance de achado local</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Aviso</span>Palavras que denunciam (ou salvam) um artigo
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Associado a</strong>, <strong>relacionado a</strong>, <strong>prevê</strong>, <strong>correlaciona-se com</strong> — descrevem o que foi medido.</p>
+<p><strong>Causa</strong>, <strong>leva a</strong>, <strong>reduz</strong>, <strong>previne</strong> — exigem desenho causal. Se o estudo é transversal e observacional, essas palavras são um erro, mesmo que o <span class="math inline">\(r\)</span> seja 0,95.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="a-reta-quando-a-pergunta-é-quanto" class="level2" data-number="10.9">
+<h2 data-number="10.9" class="anchored" data-anchor-id="a-reta-quando-a-pergunta-é-quanto"><span class="header-section-number">10.9</span> A reta: quando a pergunta é “quanto”</h2>
+<p>Correlação responde <em>andam juntos?</em>. Regressão responde <em>quanto muda um quando o outro muda?</em> — e permite prever.</p>
+<p>O modelo linear simples é</p>
+<p><span class="math display">\[y_i = \beta_0 + \beta_1 x_i + \varepsilon_i\]</span></p>
+<p>em que <span class="math inline">\(\beta_0\)</span> é o intercepto, <span class="math inline">\(\beta_1\)</span> é a inclinação e <span class="math inline">\(\varepsilon_i\)</span> é o erro — tudo o que o modelo não explica. Estimamos <span class="math inline">\(\beta_0\)</span> e <span class="math inline">\(\beta_1\)</span> por <strong>mínimos quadrados</strong>: a reta que torna mínima a soma dos quadrados dos resíduos.</p>
+<p><span class="math display">\[b_1 = \frac{\sum (x_i-\bar{x})(y_i-\bar{y})}{\sum (x_i-\bar{x})^2} = r \cdot \frac{s_y}{s_x} \qquad b_0 = \bar{y} - b_1\bar{x}\]</span></p>
+<p>A forma <span class="math inline">\(b_1 = r \cdot s_y/s_x\)</span> mostra o que muita gente esquece: <strong>a inclinação depende da correlação e das dispersões</strong>. Duas variáveis com o mesmo <span class="math inline">\(r\)</span> podem ter inclinações completamente diferentes se uma delas variar muito mais.</p>
+<section id="a-conta-nos-mesmos-seis-pacientes" class="level3" data-number="10.9.1">
+<h3 data-number="10.9.1" class="anchored" data-anchor-id="a-conta-nos-mesmos-seis-pacientes"><span class="header-section-number">10.9.1</span> A conta nos mesmos seis pacientes</h3>
+<p><span class="math display">\[b_1 = \frac{876{,}8}{1.133{,}2} = 0{,}774 \text{ mmHg por ano} \qquad b_0 = 133{,}33 - 0{,}774 \times 51{,}67 = 93{,}4\]</span></p>
+<p><span class="math display">\[\text{PAS estimada} = 93{,}4 + 0{,}774 \times \text{idade}\]</span></p>
+<p>Leitura: <strong>cada ano de idade a mais está associado, em média, a 0,77 mmHg a mais de pressão sistólica</strong> nesta amostra.</p>
+<p>E o intercepto? <span class="math inline">\(b_0 = 93{,}4\)</span> seria a pressão prevista para idade zero — um recém-nascido com 93 mmHg de sistólica. O número é uma âncora matemática, não uma afirmação clínica. <strong>Só interprete o intercepto quando <span class="math inline">\(x = 0\)</span> existe e faz sentido.</strong></p>
+</section>
+<section id="mão-na-massa-encontre-a-reta" class="level3" data-number="10.9.2">
+<h3 data-number="10.9.2" class="anchored" data-anchor-id="mão-na-massa-encontre-a-reta"><span class="header-section-number">10.9.2</span> Mão na massa: encontre a reta</h3>
+<iframe class="w-frame" src="widgets/reta-minimos-quadrados.html" title="Reta ajustável sobre dados de reabilitação com soma dos quadrados dos resíduos" loading="lazy">
+</iframe>
+<p class="small">
+Arraste as duas alças e tente deixar a soma dos quadrados dos resíduos o menor possível. Depois clique em <em>ajustar</em> e veja o valor mínimo. Note que o <span class="math inline">\(R^2\)</span> e o SSR são dois lados da mesma moeda: quanto menor o erro, maior a variação explicada.
+</p>
+</section>
+<section id="correlação-e-regressão-não-são-a-mesma-coisa" class="level3" data-number="10.9.3">
+<h3 data-number="10.9.3" class="anchored" data-anchor-id="correlação-e-regressão-não-são-a-mesma-coisa"><span class="header-section-number">10.9.3</span> Correlação e regressão não são a mesma coisa</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Pergunta</th>
+<th style="text-align: left;">Ferramenta</th>
+<th style="text-align: left;">O que devolve</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">As duas variáveis andam juntas?</td>
+<td style="text-align: left;">correlação</td>
+<td style="text-align: left;">um número entre <span class="math inline">\(-1\)</span> e <span class="math inline">\(1\)</span>, simétrico</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Quanto <span class="math inline">\(y\)</span> muda por unidade de <span class="math inline">\(x\)</span>?</td>
+<td style="text-align: left;">regressão</td>
+<td style="text-align: left;">inclinação, com unidade</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Qual <span class="math inline">\(y\)</span> esperar para um <span class="math inline">\(x\)</span> dado?</td>
+<td style="text-align: left;">regressão</td>
+<td style="text-align: left;">previsão (com incerteza)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Quem é causa e quem é efeito?</td>
+<td style="text-align: left;"><strong>nenhuma das duas</strong></td>
+<td style="text-align: left;">exige desenho de estudo</td>
+</tr>
+</tbody>
+</table>
+<p class="small">
+A correlação é simétrica; a regressão não. Trocar <span class="math inline">\(x\)</span> e <span class="math inline">\(y\)</span> muda a reta, mas não muda o <span class="math inline">\(r\)</span>.
+</p>
+</section>
+</section>
+<section id="r2-a-parte-da-história-que-a-reta-explica" class="level2" data-number="10.10">
+<h2 data-number="10.10" class="anchored" data-anchor-id="r2-a-parte-da-história-que-a-reta-explica"><span class="header-section-number">10.10</span> <span class="math inline">\(R^2\)</span>: a parte da história que a reta explica</h2>
+<p>Na regressão linear simples, o quadrado da correlação tem um nome e um sentido:</p>
+<p><span class="math display">\[R^2 = r^2 = 1 - \frac{\sum (y_i - \hat{y}_i)^2}{\sum (y_i - \bar{y})^2}\]</span></p>
+<p>O denominador é a variação total de <span class="math inline">\(y\)</span> em torno da média; o numerador é o que a reta <strong>não</strong> explicou. A diferença é a fração da variação que a reta explica.</p>
+<p>No exemplo: <span class="math inline">\(R^2 = 0{,}989^2 = 0{,}978\)</span> — <strong>97,8% da variação da pressão é explicada pela idade</strong> nesta amostra.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Aviso</span>O que o <span class="math inline">\(R^2\)</span> não é
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Não é porcentagem de acertos.</strong> Um <span class="math inline">\(R^2\)</span> de 0,98 não significa que o modelo acerta 98% das previsões.</li>
+<li><strong>Não é prova de causa.</strong> Um confundidor forte produz <span class="math inline">\(R^2\)</span> alto sem nenhuma relação causal.</li>
+<li><strong>Não é comparável entre desfechos diferentes.</strong> <span class="math inline">\(R^2\)</span> de 0,3 para um desfecho psicossocial pode ser tão bom quanto 0,9 para uma medida de laboratório.</li>
+<li><strong>Sempre cresce quando se acrescentam variáveis</strong> — em regressão múltipla, é por isso que se usa <span class="math inline">\(R^2\)</span> ajustado.</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="resíduos-o-que-a-reta-deixou-de-fora" class="level2" data-number="10.11">
+<h2 data-number="10.11" class="anchored" data-anchor-id="resíduos-o-que-a-reta-deixou-de-fora"><span class="header-section-number">10.11</span> Resíduos: o que a reta deixou de fora</h2>
+<p>O resíduo é a distância vertical entre o ponto observado e a reta:</p>
+<p><span class="math display">\[e_i = y_i - \hat{y}_i\]</span></p>
+<p>A reta de mínimos quadrados é a única que faz <span class="math inline">\(\sum e_i = 0\)</span> e minimiza <span class="math inline">\(\sum e_i^2\)</span>. Mas a soma zero não garante bom ajuste: um padrão sistemático nos resíduos significa que a reta está errada — mesmo com <span class="math inline">\(R^2\)</span> alto.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Padrão no gráfico de resíduos</th>
+<th style="text-align: left;">O que sugere</th>
+<th style="text-align: left;">O que fazer</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Nuvem sem forma, centrada em zero</td>
+<td style="text-align: left;">o modelo linear é adequado</td>
+<td style="text-align: left;">seguir</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Curvatura (U, arco)</td>
+<td style="text-align: left;">falta um termo não linear</td>
+<td style="text-align: left;">transformar <span class="math inline">\(x\)</span> ou ajustar curva</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Funil (dispersão cresce com <span class="math inline">\(x\)</span>)</td>
+<td style="text-align: left;">heterocedasticidade</td>
+<td style="text-align: left;">transformar <span class="math inline">\(y\)</span> ou usar modelo robusto</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Um ponto muito afastado</td>
+<td style="text-align: left;">observação influente</td>
+<td style="text-align: left;">investigar (Cook, alavancagem)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Blocos separados</td>
+<td style="text-align: left;">agrupamento não modelado</td>
+<td style="text-align: left;">incluir a variável de grupo</td>
+</tr>
+</tbody>
+</table>
+<p>O desvio padrão dos resíduos, <span class="math inline">\(s_e = \sqrt{\sum e_i^2/(n-2)}\)</span>, mede o erro típico da previsão — no exemplo, <span class="math inline">\(s_e = 1{,}95\)</span> mmHg. É ele que entra nos intervalos de previsão.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Dica</span>As quatro suposições, em linguagem de bolso
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Linearidade</strong> (a forma é reta), <strong>independência</strong> (um paciente não influencia outro), <strong>homocedasticidade</strong> (a dispersão é constante) e <strong>normalidade dos resíduos</strong> (para os testes e intervalos). As três primeiras se verificam no gráfico de resíduos; a quarta, no QQ-plot.</p>
+</div>
+</div>
+</section>
+<section id="previsão-dentro-e-fora-da-faixa" class="level2" data-number="10.12">
+<h2 data-number="10.12" class="anchored" data-anchor-id="previsão-dentro-e-fora-da-faixa"><span class="header-section-number">10.12</span> Previsão: dentro e fora da faixa</h2>
+<p>A reta permite prever <span class="math inline">\(y\)</span> para qualquer <span class="math inline">\(x\)</span>. Mas só existe evidência onde existem dados.</p>
+<iframe class="w-frame" src="widgets/extrapolacao.html" title="Previsão dentro e fora da faixa observada de semanas de reabilitação" loading="lazy">
+</iframe>
+<p class="small">
+Arraste o controle da semana. Enquanto o marcador está na faixa verde, a previsão interpola entre observações. Ao cruzar a semana 8, ele entra na faixa âmbar: a reta continua, mas nenhum paciente foi seguido até ali.
+</p>
+<p>Há duas incertezas diferentes em jogo:</p>
+<ul>
+<li><strong>Intervalo de confiança da média:</strong> onde está a <em>reta média</em> — estreito, porque usa todos os dados.</li>
+<li><strong>Intervalo de previsão:</strong> onde cairá <em>um novo paciente</em> — bem mais largo, porque soma a variabilidade individual.</li>
+</ul>
+<p><span class="math display">\[ \hat{y}_0 \pm t_{n-2} \cdot s_e \sqrt{1 + \frac{1}{n} + \frac{(x_0-\bar{x})^2}{\sum (x_i-\bar{x})^2}} \]</span></p>
+<p>O termo <span class="math inline">\(\sqrt{1+\cdots}\)</span> é o que torna o intervalo de previsão maior que o de confiança. E os dois <strong>alargam</strong> quando <span class="math inline">\(x_0\)</span> se afasta da média — a forma de funil duplo clássica.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Aviso</span>O caso dos 299 dias
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>No capítulo 7, um modelo “superior” dentro da amostra previu <strong>299 dias de internação</strong> para um paciente que ficou 9. O modelo não errou por falta de dados: errou porque foi usado fora da região em que foi treinado.</p>
+<p>Nenhum software avisa quando você extrapola. A pergunta é sempre a mesma: <strong>esse valor de <span class="math inline">\(x\)</span> existe nos meus dados?</strong></p>
+</div>
+</div>
+</section>
+<section id="três-armadilhas-de-quem-lê-correlações-na-literatura" class="level2" data-number="10.13">
+<h2 data-number="10.13" class="anchored" data-anchor-id="três-armadilhas-de-quem-lê-correlações-na-literatura"><span class="header-section-number">10.13</span> Três armadilhas de quem lê correlações na literatura</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Armadilha</th>
+<th style="text-align: left;">Como aparece</th>
+<th style="text-align: left;">Como detectar</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Falácia ecológica</strong></td>
+<td style="text-align: left;">correlação entre médias de cidades apresentada como se fosse entre pessoas</td>
+<td style="text-align: left;">verificar a unidade de análise do estudo</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Faixa restrita</strong></td>
+<td style="text-align: left;">“não houve correlação entre idade e função renal” em amostra de 20 a 40 anos</td>
+<td style="text-align: left;">olhar os critérios de inclusão e a amplitude real de <span class="math inline">\(x\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Erro de medida</strong></td>
+<td style="text-align: left;">correlação fraca entre dois métodos que deveriam concordar</td>
+<td style="text-align: left;">lembrar que erro no <span class="math inline">\(x\)</span> <strong>atenua</strong> <span class="math inline">\(r\)</span> em direção a zero</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Multiplicidade</strong></td>
+<td style="text-align: left;">“achamos 12 correlações significativas” sem corrigir</td>
+<td style="text-align: left;">contar quantos testes foram feitos e ajustar</td>
+</tr>
+</tbody>
+</table>
+<p class="small">
+O erro de medida merece um comentário: se <span class="math inline">\(x\)</span> é medido com ruído, o <span class="math inline">\(r\)</span> observado é <strong>menor</strong> que o verdadeiro. Isso se chama atenuação — e é uma das razões pelas quais correlações fracas em questionários não provam ausência de relação.
+</p>
+</section>
+<section id="como-relatar-uma-correlação" class="level2" data-number="10.14">
+<h2 data-number="10.14" class="anchored" data-anchor-id="como-relatar-uma-correlação"><span class="header-section-number">10.14</span> Como relatar uma correlação</h2>
+<p>Um relato completo responde a sete perguntas. Se faltar alguma, o leitor não consegue julgar o achado.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Dica</span>Checklist de relato
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li><strong>O gráfico foi olhado?</strong> Descreva a forma antes do número.</li>
+<li><strong>Qual coeficiente?</strong> Pearson ou Spearman — e por quê.</li>
+<li><strong>Qual o <span class="math inline">\(n\)</span>?</strong> E quantas observações independentes ele representa.</li>
+<li><strong>Qual o valor exato?</strong> <span class="math inline">\(r = 0{,}943\)</span>, não “correlação alta”.</li>
+<li><strong>Qual a incerteza?</strong> Intervalo de confiança para <span class="math inline">\(r\)</span> (via transformação <span class="math inline">\(z\)</span> de Fisher).</li>
+<li><strong>O teste foi feito?</strong> <span class="math inline">\(t = r\sqrt{n-2}/\sqrt{1-r^2}\)</span>, com <span class="math inline">\(n-2\)</span> graus de liberdade.</li>
+<li><strong>A linguagem é compatível com o desenho?</strong> “Associado”, não “causa”.</li>
+</ol>
+</div>
+</div>
+<p>Para o exemplo do TC6, com <span class="math inline">\(n = 8\)</span>: <span class="math inline">\(r = 0{,}943\)</span>, IC 95% <span class="math inline">\([0{,}720;\; 0{,}990]\)</span> e <span class="math inline">\(p \approx 0{,}0004\)</span>. O intervalo é largo — oito pacientes não estreitam muita coisa, mesmo com <span class="math inline">\(r\)</span> alto.</p>
+</section>
+<section id="prática-interativa-correlação-e-regressão-no-r" class="level2" data-number="10.15">
+<h2 data-number="10.15" class="anchored" data-anchor-id="prática-interativa-correlação-e-regressão-no-r"><span class="header-section-number">10.15</span> Prática Interativa: correlação e regressão no R</h2>
 <p>Um programa de reabilitação acompanhou oito pacientes ao longo de oito semanas, medindo a distância percorrida no teste de caminhada de seis minutos (TC6). Rode o bloco e acompanhe a ordem: gráfico, correlação, teste e, por fim, a reta.</p>
 <div id="qwebr-insertion-location-1"></div>
 <noscript>Please enable JavaScript to experience the dynamic code cell content on this page.</noscript>
 <p>Lendo o resultado:</p>
 <ul>
-<li>A correlação é <span class="math inline">\(r = 0{,}943\)</span> — forte e positiva. O teste devolve p-valor de aproximadamente 0,0004, com intervalo de confiança de <span class="math inline">\([0{,}711;\; 0{,}990]\)</span> para <span class="math inline">\(r\)</span>.</li>
-<li>A reta é <span class="math inline">\(\widehat{\text{metros}} = 289{,}79 + 6{,}46 \times \text{semana}\)</span>. Cada semana adicional acrescenta, em média, <strong>6,46 metros</strong> ao TC6.</li>
+<li>A correlação é <span class="math inline">\(r = 0{,}943\)</span> — forte e positiva. O teste devolve p-valor de aproximadamente 0,0004, com intervalo de confiança de <span class="math inline">\([0{,}720;\; 0{,}990]\)</span> para <span class="math inline">\(r\)</span>.</li>
+<li>O Spearman dá <span class="math inline">\(\rho = 0{,}905\)</span>: um pouco menor, como esperado quando a relação é quase reta mas com um ponto fora da curva.</li>
+<li>A reta estimada é <span class="math inline">\(\text{metros} = 289{,}79 + 6{,}46 \times \text{semana}\)</span>. Cada semana adicional acrescenta, em média, <strong>6,46 metros</strong> ao TC6.</li>
 <li>O <span class="math inline">\(R^2\)</span> é 0,890 — a semana explica 89% da variação na distância percorrida.</li>
-<li>Para a semana 10, a previsão é de 354 metros. Como o estudo foi até a semana 8, <strong>esse valor é extrapolação</strong> e deve ser lido como tal.</li>
+<li>O intervalo de <strong>previsão</strong> para a semana 10 é bem mais largo que o intervalo de confiança da reta — e a semana 10 está fora da faixa estudada.</li>
 </ul>
+<section id="experimento-2-fabricando-um-confundidor" class="level3" data-number="10.15.1">
+<h3 data-number="10.15.1" class="anchored" data-anchor-id="experimento-2-fabricando-um-confundidor"><span class="header-section-number">10.15.1</span> Experimento 2: fabricando um confundidor</h3>
+<div id="qwebr-insertion-location-2"></div>
+<noscript>Please enable JavaScript to experience the dynamic code cell content on this page.</noscript>
+<p>O primeiro <code>cor()</code> mostra uma correlação forte entre café e câncer. O segundo remove de cada variável o que o fumo explica — e o valor cai para perto de zero. <strong>É a mesma lição do simulador, agora em três linhas de código.</strong></p>
 </section>
-<section id="o-que-levar-deste-capítulo" class="level2" data-number="10.10">
-<h2 data-number="10.10" class="anchored" data-anchor-id="o-que-levar-deste-capítulo"><span class="header-section-number">10.10</span> O que levar deste capítulo</h2>
+</section>
+<section id="o-que-levar-deste-capítulo" class="level2" data-number="10.16">
+<h2 data-number="10.16" class="anchored" data-anchor-id="o-que-levar-deste-capítulo"><span class="header-section-number">10.16</span> O que levar deste capítulo</h2>
 <div class="callout callout-style-default callout-note no-icon callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Nota</span>Resumo em quatro pontos
+<span class="screen-reader-only">Nota</span>Resumo em cinco pontos
 </div>
 </div>
 <div class="callout-body-container callout-body">
 <ol type="1">
-<li><strong>Gráfico antes do número.</strong> O coeficiente é cego para curvatura, agrupamentos e valores extremos.</li>
-<li><strong><span class="math inline">\(r\)</span> mede relação linear</strong>, de <span class="math inline">\(-1\)</span> a <span class="math inline">\(1\)</span>, e é simétrico entre as variáveis.</li>
-<li><strong>Correlação não é causalidade.</strong> Confundimento e coincidência produzem os mesmos coeficientes altos.</li>
-<li><strong>Regressão impõe direção e permite prever</strong> — mas só dentro da faixa de dados que a sustentou.</li>
+<li><strong>Gráfico antes do número.</strong> <span class="math inline">\(r\)</span> é cego para curvatura, extremos, faixa restrita e agrupamentos.</li>
+<li><strong><span class="math inline">\(r\)</span> mede relação linear</strong>, de <span class="math inline">\(-1\)</span> a <span class="math inline">\(1\)</span>, sem unidade e simétrico — e <span class="math inline">\(r^2\)</span> é a fração da variação explicada.</li>
+<li><strong>Spearman mede ordem</strong>, não reta: é a escolha para variáveis ordinais, relações monótonas e amostras com extremos.</li>
+<li><strong>Correlação não é causalidade.</strong> Confundimento, causalidade reversa e coincidência produzem o mesmo coeficiente.</li>
+<li><strong>Regressão impõe direção e permite prever</strong> — mas só dentro da faixa que sustentou o ajuste, e com a incerteza declarada.</li>
 </ol>
-<p>Com isso, o livro percorreu o caminho completo: do dado bruto à conclusão com incerteza declarada. A estatística não elimina a dúvida; ela a torna mensurável.</p>
+<p>O capítulo fecha a formação: do dado bruto ao modelo, sempre com a dúvida medida em vez de escondida.</p>
 </div>
 </div>
 </section>
-<section id="exercícios-de-fixação" class="level2" data-number="10.11">
-<h2 data-number="10.11" class="anchored" data-anchor-id="exercícios-de-fixação"><span class="header-section-number">10.11</span> 🧠 Exercícios de fixação</h2>
+<section id="exercícios-de-fixação" class="level2" data-number="10.17">
+<h2 data-number="10.17" class="anchored" data-anchor-id="exercícios-de-fixação"><span class="header-section-number">10.17</span> 🧠 Exercícios de fixação</h2>
 <p><em>A cada acesso, 3 novas questões são sorteadas. Teve dúvida em alguma? Anote o ID da questão e chame o Tutor Virtual no canto inferior direito!</em></p>
+<p>As 30 questões cobrem os cinco blocos do capítulo: o gráfico antes do número, o coeficiente de Pearson, os limites do coeficiente, Spearman, causalidade e confundimento, e a reta de regressão com seus resíduos e previsões. Todas ficam disponíveis no <strong>Painel de Exercícios</strong> logo acima da primeira questão — no seletor <em>Ir para</em>, escolha qualquer uma pelo ID.</p>
 <div class="questao-banco">
 <p><strong>Questão #CAP10-01</strong></p>
-<pre class="quizdown"><code># Um estudo encontrou correlação de Pearson igual a 0,85 entre o consumo de café e o câncer de pulmão. Qual é a conclusão mais defensável?
-- [ ] O café causa câncer de pulmão, pois a correlação é forte.
-  &gt; **Incorreto.** Correlação não estabelece causalidade. É preciso verificar se há confundidores e qual foi o desenho do estudo.
-- [x] Existe associação positiva entre as duas variáveis, mas o tabagismo pode confundir essa relação.
-  &gt; **Correto!** O tabagismo se associa tanto ao consumo de café quanto ao câncer, e é o confundidor clássico desse exemplo.
-- [ ] Não há nenhuma relação, porque correlação não prova nada.
-  &gt; **Incorreto.** Há uma associação real nos dados. O que não se pode concluir é a causalidade.</code></pre>
+<pre class="quizdown"><code># Quatro conjuntos de dados têm a mesma média, a mesma variância e a mesma correlação de Pearson (r = 0,816), mas gráficos muito diferentes. O que o quarteto de Anscombe demonstra?
+- [ ] Que o coeficiente de Pearson está errado quando os dados têm formas diferentes.
+  &gt; **Incorreto.** O cálculo está correto nos quatro casos; o problema é o que o número não informa.
+- [ ] Que a correlação só pode ser calculada quando a relação é comprovadamente linear.
+  &gt; **Incorreto.** Ela é calculada em qualquer caso — o que se deve verificar é se ela descreve algo útil.
+- [x] Que o coeficiente não descreve a forma da relação, e o gráfico é indispensável para interpretá-lo.
+  &gt; **Correto!** Estatísticas idênticas podem esconder uma reta, uma curva, um ponto extremo ou uma coluna de pontos.
+- [ ] Que média e variância são suficientes para descrever qualquer conjunto de dados.
+  &gt; **Incorreto.** Elas são idênticas nos quatro conjuntos, que são radicalmente diferentes.</code></pre>
 </div>
 <div class="questao-banco">
 <p><strong>Questão #CAP10-02</strong></p>
-<pre class="quizdown"><code># Um coeficiente de Pearson entre duas variáveis resultou em aproximadamente zero. O que isso permite concluir?
-- [ ] Que as duas variáveis são independentes em qualquer sentido.
-  &gt; **Incorreto.** Independência estatística é mais forte que ausência de correlação linear.
-- [x] Que não existe relação LINEAR entre elas, mas pode existir uma relação não linear.
-  &gt; **Correto!** Pearson mede apenas associação linear. Uma relação em U pode ter r próximo de zero.
-- [ ] Que houve erro de cálculo, pois toda relação gera correlação.
-  &gt; **Incorreto.** Relações não lineares produzem, legitimamente, correlação de Pearson próxima de zero.</code></pre>
+<pre class="quizdown"><code># Um estudo relata r = 0,85 entre tempo de tela e IMC em adolescentes. Qual leitura é correta?
+- [ ] 85% dos adolescentes com mais tempo de tela têm sobrepeso.
+  &gt; **Incorreto.** r não é proporção de pessoas; não descreve quantos indivíduos estão em cada categoria.
+- [x] Há associação linear positiva forte; o valor não diz quantos nem quanto.
+  &gt; **Correto!** r mede direção e intensidade da relação linear, não prevalência nem magnitude do efeito.
+- [ ] Cada hora de tela aumenta o IMC em 0,85 kg/m².
+  &gt; **Incorreto.** Isso seria a inclinação da reta de regressão, que tem unidade e outro valor.
+- [ ] A relação é causal, porque r é alto.
+  &gt; **Incorreto.** Nenhum valor de r estabelece causalidade; o desenho do estudo é que decide.</code></pre>
 </div>
 <div class="questao-banco">
 <p><strong>Questão #CAP10-03</strong></p>
-<pre class="quizdown"><code># Em uma regressão linear simples, a inclinação estimada foi 6,46 metros por semana. Como interpretar esse valor?
-- [ ] Que o paciente percorre 6,46 metros na primeira semana do programa.
-  &gt; **Incorreto.** Esse valor é o do intercepto, não o da inclinação.
-- [x] Que, a cada semana adicional, a distância percorrida aumenta em média 6,46 metros.
-  &gt; **Correto!** A inclinação é a mudança média no desfecho para cada unidade de aumento no preditor.
-- [ ] Que 6,46% da variação da distância é explicada pela semana.
-  &gt; **Incorreto.** Isso seria uma leitura do R-quadrado, e o valor é outro: 0,890.</code></pre>
+<pre class="quizdown"><code># Um coeficiente de Pearson entre duas variáveis resultou em 0,02. O que isso permite concluir?
+- [ ] Que as duas variáveis são independentes em qualquer sentido.
+  &gt; **Incorreto.** Independência é uma afirmação mais forte; um círculo perfeito tem r = 0 e dependência total.
+- [ ] Que houve erro de cálculo, pois toda relação gera correlação.
+  &gt; **Incorreto.** Relações não lineares produzem, legitimamente, correlação linear próxima de zero.
+- [x] Que não há evidência de relação linear, mas relações não lineares continuam possíveis.
+  &gt; **Correto!** Pearson mede apenas ajuste a uma reta; a forma precisa ser vista no gráfico.
+- [ ] Que a amostra é pequena demais para qualquer conclusão.
+  &gt; **Incorreto.** O valor de r não informa o tamanho da amostra; a precisão é outra questão.</code></pre>
 </div>
 <div class="questao-banco">
 <p><strong>Questão #CAP10-04</strong></p>
-<pre class="quizdown"><code># Por que prever a distância no TC6 para a semana 20 com um modelo ajustado em dados das semanas 1 a 8 é arriscado?
-- [ ] Porque a regressão deixa de funcionar depois de oito observações.
-  &gt; **Incorreto.** Não há limite de observações; o problema é outro.
-- [x] Porque é extrapolação: o modelo foi ajustado numa faixa de valores e nada garante que a relação se mantenha fora dela.
-  &gt; **Correto!** Extrapolar assume que a forma da relação continua válida além dos dados observados, o que raramente se pode verificar.
-- [ ] Porque o R-quadrado ficaria maior que 1.
-  &gt; **Incorreto.** O R-quadrado não é recalculado com o novo valor; a previsão não altera o ajuste.</code></pre>
+<pre class="quizdown"><code># Em 120 pacientes, a correlação entre horas de sono e escore de fadiga foi r = -0,72. Como interpretar?
+- [x] Associação linear negativa forte: mais sono, menos fadiga, em média.
+  &gt; **Correto!** O sinal indica a direção (uma sobe, a outra desce) e o módulo indica a força.
+- [ ] Associação negativa fraca, sem importância clínica.
+  &gt; **Incorreto.** 0,72 é considerado forte pela convenção usual; o julgamento clínico é outro passo.
+- [ ] Que o sono causa 72% da redução da fadiga.
+  &gt; **Incorreto.** r não é porcentagem e não mede efeito causal.
+- [ ] Que dormir uma hora a mais reduz a fadiga em 0,72 pontos.
+  &gt; **Incorreto.** Essa é uma afirmação sobre a inclinação, que exige o ajuste da reta.</code></pre>
+</div>
+<div class="questao-banco">
+<p><strong>Questão #CAP10-05</strong></p>
+<pre class="quizdown"><code># Qual propriedade do coeficiente de Pearson está correta?
+- [ ] Depende da unidade das variáveis: mudar de mmHg para cmH₂O altera r.
+  &gt; **Incorreto.** r é adimensional; a covariância é que tem unidade.
+- [ ] Trocar x por y inverte o sinal de r.
+  &gt; **Incorreto.** r é simétrico: r(x,y) = r(y,x).
+- [ ] É sempre igual ao quadrado do R².
+  &gt; **Incorreto.** A relação é R² = r², e apenas na regressão linear simples.
+- [x] É adimensional, simétrico e varia de -1 a 1.
+  &gt; **Correto!** Essas três propriedades vêm direto da definição como razão entre covariância e produto dos desvios padrão.</code></pre>
+</div>
+<div class="questao-banco">
+<p><strong>Questão #CAP10-06</strong></p>
+<pre class="quizdown"><code># Uma correlação de r = 0,60 foi encontrada entre escolaridade e escore de saúde. Qual é a fração da variação explicada?
+- [x] 36%, pois r² = 0,36.
+  &gt; **Correto!** Elevar r ao quadrado é o que transforma correlação em fração de variação explicada.
+- [ ] 60%, pois o valor de r é a porcentagem explicada.
+  &gt; **Incorreto.** A variação explicada é r², não r.
+- [ ] 40%, pois o restante não é explicado.
+  &gt; **Incorreto.** 1 − r² é a fração não explicada, e vale 0,64 neste caso — não 0,40.
+- [ ] 36% dos pacientes seguiram a reta.
+  &gt; **Incorreto.** r² não conta pacientes; ele decompõe a variância do desfecho.</code></pre>
+</div>
+<div class="questao-banco">
+<p><strong>Questão #CAP10-07</strong></p>
+<pre class="quizdown"><code># Se a altura de todos os pacientes for convertida de metros para centímetros, o que acontece com a correlação entre altura e peso?
+- [ ] Multiplica-se por 100, porque os valores ficaram 100 vezes maiores.
+  &gt; **Incorreto.** A correlação não herda a unidade nem a escala da variável.
+- [x] Não muda: r é invariante a mudanças lineares de escala.
+  &gt; **Correto!** Multiplicar uma variável por uma constante positiva não altera r; o numerador e o denominador são afetados na mesma proporção.
+- [ ] Divide-se por 100, porque o desvio padrão também muda.
+  &gt; **Incorreto.** O desvio padrão muda, mas o efeito se cancela na razão.
+- [ ] Passa a ser 1, porque as variáveis ficam na mesma escala.
+  &gt; **Incorreto.** Escalas diferentes não impedem correlação alta, e iguais não a garantem.</code></pre>
+</div>
+<div class="questao-banco">
+<p><strong>Questão #CAP10-08</strong></p>
+<pre class="quizdown"><code># Em 40 pacientes, r = 0,21. Ao acrescentar um paciente com valores extremos nos dois eixos, r sobe para 0,78. Qual é a conclusão mais defensável?
+- [ ] A relação é forte; o primeiro valor era erro de cálculo.
+  &gt; **Incorreto.** Nada indica erro: um único ponto mudou o coeficiente de forma dramática.
+- [ ] Deve-se excluir o paciente e relatar r = 0,21.
+  &gt; **Incorreto.** Excluir sem investigar também é uma decisão arbitrária e pode apagar um achado real.
+- [ ] O r de 0,78 é o verdadeiro, porque a amostra ficou maior.
+  &gt; **Incorreto.** Acrescentar uma observação não "corrige" o coeficiente; pode distorcê-lo.
+- [x] A correlação depende de uma única observação e precisa ser investigada antes de qualquer conclusão.
+  &gt; **Correto!** Diferença grande entre o r com e sem o ponto é sinal de alavancagem; o gráfico e o prontuário decidem o que fazer.</code></pre>
+</div>
+<div class="questao-banco">
+<p><strong>Questão #CAP10-09</strong></p>
+<pre class="quizdown"><code># Por que a correlação entre idade e função renal pode parecer fraca em um estudo que inclui apenas adultos de 20 a 40 anos?
+- [ ] Porque a função renal não varia com a idade nessa faixa.
+  &gt; **Incorreto.** Ela varia; o problema é a variabilidade disponível para detectar a variação.
+- [x] Porque a faixa de idade é restrita, o que reduz a correlação mesmo que a relação exista.
+  &gt; **Correto!** Restringir a amplitude de x encolhe a covariância e atenua r — é a restrição da faixa.
+- [ ] Porque o coeficiente de Pearson exige normalidade das duas variáveis.
+  &gt; **Incorreto.** Normalidade influencia testes e intervalos, não o valor de r.
+- [ ] Porque amostras de 20 a 40 anos são sempre pequenas.
+  &gt; **Incorreto.** O tamanho da amostra é independente da faixa etária escolhida.</code></pre>
+</div>
+<div class="questao-banco">
+<p><strong>Questão #CAP10-10</strong></p>
+<pre class="quizdown"><code># Um gráfico mostra uma relação em U perfeita entre dose e efeito, com r = 0,05. Qual é a melhor conduta?
+- [x] Descrever a forma não linear e ajustar um modelo adequado, como um termo quadrático.
+  &gt; **Correto!** O gráfico já mostrou a forma; o modelo precisa acomodá-la.
+- [ ] Concluir que não há relação entre dose e efeito.
+  &gt; **Incorreto.** Há relação fortíssima; o que não há é relação linear.
+- [ ] Aplicar Spearman, que certamente detectará a relação.
+  &gt; **Incorreto.** O Spearman também é próximo de zero: a ordem não é monótona, ela sobe e desce.
+- [ ] Refazer a coleta de dados, pois valores em U indicam erro.
+  &gt; **Incorreto.** U é uma forma biológica comum (dose-resposta, hormese); não é erro.</code></pre>
+</div>
+<div class="questao-banco">
+<p><strong>Questão #CAP10-11</strong></p>
+<pre class="quizdown"><code># Em qual situação o coeficiente de Spearman é a escolha mais adequada?
+- [ ] Duas variáveis contínuas com relação linear e sem valores extremos.
+  &gt; **Incorreto.** Nesse caso o Pearson usa melhor a informação de magnitude.
+- [ ] Quando se quer estimar quantas unidades y muda por unidade de x.
+  &gt; **Incorreto.** Isso é a inclinação da regressão, não um coeficiente de correlação.
+- [ ] Quando há muitos dados e nenhum empate, para ganhar precisão.
+  &gt; **Incorreto.** Com relação linear, Pearson é mais eficiente; Spearman descarta a magnitude.
+- [x] Estágio da doença (I a IV) e escore de qualidade de vida.
+  &gt; **Correto!** Variável ordinal pede coeficiente baseado em postos.</code></pre>
+</div>
+<div class="questao-banco">
+<p><strong>Questão #CAP10-12</strong></p>
+<pre class="quizdown"><code># Um coeficiente de Spearman igual a -1,00 significa:
+- [ ] Correlação linear negativa perfeita entre os valores originais.
+  &gt; **Incorreto.** Linear perfeita é a leitura do r de Pearson; o rho fala de ordem.
+- [x] Ordem perfeitamente invertida: quando x cresce, y sempre decresce.
+  &gt; **Correto!** A relação é monótona decrescente, mesmo que a curva não seja uma reta.
+- [ ] Que houve erro, pois rho não pode ser negativo.
+  &gt; **Incorreto.** rho varia de -1 a 1, como o Pearson.
+- [ ] Que a relação tem forma de U.
+  &gt; **Incorreto.** Em U a ordem não é monótona, e o rho fica próximo de zero.</code></pre>
+</div>
+<div class="questao-banco">
+<p><strong>Questão #CAP10-13</strong></p>
+<pre class="quizdown"><code># Em um conjunto com um valor extremo muito influente, o que se espera ao comparar Pearson e Spearman?
+- [ ] Os dois se alteram na mesma proporção.
+  &gt; **Incorreto.** O Spearman trabalha com postos e limita o efeito da magnitude do extremo.
+- [ ] O Spearman é mais afetado, porque usa posições.
+  &gt; **Incorreto.** É o contrário: usar posições protege contra o valor extremo.
+- [ ] Os dois ficam iguais a zero automaticamente.
+  &gt; **Incorreto.** Um extremo pode até aumentar o rho, se mantiver a ordem.
+- [x] O Pearson é muito afetado e o Spearman muda pouco.
+  &gt; **Correto!** Por isso o rho é preferível quando não se pode excluir o extremo com segurança.</code></pre>
+</div>
+<div class="questao-banco">
+<p><strong>Questão #CAP10-14</strong></p>
+<pre class="quizdown"><code># O que é um confundidor em um estudo observacional?
+- [x] Uma terceira variável associada à exposição e ao desfecho, capaz de criar ou mascarar a associação.
+  &gt; **Correto!** É a variável oculta que explica os dois lados e faz a associação parecer causal.
+- [ ] Uma variável medida com erro sistemático.
+  &gt; **Incorreto.** Erro de medida é outro problema: ele atenua a correlação observada.
+- [ ] Um valor extremo que distorce a reta.
+  &gt; **Incorreto.** Isso é uma observação influente, não um confundidor.
+- [ ] Um erro de digitação que inverte o sinal da correlação.
+  &gt; **Incorreto.** Erro de digitação é erro de dados, não uma variável do estudo.</code></pre>
+</div>
+<div class="questao-banco">
+<p><strong>Questão #CAP10-15</strong></p>
+<pre class="quizdown"><code># A correlação entre consumo de café e câncer de pulmão cai de 0,80 para 0,05 depois do ajuste pelo tabagismo. Qual é a interpretação?
+- [ ] O café protege contra o câncer, pois a correlação diminuiu.
+  &gt; **Incorreto.** Ajustar não inverte o efeito; remove o que a terceira variável explicava.
+- [ ] O ajuste eliminou a causalidade que existia.
+  &gt; **Incorreto.** Não havia causalidade demonstrada; o ajuste mostrou que a associação era do fumo.
+- [x] A associação aparente era explicada pelo tabagismo: um caso clássico de confundimento.
+  &gt; **Correto!** O fumo se associa ao café e ao câncer; controlado o fumo, sobra quase nada.
+- [ ] Houve erro no cálculo da correlação parcial.
+  &gt; **Incorreto.** Esse é exatamente o resultado esperado quando o confundidor explica a associação.</code></pre>
+</div>
+<div class="questao-banco">
+<p><strong>Questão #CAP10-16</strong></p>
+<pre class="quizdown"><code># No paradoxo de Simpson, o tratamento B tem melhor taxa global de sucesso, mas o tratamento A é melhor em cada estrato de gravidade. Por que isso acontece?
+- [ ] Porque B é realmente superior e os estratos estão errados.
+  &gt; **Incorreto.** O resultado estratificado é o que compara grupos semelhantes; ele é mais informativo.
+- [ ] Porque a taxa global sempre prevalece sobre a estratificada.
+  &gt; **Incorreto.** A taxa global mistura gravidades e pode inverter a conclusão.
+- [ ] Porque houve erro de arredondamento nas porcentagens.
+  &gt; **Incorreto.** A inversão é real e tem causa estrutural, não aritmética.
+- [x] Porque a distribuição de casos graves entre os grupos é desigual, e a média geral mistura estratos.
+  &gt; **Correto!** A recebeu muito mais casos difíceis; a média global compara grupos que não são comparáveis.</code></pre>
+</div>
+<div class="questao-banco">
+<p><strong>Questão #CAP10-17</strong></p>
+<pre class="quizdown"><code># Em municípios, a correlação entre leitos por habitante e mortalidade é positiva. O que NÃO se pode concluir desse achado?
+- [ ] Que municípios maiores tendem a ter mais leitos e mais mortes.
+  &gt; **Incorreto.** Isso é uma descrição plausível do padrão agregado e não é a conclusão indevida.
+- [ ] Que a unidade de análise do estudo é o município.
+  &gt; **Incorreto.** Isso é justamente o que o enunciado informa.
+- [x] Que cada leito adicional aumenta o risco individual de um paciente morrer.
+  &gt; **Correto!** É a falácia ecológica: o achado é sobre municípios, não sobre pacientes.
+- [ ] Que o coeficiente foi calculado sobre médias de grupos.
+  &gt; **Incorreto.** É uma correlação ecológica, por definição calculada sobre agregados.</code></pre>
+</div>
+<div class="questao-banco">
+<p><strong>Questão #CAP10-18</strong></p>
+<pre class="quizdown"><code># Pacientes que consultam mais vezes têm pior controle glicêmico. Qual explicação é a mais plausível?
+- [ ] As consultas pioram o controle glicêmico.
+  &gt; **Incorreto.** É a leitura causal direta, e a mais improvável clinicamente.
+- [x] A gravidade da doença leva a mais consultas e a pior controle ao mesmo tempo.
+  &gt; **Correto!** A gravidade é confundidora e a direção temporal também aponta para causalidade reversa.
+- [ ] A correlação é espúria, fruto do acaso.
+  &gt; **Incorreto.** O padrão é sistemático e tem explicação clínica; não é coincidência.
+- [ ] O controle glicêmico causa mais consultas e melhora o quadro.
+  &gt; **Incorreto.** O controle ruim é que costuma gerar acompanhamento mais frequente.</code></pre>
+</div>
+<div class="questao-banco">
+<p><strong>Questão #CAP10-19</strong></p>
+<pre class="quizdown"><code># Um estudo testou 45 correlações e encontrou 4 com p &lt; 0,05. Qual é a leitura mais adequada?
+- [x] Parte dos achados pode ser falso-positiva; é preciso corrigir para multiplicidade e replicar.
+  &gt; **Correto!** Ajuste para múltiplas comparações e replicação separam sinal de ruído.
+- [ ] As quatro correlações são achados reais, pois p &lt; 0,05.
+  &gt; **Incorreto.** Com 45 testes a 5%, esperam-se cerca de dois falsos-positivos só por azar.
+- [ ] Nenhum dos achados tem valor, pois foram muitos testes.
+  &gt; **Incorreto.** Podem existir achados reais; o problema é a inflação do erro tipo I.
+- [ ] Basta aumentar a amostra para que os quatro achados se confirmem.
+  &gt; **Incorreto.** Mais dados aumentam a precisão, não transformam ruído em efeito.</code></pre>
+</div>
+<div class="questao-banco">
+<p><strong>Questão #CAP10-20</strong></p>
+<pre class="quizdown"><code># Um estudo transversal encontra r = 0,62 entre atividade física e saúde mental. Qual frase é adequada para o resumo?
+- [ ] A atividade física melhora a saúde mental.
+  &gt; **Incorreto.** "Melhora" é verbo causal; o desenho transversal não permite essa conclusão.
+- [ ] A saúde mental é a causa da prática de atividade física.
+  &gt; **Incorreto.** Também é causal, e no sentido inverso; nenhum dos dois é sustentado pelo desenho.
+- [x] Maior nível de atividade física está associado a melhor saúde mental, sem implicar causalidade.
+  &gt; **Correto!** "Está associado" descreve o que foi medido, sem afirmar direção nem causa.
+- [ ] A relação é espúria só porque o estudo é transversal.
+  &gt; **Incorreto.** Transversal não permite causalidade, mas não torna a associação falsa.</code></pre>
+</div>
+<div class="questao-banco">
+<p><strong>Questão #CAP10-21</strong></p>
+<pre class="quizdown"><code># Em uma regressão, a inclinação estimada foi 1,8 mg/dL por ano de idade. Como interpretar?
+- [ ] O valor inicial da glicemia é 1,8 mg/dL.
+  &gt; **Incorreto.** O valor inicial é o intercepto; a inclinação descreve a mudança.
+- [x] Cada ano a mais está associado, em média, a 1,8 mg/dL a mais de glicemia.
+  &gt; **Correto!** A inclinação tem unidade de y por unidade de x e descreve a mudança média.
+- [ ] 1,8% da variação da glicemia é explicada pela idade.
+  &gt; **Incorreto.** A fração explicada é o R², que é outra conta.
+- [ ] A glicemia dobra a cada ano de idade.
+  &gt; **Incorreto.** Dobrar seria crescimento multiplicativo, incompatível com uma reta.</code></pre>
+</div>
+<div class="questao-banco">
+<p><strong>Questão #CAP10-22</strong></p>
+<pre class="quizdown"><code># A reta ajustada é PAS = 93,4 + 0,77 × idade. Por que não se deve afirmar que um recém-nascido tem pressão de 93,4 mmHg?
+- [ ] Porque a inclinação está subestimada.
+  &gt; **Incorreto.** A inclinação descreve a mudança por ano; o problema está no ponto x = 0.
+- [ ] Porque o R² é baixo e o modelo não serve.
+  &gt; **Incorreto.** O R² é alto (0,978); a questão é a extrapolação, não o ajuste.
+- [ ] Porque pressão arterial não é uma variável quantitativa.
+  &gt; **Incorreto.** É quantitativa e contínua; o problema é outro.
+- [x] Porque idade zero está fora da faixa observada e o intercepto é apenas uma âncora matemática.
+  &gt; **Correto!** Intercepto só tem interpretação clínica quando x = 0 existe e faz sentido.</code></pre>
+</div>
+<div class="questao-banco">
+<p><strong>Questão #CAP10-23</strong></p>
+<pre class="quizdown"><code># Duas variáveis têm r = 0,80. Em qual situação a inclinação de y em função de x será maior?
+- [x] Quando o desvio padrão de y for maior que o de x.
+  &gt; **Correto!** b1 = r · (sy/sx): inclinação grande exige sy grande em relação a sx.
+- [ ] Quando o desvio padrão de x for maior que o de y.
+  &gt; **Incorreto.** Nesse caso a inclinação fica menor, pois sy/sx é pequeno.
+- [ ] Quando o tamanho da amostra for maior.
+  &gt; **Incorreto.** n afeta a precisão, não o valor esperado da inclinação.
+- [ ] Quando o intercepto for igual a zero.
+  &gt; **Incorreto.** O intercepto posiciona a reta; não altera a sua inclinação.</code></pre>
+</div>
+<div class="questao-banco">
+<p><strong>Questão #CAP10-24</strong></p>
+<pre class="quizdown"><code># Um modelo de regressão apresenta R² = 0,64. Qual é a interpretação correta?
+- [x] 64% da variação de y é explicada pela reta ajustada.
+  &gt; **Correto!** É a fração da variância total de y que o modelo reproduz.
+- [ ] 64% das previsões do modelo estão corretas.
+  &gt; **Incorreto.** R² não conta acertos; ele decompõe a variação do desfecho.
+- [ ] A correlação entre x e y é 0,64.
+  &gt; **Incorreto.** A correlação é a raiz de R², em módulo: 0,80.
+- [ ] 64% dos pacientes estão acima da média.
+  &gt; **Incorreto.** Isso descreveria a posição dos pontos, não a variação explicada.</code></pre>
+</div>
+<div class="questao-banco">
+<p><strong>Questão #CAP10-25</strong></p>
+<pre class="quizdown"><code># Qual é uma limitação conhecida do R²?
+- [ ] Só pode ser calculado em regressão linear simples.
+  &gt; **Incorreto.** Ele existe em qualquer modelo com desfecho quantitativo.
+- [ ] Não pode ser obtido em softwares como o R.
+  &gt; **Incorreto.** É uma das primeiras saídas de qualquer sumário de modelo.
+- [ ] É sempre menor que o valor de r.
+  &gt; **Incorreto.** Em módulo, R² = r² é menor ou igual a |r| apenas quando |r| ≤ 1 — o que é sempre verdade, mas trivial.
+- [x] Cresce ao acrescentar variáveis, mesmo que elas não expliquem nada de real.
+  &gt; **Correto!** Por isso, em modelos múltiplos, usa-se o R² ajustado e se valida fora da amostra.</code></pre>
+</div>
+<div class="questao-banco">
+<p><strong>Questão #CAP10-26</strong></p>
+<pre class="quizdown"><code># O gráfico de resíduos de uma regressão mostra um arco evidente. O que isso indica?
+- [ ] Que o modelo está adequado e os resíduos são aleatórios.
+  &gt; **Incorreto.** Um arco é padrão sistemático, não aleatório.
+- [x] Que a relação não é linear e falta um termo curvo ou uma transformação.
+  &gt; **Correto!** O resíduo guarda a forma que a reta não capturou.
+- [ ] Que há heterocedasticidade, mas a forma está correta.
+  &gt; **Incorreto.** Heterocedasticidade é funil na dispersão, não arco na média.
+- [ ] Que o tamanho da amostra é insuficiente.
+  &gt; **Incorreto.** O padrão apareceria com qualquer n; é problema de especificação.</code></pre>
+</div>
+<div class="questao-banco">
+<p><strong>Questão #CAP10-27</strong></p>
+<pre class="quizdown"><code># No gráfico de resíduos, a dispersão cresce à medida que x aumenta, formando um funil. Isso indica:
+- [ ] Linearidade perfeita.
+  &gt; **Incorreto.** Linearidade se lê na média dos resíduos, não na dispersão.
+- [ ] Normalidade dos resíduos.
+  &gt; **Incorreto.** Normalidade se avalia no QQ-plot ou no histograma dos resíduos.
+- [x] Heterocedasticidade: a variância dos resíduos não é constante.
+  &gt; **Correto!** O funil viola a suposição de variância constante e afeta testes e intervalos.
+- [ ] Independência entre as observações.
+  &gt; **Incorreto.** Independência se avalia pelo desenho e pela ordem de coleta.</code></pre>
+</div>
+<div class="questao-banco">
+<p><strong>Questão #CAP10-28</strong></p>
+<pre class="quizdown"><code># Um modelo ajustado com dados das semanas 1 a 8 prevê 445 metros para a semana 18. Qual é o problema dessa previsão?
+- [x] É extrapolação: não há dados além da semana 8 que sustentem a forma da relação.
+  &gt; **Correto!** A reta continua matematicamente, mas a evidência empírica termina onde os dados terminam.
+- [ ] O R² é baixo, então a previsão é inválida.
+  &gt; **Incorreto.** O R² é alto; o problema não é o ajuste dentro da faixa.
+- [ ] Modelos lineares não podem prever valores acima de 400.
+  &gt; **Incorreto.** Não há limite numérico; há limite de evidência.
+- [ ] A previsão é válida porque a reta é infinita.
+  &gt; **Incorreto.** A reta é infinita; a confiança nela, não.</code></pre>
+</div>
+<div class="questao-banco">
+<p><strong>Questão #CAP10-29</strong></p>
+<pre class="quizdown"><code># Por que o intervalo de previsão para um novo paciente é mais largo que o intervalo de confiança para a reta média?
+- [ ] Porque usa menos observações no cálculo.
+  &gt; **Incorreto.** Os dois usam os mesmos n e o mesmo modelo.
+- [x] Porque soma a variabilidade individual do paciente à incerteza sobre a posição da reta.
+  &gt; **Correto!** Prever um indivíduo é mais incerto do que estimar uma média.
+- [ ] Porque o nível de confiança escolhido é maior.
+  &gt; **Incorreto.** É possível usar o mesmo nível; a diferença está na variância envolvida.
+- [ ] Porque o R² diminui quando se faz uma previsão.
+  &gt; **Incorreto.** O R² é do modelo e não muda com a previsão.</code></pre>
+</div>
+<div class="questao-banco">
+<p><strong>Questão #CAP10-30</strong></p>
+<pre class="quizdown"><code># Qual relato de correlação traz as informações necessárias para o leitor julgar o achado?
+- [ ] "Houve correlação significativa entre as variáveis (p &lt; 0,05)."
+  &gt; **Incorreto.** Falta o coeficiente, o n, a direção e a inspeção gráfica.
+- [ ] "A correlação foi de 72%, confirmando a causalidade."
+  &gt; **Incorreto.** r não é porcentagem e não confirma causalidade.
+- [x] "Correlação linear positiva forte (r = 0,72; IC 95% 0,58–0,82; n = 60), sem curvatura ou agrupamentos no gráfico."
+  &gt; **Correto!** Coeficiente, direção, força, incerteza, n e inspeção gráfica: o leitor tem o que precisa.
+- [ ] "r = 0,72, portanto 72% dos pacientes melhoraram."
+  &gt; **Incorreto.** r não mede proporção de pacientes que melhoraram.</code></pre>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -2568,6 +3783,18 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
 
 
 <div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list" style="display: none">
+<div id="ref-anscombe1973" class="csl-entry" role="listitem">
+Anscombe, Francis J. 1973. <span>“Graphs in Statistical Analysis”</span>. <em>The American Statistician</em> 27 (1): 17–21.
+</div>
+<div id="ref-pearson1895" class="csl-entry" role="listitem">
+Pearson, Karl. 1895. <span>“Notes on Regression and Inheritance in the Case of Two Parents”</span>. <em>Proceedings of the Royal Society of London</em> 58: 240–42.
+</div>
+<div id="ref-simpson1951" class="csl-entry" role="listitem">
+Simpson, Edward H. 1951. <span>“The Interpretation of Interaction in Contingency Tables”</span>. <em>Journal of the Royal Statistical Society: Series B</em> 13 (2): 238–41.
+</div>
+<div id="ref-spearman1904" class="csl-entry" role="listitem">
+Spearman, Charles. 1904. <span>“The Proof and Measurement of Association between Two Things”</span>. <em>The American Journal of Psychology</em> 15 (1): 72–101.
+</div>
 <div id="ref-triola2017" class="csl-entry" role="listitem">
 Triola, Mario F. 2017. <em>Introdução à Estatística</em>. LTC.
 </div>

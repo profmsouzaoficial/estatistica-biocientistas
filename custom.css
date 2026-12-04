@@ -112,3 +112,27 @@
 @media (max-width: 640px) {
   .w-frame { aspect-ratio: auto; height: 380px; }
 }
+
+/* ---------------------------------------------------------------
+   Cartões lado a lado também no livro (o tema de slides já tem
+   .cards; no HTML do livro o Bootstrap estiliza .card solto).
+   --------------------------------------------------------------- */
+.cards {
+  display: grid;
+  gap: 1rem;
+  margin: 1.2rem 0 1.6rem;
+}
+.cards.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cards.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cards > .card {
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #fff;
+  padding: .95rem 1.1rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
+}
+.cards > .card p:first-child { margin-top: 0; }
+.cards > .card p:last-child { margin-bottom: 0; }
+@media (max-width: 720px) {
+  .cards.cols-2, .cards.cols-3 { grid-template-columns: 1fr; }
+}

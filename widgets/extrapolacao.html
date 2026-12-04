@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prever dentro e fora da faixa observada</title>
+<style>
+html,body{margin:0;height:100%;background:transparent}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#334155;-webkit-font-smoothing:antialiased}
+.w-ex{--w-ink:#0b1220;--w-body:#334155;--w-muted:#64748b;--w-line:#e6ecf5;--w-teal:#0d9488;--w-amber:#d97706;--w-indigo:#4f46e5;
+  height:100%;box-sizing:border-box;display:flex;flex-direction:column;background:#fff;padding:10px 16px 8px;border-radius:14px;color:var(--w-body)}
+.w-ex svg{flex:1 1 auto;min-height:0;width:100%;display:block}
+.w-ex .w-top,.w-ex .w-bot{flex:0 0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.w-ex .w-tag{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--w-teal)}
+.w-ex .w-hint{font-size:14px;color:var(--w-muted)}
+.w-ex .w-bot{margin-top:2px}
+.w-ex input[type=range]{flex:1 1 260px;max-width:360px;accent-color:#0d9488}
+.w-ex .w-range{font-size:12.5px;color:var(--w-muted);font-variant-numeric:tabular-nums}
+.w-ex .w-grid{stroke:#eef2f8;stroke-width:1}
+.w-ex .w-ax{stroke:#cbd5e1;stroke-width:1.2}
+.w-ex .w-tick{fill:#94a3b8;font-size:13.5px;font-family:inherit}
+.w-ex .w-axis{fill:#94a3b8;font-size:15px;font-family:inherit;font-style:italic}
+.w-ex .w-dot{fill:#0d9488;stroke:#fff;stroke-width:1.6}
+.w-ex .w-line{stroke:#4f46e5;stroke-width:2.6;stroke-linecap:round;opacity:.92}
+.w-ex .w-line.dash{stroke-dasharray:7 7;opacity:.6}
+.w-ex .w-zone{fill:#0d9488;opacity:.05}
+.w-ex .w-zone2{fill:#d97706;opacity:.07}
+.w-ex .w-mark{fill:#d97706;stroke:#fff;stroke-width:2}
+.w-ex .w-drop{stroke:#d97706;stroke-width:1.6;stroke-dasharray:4 4}
+.w-ex .w-lab{fill:#64748b;font-size:13.5px;font-family:inherit;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+.w-ex .w-big{font-size:40px;font-weight:800;font-family:inherit;font-variant-numeric:tabular-nums;fill:#0b1220}
+.w-ex .w-st{fill:#334155;font-size:15px;font-family:inherit}
+.w-ex .w-note{fill:#64748b;font-size:14px;font-family:inherit}
+.w-ex .w-sep{stroke:#e6ecf5;stroke-width:1}
+.w-ex .w-zl{font-size:12.5px;font-family:inherit;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+
+@media (max-width: 720px){
+  .w-ex .w-hint{display:none}
+  .w-ex .w-tag{font-size:10.5px}
+  .w-ex .w-btn{font-size:10.5px;padding:3px 8px}
+  .w-ex .w-range{font-size:11px}
+  .w-ex .w-top{gap:6px}
+  .w-ex .w-bot{gap:5px}
+}
+</style>
+</head>
+<body>
+<div class="w-ex">
+  <div class="w-top">
+    <span class="w-tag">Extrapolação</span>
+    <span class="w-hint">a reta vale onde havia dados — depois da semana 8, é palpite</span>
+  </div>
+  <svg viewBox="0 0 1000 372" role="img" aria-label="Previsão da distância no teste de caminhada dentro e fora da faixa observada"></svg>
+  <div class="w-bot">
+    <span class="w-range" id="wRot">semana</span>
+    <input type="range" id="wS" min="1" max="18" value="6" step="1">
+    <span class="w-range" id="wVal">6</span>
+  </div>
+</div>
+
+<script>
+(function () {
+  var host = document.querySelector('.w-ex'); if (!host) return;
+  var NS = 'http://www.w3.org/2000/svg';
+  function mk(t, a, p) { var e = document.createElementNS(NS, t); for (var k in (a || {})) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+  function tx(p, x, y, s, cls, extra) { var e = mk('text', Object.assign({ x: x, y: y, 'class': cls || '' }, extra || {}), p); e.textContent = s; return e; }
+  var svg = host.querySelector('svg');
+
+  var X0 = 70, Y0 = 22, W = 570, H = 300;
+  var XMIN = 0, XMAX = 18, YMIN = 280, YMAX = 420;
+  function px(v) { return X0 + W * (v - XMIN) / (XMAX - XMIN); }
+  function py(v) { return Y0 + H - H * (v - YMIN) / (YMAX - YMIN); }
+
+  mk('rect', { x: px(1), y: py(YMAX), width: px(8) - px(1), height: py(YMIN) - py(YMAX), 'class': 'w-zone' }, svg);
+  mk('rect', { x: px(8), y: py(YMAX), width: px(18) - px(8), height: py(YMIN) - py(YMAX), 'class': 'w-zone2' }, svg);
+
+  for (var v = 0; v <= 18; v += 2) {
+    mk('line', { x1: px(v), x2: px(v), y1: py(YMIN), y2: py(YMAX), 'class': 'w-grid' }, svg);
+    if (v % 4 === 0) tx(svg, px(v), py(YMIN) + 16, String(v), 'w-tick', { 'text-anchor': 'middle' });
+  }
+  for (v = 280; v <= 420; v += 20) {
+    mk('line', { x1: px(XMIN), x2: px(XMAX), y1: py(v), y2: py(v), 'class': 'w-grid' }, svg);
+    tx(svg, px(XMIN) - 8, py(v) + 4, String(v), 'w-tick', { 'text-anchor': 'end' });
+  }
+  mk('line', { x1: px(XMIN), x2: px(XMAX), y1: py(YMIN), y2: py(YMIN), 'class': 'w-ax' }, svg);
+  mk('line', { x1: px(XMIN), x2: px(XMIN), y1: py(YMIN), y2: py(YMAX), 'class': 'w-ax' }, svg);
+  tx(svg, px(9), py(YMIN) + 34, 'semanas de reabilitação', 'w-axis', { 'text-anchor': 'middle' });
+  tx(svg, px(XMIN) - 52, py((YMIN + YMAX) / 2), 'metros no TC6', 'w-axis', { 'text-anchor': 'middle', transform: 'rotate(-90 ' + (px(XMIN) - 52) + ' ' + py((YMIN + YMAX) / 2) + ')' });
+
+  tx(svg, px(4.5), py(YMAX) + 16, 'faixa observada', 'w-zl', { fill: '#0d9488', 'text-anchor': 'middle' });
+  tx(svg, px(14), py(YMAX) + 16, 'extrapolação', 'w-zl', { fill: '#d97706', 'text-anchor': 'middle' });
+  mk('line', { x1: px(8), x2: px(8), y1: py(YMIN), y2: py(YMAX), stroke: '#d97706', 'stroke-width': 1.2, 'stroke-dasharray': '3 4', opacity: .7 }, svg);
+
+  // recorte da área de plotagem
+  var clip = mk('clipPath', { id: 'wClipEx' }, mk('defs', {}, svg));
+  mk('rect', { x: px(XMIN), y: py(YMAX), width: px(XMAX) - px(XMIN), height: py(YMIN) - py(YMAX) }, clip);
+  var dados = [[1, 295], [2, 308], [3, 302], [4, 321], [5, 318], [6, 334], [7, 328], [8, 345]];
+  var n = dados.length, mx = 0, my = 0, i;
+  for (i = 0; i < n; i++) { mx += dados[i][0]; my += dados[i][1]; } mx /= n; my /= n;
+  var sxy = 0, sxx = 0;
+  for (i = 0; i < n; i++) { sxy += (dados[i][0] - mx) * (dados[i][1] - my); sxx += (dados[i][0] - mx) * (dados[i][0] - mx); }
+  var b1 = sxy / sxx, b0 = my - b1 * mx;
+
+  dados.forEach(function (q) { mk('circle', { cx: px(q[0]), cy: py(q[1]), r: 5.5, 'class': 'w-dot' }, svg); });
+
+  // linha: sólida até 8, tracejada depois
+  mk('line', { x1: px(1), y1: py(b0 + b1), x2: px(8), y2: py(b0 + b1 * 8), 'class': 'w-line' }, svg);
+  var dsh = mk('line', { x1: px(8), y1: py(b0 + b1 * 8), x2: px(18), y2: py(b0 + b1 * 18), 'class': 'w-line dash' }, svg);
+
+  dsh.setAttribute('clip-path', 'url(#wClipEx)');
+  var drop = mk('line', { 'class': 'w-drop' }, svg);
+  var mark = mk('circle', { r: 7, 'class': 'w-mark' }, svg);
+  var tagVal = tx(svg, 0, 0, '', 'w-st', { 'text-anchor': 'middle', 'font-weight': 700, fill: '#d97706' });
+
+  var RX = 676;
+  tx(svg, RX, 32, 'previsão para', 'w-lab');
+  var nW = tx(svg, RX, 56, 'semana 6', 'w-st');
+  nW.setAttribute('font-weight', 700);
+  var nY = tx(svg, RX, 92, '—', 'w-big');
+  nY.setAttribute('fill', '#0d9488');
+  tx(svg, RX, 112, 'metros no TC6', 'w-note');
+  mk('line', { x1: RX, x2: 978, y1: 128, y2: 128, 'class': 'w-sep' }, svg);
+  var eq = tx(svg, RX, 152, '', 'w-st');
+  var eq2 = tx(svg, RX, 170, '', 'w-st');
+  mk('line', { x1: RX, x2: 978, y1: 188, y2: 188, 'class': 'w-sep' }, svg);
+  var m1 = tx(svg, RX, 212, '', 'w-note');
+  var m2 = tx(svg, RX, 230, '', 'w-note');
+  var m3 = tx(svg, RX, 248, '', 'w-note');
+  var m4 = tx(svg, RX, 266, '', 'w-note');
+
+  var s = document.getElementById('wS'), val = document.getElementById('wVal');
+
+  function atualizar() {
+    var k = +s.value;
+    val.textContent = k;
+    nW.textContent = 'semana ' + k;
+    var y = b0 + b1 * k;
+    nY.textContent = Math.round(y);
+    drop.setAttribute('x1', px(k)); drop.setAttribute('x2', px(k));
+    drop.setAttribute('y1', py(y)); drop.setAttribute('y2', py(YMIN));
+    mark.setAttribute('cx', px(k)); mark.setAttribute('cy', py(y));
+    tagVal.setAttribute('x', px(k));
+    tagVal.setAttribute('y', py(y) - 13);
+    tagVal.textContent = Math.round(y) + ' m';
+
+    eq.textContent = 'reta: y = ' + b0.toFixed(2).replace('.', ',') + ' + ' + b1.toFixed(2).replace('.', ',') + 'x';
+    eq2.textContent = 'r = 0,943 · R² = 0,890';
+
+    var fora = k > 8;
+    nY.setAttribute('fill', fora ? '#d97706' : '#0d9488');
+    tagVal.setAttribute('fill', fora ? '#d97706' : '#0d9488');
+    m1.setAttribute('fill', fora ? '#b45309' : '#334155');
+    m2.setAttribute('fill', fora ? '#b45309' : '#334155');
+    if (k <= 8) {
+      m1.textContent = 'Dentro da faixa observada:';
+      m2.textContent = 'a reta interpola entre dados';
+      m3.textContent = 'que existem. A previsão é razoável.';
+      m4.textContent = '';
+    } else if (k <= 12) {
+      m1.textContent = 'Fora da faixa (semana ' + k + '):';
+      m2.textContent = 'nenhum paciente foi seguido';
+      m3.textContent = 'até aqui. A reta continua porque';
+      m4.textContent = 'é uma reta — não porque vale.';
+    } else {
+      m1.textContent = 'Muito fora da faixa:';
+      m2.textContent = 'o modelo foi treinado em 1–8';
+      m3.textContent = 'semanas. Prever na 18 é usar a';
+      m4.textContent = 'reta como bola de cristal.';
+    }
+  }
+  s.addEventListener('input', atualizar);
+  atualizar();
+})();
+</script>
+
+</body>
+</html>

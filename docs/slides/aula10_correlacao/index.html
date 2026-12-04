@@ -28,8 +28,74 @@
       margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
       vertical-align: middle;
     }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+      }
+    pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+    div.sourceCode
+      { color: #e1e4e8; background-color: #24292e; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #e1e4e8; } /* Normal */
+    code span.al { color: #ff5555; font-weight: bold; } /* Alert */
+    code span.an { color: #6a737d; } /* Annotation */
+    code span.at { color: #f97583; } /* Attribute */
+    code span.bn { color: #79b8ff; } /* BaseN */
+    code span.bu { color: #f97583; } /* BuiltIn */
+    code span.cf { color: #f97583; } /* ControlFlow */
+    code span.ch { color: #9ecbff; } /* Char */
+    code span.cn { color: #79b8ff; } /* Constant */
+    code span.co { color: #6a737d; } /* Comment */
+    code span.cv { color: #6a737d; } /* CommentVar */
+    code span.do { color: #6a737d; } /* Documentation */
+    code span.dt { color: #f97583; } /* DataType */
+    code span.dv { color: #79b8ff; } /* DecVal */
+    code span.er { color: #ff5555; text-decoration: underline; } /* Error */
+    code span.ex { color: #f97583; font-weight: bold; } /* Extension */
+    code span.fl { color: #79b8ff; } /* Float */
+    code span.fu { color: #b392f0; } /* Function */
+    code span.im { color: #9ecbff; } /* Import */
+    code span.in { color: #6a737d; } /* Information */
+    code span.kw { color: #f97583; } /* Keyword */
+    code span.op { color: #e1e4e8; } /* Operator */
+    code span.ot { color: #b392f0; } /* Other */
+    code span.pp { color: #f97583; } /* Preprocessor */
+    code span.re { color: #6a737d; } /* RegionMarker */
+    code span.sc { color: #79b8ff; } /* SpecialChar */
+    code span.ss { color: #9ecbff; } /* SpecialString */
+    code span.st { color: #9ecbff; } /* String */
+    code span.va { color: #ffab70; } /* Variable */
+    code span.vs { color: #9ecbff; } /* VerbatimString */
+    code span.wa { color: #ff5555; } /* Warning */
   </style>
-  <link rel="stylesheet" href="index_files/libs/revealjs/dist/theme/quarto-95df86f7d1e988947e3bb5cfd863e2ce.css">
+  <link rel="stylesheet" href="index_files/libs/revealjs/dist/theme/quarto-693986fdbf370a54cfb4be6146379ab9.css">
   <link href="index_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="index_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="index_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -1984,107 +2050,941 @@ Márcio Luís Moreira de Souza
 
   <p class="date">outubro de 2026</p>
 </section>
-<section id="quatro-gráficos-um-único-número" class="slide level2">
-<h2>Quatro gráficos, um único número</h2>
-<p>Em 1973, Francis Anscombe montou quatro conjuntos de dados com médias, variâncias e correlações <strong>praticamente idênticas</strong>.</p>
-<p>Um era uma reta limpa. Outro, uma curva evidente. Outro, um único ponto sustentando tudo.</p>
-<div class="keybox">
-<p>O coeficiente de correlação é <strong>cego para a forma</strong> da relação.</p>
-<p>Plotar primeiro não é preciosismo: é a única forma de saber se o número significa algo.</p>
+<section id="duas-variáveis-uma-pergunta" class="slide level2">
+<h2>Duas variáveis, uma pergunta</h2>
+<div class="cards cols-2">
+<div class="card fade-up">
+<p><strong>“Elas andam juntas?”</strong></p>
+<p>Correlação responde.</p>
+<p>Um número entre <span class="math inline">\(-1\)</span> e <span class="math inline">\(1\)</span> — rápido, simétrico, sem unidade.</p>
+</div>
+<div class="card fade-up d1">
+<p><strong>“Uma causa a outra?”</strong></p>
+<p>Nenhum coeficiente responde.</p>
+<p>Só o <strong>desenho do estudo</strong> chega perto.</p>
+</div>
+</div>
+<p class="small fade-up d2">
+Duas perguntas parecidas, duas respostas de naturezas diferentes. Confundi-las é o erro mais comum do capítulo.
+</p>
+</section>
+<section id="o-roteiro-de-hoje" class="slide level2">
+<h2>O roteiro de hoje</h2>
+<div class="cards cols-2">
+<div class="card fade-up">
+<p><strong>1. Olhar antes de calcular</strong></p>
+<p>O gráfico de dispersão e as cinco coisas que ele revela.</p>
+</div>
+<div class="card fade-up d1">
+<p><strong>2. Medir a força</strong></p>
+<p>Pearson, Spearman e o que cada um enxerga.</p>
+</div>
+<div class="card fade-up d2">
+<p><strong>3. Duvidar do número</strong></p>
+<p>Curvatura, extremos, faixa restrita, agrupamentos.</p>
+</div>
+<div class="card fade-up d3">
+<p><strong>4. Da associação à previsão</strong></p>
+<p>A reta, o <span class="math inline">\(R^2\)</span>, os resíduos e o limite da extrapolação.</p>
+</div>
 </div>
 </section>
-<section id="o-que-o-r-mede" class="slide level2">
-<h2>O que o <span class="math inline">\(r\)</span> mede</h2>
+<section id="quatro-gráficos-um-único-número" class="slide level2 divider">
+<h2>Quatro gráficos, um único número</h2>
+</section>
+<section id="o-quarteto-de-anscombe-1973" class="slide level2">
+<h2>O quarteto de Anscombe (1973)</h2>
+<p>Quatro conjuntos. As <strong>mesmas</strong> médias, as <strong>mesmas</strong> variâncias, o <strong>mesmo</strong> <span class="math inline">\(r\)</span>.</p>
+<table class="caption-top" style="width:100%;">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Conjunto</th>
+<th style="text-align: right;">Média <span class="math inline">\(x\)</span></th>
+<th style="text-align: right;">Média <span class="math inline">\(y\)</span></th>
+<th style="text-align: right;">Variância <span class="math inline">\(x\)</span></th>
+<th style="text-align: right;">Variância <span class="math inline">\(y\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(r\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">I, II, III e IV</td>
+<td style="text-align: right;">9,00</td>
+<td style="text-align: right;">7,50</td>
+<td style="text-align: right;">11,00</td>
+<td style="text-align: right;">4,13</td>
+<td style="text-align: right;"><strong>0,816</strong></td>
+</tr>
+</tbody>
+</table>
+<p class="small fade-up">
+Se as estatísticas são idênticas, os gráficos deveriam ser parecidos. Não são.
+</p>
+<div class="keybox fade-up d1">
+<p>O coeficiente é <strong>cego para a forma</strong> da relação. Plotar primeiro não é preciosismo: é a única forma de saber se o número significa algo.</p>
+</div>
+</section>
+<section id="o-mesmo-r-quatro-histórias" class="slide level2">
+<h2>O mesmo <span class="math inline">\(r\)</span>, quatro histórias</h2>
+<iframe class="w-frame" src="../../widgets/anscombe-quatro.html" title="Quarteto de Anscombe: quatro conjuntos com o mesmo r e formas diferentes" style="height:430px">
+</iframe>
+<p class="small">
+Clique em cada painel e use <em>mostrar a reta</em>. O <span class="math inline">\(r\)</span> é 0,816 nos quatro — e a reta só descreve bem o primeiro.
+</p>
+</section>
+<section id="o-que-cada-painel-esconde" class="slide level2">
+<h2>O que cada painel esconde</h2>
+<ul>
+<li class="fragment"><strong>I — a reta.</strong> É o único caso em que <span class="math inline">\(r\)</span> descreve o que se vê.</li>
+<li class="fragment"><strong>II — a curva.</strong> A relação é fortíssima, mas não é linear. <span class="math inline">\(r\)</span> subestima.</li>
+<li class="fragment"><strong>III — o ponto.</strong> Dez pontos quase sem relação e um extremo que fabrica <span class="math inline">\(r = 0{,}816\)</span>.</li>
+<li class="fragment"><strong>IV — a coluna.</strong> Uma variável praticamente constante e um ponto que decide a reta.</li>
+</ul>
+<p class="small">
+Nenhum desses problemas aparece no número. Todos aparecem no gráfico.
+</p>
+</section>
+<section id="as-cinco-perguntas-do-gráfico" class="slide level2">
+<h2>As cinco perguntas do gráfico</h2>
+<ol type="1">
+<li class="fragment"><strong>Direção</strong> — sobem, descem ou não vão a lugar algum?</li>
+<li class="fragment"><strong>Forma</strong> — faixa reta, curva, U, círculo?</li>
+<li class="fragment"><strong>Força</strong> — nuvem estreita ou dispersa?</li>
+<li class="fragment"><strong>Valores extremos</strong> — há um ponto isolado, longe da nuvem?</li>
+<li class="fragment"><strong>Agrupamentos</strong> — há dois ou três blocos separados?</li>
+</ol>
+<div class="keybox fade-up">
+<p>Cada resposta decide algo: qual coeficiente usar, se vale calcular, e o que investigar antes.</p>
+</div>
+</section>
+<section id="quem-é-o-n-do-gráfico" class="slide level2">
+<h2>Quem é o “n” do gráfico?</h2>
+<p>Cada ponto é uma <strong>unidade de análise</strong>.</p>
+<ul>
+<li class="fragment">Uma linha da planilha = um paciente → <span class="math inline">\(n\)</span> é o número de pacientes.</li>
+<li class="fragment">Uma linha = um dente, um olho, uma medida repetida → o <span class="math inline">\(n\)</span> do gráfico <strong>não</strong> é o <span class="math inline">\(n\)</span> do estudo.</li>
+<li class="fragment">Medidas repetidas no mesmo paciente não são independentes: a nuvem fica artificialmente estreita.</li>
+</ul>
+<p class="small">
+Releia o capítulo 4: unidade de análise errada produz correlação com aparência de precisão.
+</p>
+</section>
+<section id="o-coeficiente-de-pearson" class="slide level2 divider">
+<h2>O coeficiente de Pearson</h2>
+</section>
+<section id="a-ideia-antes-da-fórmula-quadrantes" class="slide level2">
+<h2>A ideia antes da fórmula: quadrantes</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Quadrante</th>
+<th style="text-align: center;"><span class="math inline">\(x-\bar{x}\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(y-\bar{y}\)</span></th>
+<th style="text-align: center;">Produto</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Superior direito</td>
+<td style="text-align: center;"><span class="math inline">\(+\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(+\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(+\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Inferior esquerdo</td>
+<td style="text-align: center;"><span class="math inline">\(-\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(+\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Superior esquerdo</td>
+<td style="text-align: center;"><span class="math inline">\(-\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(+\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Inferior direito</td>
+<td style="text-align: center;"><span class="math inline">\(+\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-\)</span></td>
+</tr>
+</tbody>
+</table>
+<p class="small">
+Se a maioria dos produtos é positiva, os pontos se concentram na diagonal principal.
+</p>
+<p><span class="math display">\[\text{cov}(x,y) = \frac{\sum_{i=1}^{n}(x_i-\bar{x})(y_i-\bar{y})}{n-1}\]</span></p>
+</section>
+<section id="o-problema-da-covariância" class="slide level2">
+<h2>O problema da covariância</h2>
+<ul>
+<li class="fragment">Ela tem <strong>unidade</strong>: mmHg × anos, g/dL × %.</li>
+<li class="fragment">Ela cresce com a escala: multiplicar <span class="math inline">\(x\)</span> por 10 multiplica a covariância por 10.</li>
+<li class="fragment">Ela não serve como medida de força — serve como <strong>ingrediente</strong>.</li>
+</ul>
+<div class="keybox fade-up">
+<p>A covariância é uma <strong>quantia</strong>. O coeficiente de Pearson é uma <strong>razão</strong>: a covariância dividida pelo máximo que ela poderia ser.</p>
+</div>
+</section>
+<section id="a-fórmula" class="slide level2">
+<h2>A fórmula</h2>
 <div class="formula">
-<p><span class="math display">\[r = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum (x_i-\bar{x})^2}\sqrt{\sum (y_i-\bar{y})^2}}\]</span></p>
+<p><span class="math display">\[r = \frac{\text{cov}(x,y)}{s_x \cdot s_y} = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum (x_i - \bar{x})^2}\sqrt{\sum (y_i - \bar{y})^2}}\]</span></p>
 </div>
 <ul>
-<li class="fragment"><strong><span class="math inline">\(r = 1\)</span></strong> — relação linear positiva perfeita.</li>
-<li class="fragment"><strong><span class="math inline">\(r &gt; 0\)</span></strong> — as duas variáveis crescem juntas.</li>
-<li class="fragment"><strong><span class="math inline">\(r = 0\)</span></strong> — nenhuma relação <strong>linear</strong> (pode haver, e forte).</li>
-<li class="fragment"><strong><span class="math inline">\(r &lt; 0\)</span></strong> — quando uma cresce, a outra cai.</li>
-<li class="fragment"><strong><span class="math inline">\(r = -1\)</span></strong> — relação linear negativa perfeita.</li>
+<li class="fragment"><strong>Numerador</strong> — quanto as duas variáveis se movem juntas.</li>
+<li class="fragment"><strong>Denominador</strong> — o máximo que elas poderiam se mover juntas.</li>
+<li class="fragment"><strong>Resultado</strong> — uma fração entre <span class="math inline">\(-1\)</span> e <span class="math inline">\(1\)</span>, sem unidade.</li>
 </ul>
 </section>
-<section id="três-limites-do-r" class="slide level2">
-<h2>Três limites do <span class="math inline">\(r\)</span></h2>
-<div class="cards cols-3">
-<div class="card">
-<p><strong>Só vê o linear</strong></p>
-<p>Uma relação em U perfeita pode ter <span class="math inline">\(r \approx 0\)</span>.</p>
-<p>Não é ausência de relação: é ausência de <strong>reta</strong>.</p>
-</div>
-<div class="card">
-<p><strong>Um ponto manda</strong></p>
-<p>Um único valor extremo pode levar <span class="math inline">\(r\)</span> de 0,2 para 0,9.</p>
-<p>Sempre confira o gráfico.</p>
-</div>
-<div class="card">
-<p><strong>É simétrico</strong></p>
-<p>A correlação de <span class="math inline">\(X\)</span> com <span class="math inline">\(Y\)</span> é igual à de <span class="math inline">\(Y\)</span> com <span class="math inline">\(X\)</span>.</p>
-<p>Ele não diz <strong>quem causa quem</strong>.</p>
-</div>
-</div>
+<section id="a-conta-em-seis-pacientes" class="slide level2">
+<h2>A conta em seis pacientes</h2>
+<p class="small">
+Três dos seis pacientes, para caber na tela; a linha <strong>Soma</strong> usa os seis.
+</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Paciente</th>
+<th style="text-align: right;">Idade</th>
+<th style="text-align: right;">PAS</th>
+<th style="text-align: right;"><span class="math inline">\(x-\bar{x}\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(y-\bar{y}\)</span></th>
+<th style="text-align: right;">Produto</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">118</td>
+<td style="text-align: right;">−21,67</td>
+<td style="text-align: right;">−15,33</td>
+<td style="text-align: right;">332,2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">3</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">130</td>
+<td style="text-align: right;">−1,67</td>
+<td style="text-align: right;">−3,33</td>
+<td style="text-align: right;">5,6</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">6</td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">150</td>
+<td style="text-align: right;">18,33</td>
+<td style="text-align: right;">16,67</td>
+<td style="text-align: right;">305,6</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Soma</strong></td>
+<td style="text-align: right;"><strong>310</strong></td>
+<td style="text-align: right;"><strong>800</strong></td>
+<td style="text-align: right;"><strong>0</strong></td>
+<td style="text-align: right;"><strong>0</strong></td>
+<td style="text-align: right;"><strong>876,8</strong></td>
+</tr>
+</tbody>
+</table>
+<p><span class="math display">\[r = \frac{876{,}8}{\sqrt{1.133{,}2}\cdot\sqrt{693{,}3}} = 0{,}989\]</span></p>
+<p class="small">
+Todos os produtos positivos: os pontos estão na diagonal principal.
+</p>
 </section>
-<section id="relação-não-é-causa" class="slide level2 divider">
-<h2>Relação não é causa</h2>
+<section id="as-propriedades-que-você-precisa-saber-de-cor" class="slide level2">
+<h2>As propriedades que você precisa saber de cor</h2>
+<ul>
+<li class="fragment"><strong>Sem unidade</strong> — não é “mmHg por ano”.</li>
+<li class="fragment"><strong>Simétrico</strong> — <span class="math inline">\(r(x,y) = r(y,x)\)</span>; a fórmula não sabe quem causa quem.</li>
+<li class="fragment"><strong>Entre <span class="math inline">\(-1\)</span> e <span class="math inline">\(1\)</span></strong> — fora disso, houve erro de conta.</li>
+<li class="fragment"><strong>Invariante a escala</strong> — metros ou centímetros, tanto faz.</li>
+<li class="fragment"><strong>Não é porcentagem</strong> — <span class="math inline">\(r = 0{,}5\)</span> não é “50% de relação”.</li>
+</ul>
 </section>
-<section id="quatro-explicações-para-o-mesmo-r" class="slide level2">
-<h2>Quatro explicações para o mesmo <span class="math inline">\(r\)</span></h2>
+<section id="quanto-vale-um-r" class="slide level2">
+<h2>Quanto vale um <span class="math inline">\(r\)</span>?</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"><span class="math inline">\(|r|\)</span></th>
+<th style="text-align: left;">Leitura</th>
+<th style="text-align: left;">Cuidado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">0 – 0,1</td>
+<td style="text-align: left;">praticamente nula</td>
+<td style="text-align: left;">pode haver relação não linear forte</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">0,1 – 0,3</td>
+<td style="text-align: left;">fraca</td>
+<td style="text-align: left;">em saúde, muitas relações reais são assim</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">0,3 – 0,5</td>
+<td style="text-align: left;">moderada</td>
+<td style="text-align: left;">já é achado relevante em epidemiologia</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">0,5 – 0,7</td>
+<td style="text-align: left;">forte</td>
+<td style="text-align: left;">exige gráfico para confirmar linearidade</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">0,7 – 1,0</td>
+<td style="text-align: left;">muito forte</td>
+<td style="text-align: left;">desconfie de variáveis derivadas uma da outra</td>
+</tr>
+</tbody>
+</table>
+<p class="small">
+As faixas são convenção didática, não lei. O contexto manda mais que a tabela.
+</p>
+</section>
+<section id="r-não-é-porcentagem" class="slide level2">
+<h2><span class="math inline">\(r\)</span> não é porcentagem</h2>
 <div class="cards cols-2">
 <div class="card">
+<p><strong><span class="math inline">\(r = 0{,}50\)</span></strong></p>
+<p>Metade do caminho entre “nada” e “tudo”?</p>
+<p>Não. Em termos de variação explicada, é <strong>25%</strong>.</p>
+</div>
+<div class="card fade-up d1">
+<p><strong><span class="math inline">\(r^2 = 0{,}25\)</span></strong></p>
+<p>A reta explica um quarto da variação de <span class="math inline">\(y\)</span>.</p>
+<p>É esse número que se lê em porcentagem — nunca <span class="math inline">\(r\)</span>.</p>
+</div>
+</div>
+<p class="small">
+Por isso a mesma correlação parece grande como <span class="math inline">\(r\)</span> e pequena como <span class="math inline">\(r^2\)</span>. As duas leituras são legítimas; misturá-las não é.
+</p>
+</section>
+<section id="uso-correto-uso-incorreto" class="slide level2">
+<h2>Uso correto, uso incorreto</h2>
+<div class="callout callout-tip no-icon callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<p><strong>✅ Uso correto</strong></p>
+</div>
+<div class="callout-content">
+<p>“Idade e pressão sistólica apresentaram correlação positiva forte (<span class="math inline">\(r = 0{,}99\)</span>, <span class="math inline">\(n = 6\)</span>), com aumento médio de 0,77 mmHg por ano.”</p>
+<p>Direção, força, valor, <span class="math inline">\(n\)</span> e tradução clínica.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-warning no-icon callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<p><strong>❌ Uso incorreto</strong></p>
+</div>
+<div class="callout-content">
+<p>“Idade e pressão têm correlação de 99%, logo o envelhecimento causa hipertensão.”</p>
+<p><span class="math inline">\(r\)</span> não é porcentagem, correlação não é causa, e <span class="math inline">\(n = 6\)</span> não generaliza nada.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="mão-na-massa-arraste-os-pontos" class="slide level2">
+<h2>Mão na massa: arraste os pontos</h2>
+<iframe class="w-frame" src="../../widgets/arraste-pontos.html" title="Diagrama de dispersão com pontos arrastáveis e correlação em tempo real" style="height:430px">
+</iframe>
+<p class="small">
+Arraste um ponto para longe. Depois use <em>em U</em> e <em>faixa</em>. Cores: quem soma a favor de <span class="math inline">\(r\)</span>, quem soma contra.
+</p>
+</section>
+<section id="o-que-o-r-não-vê" class="slide level2 divider">
+<h2>O que o <span class="math inline">\(r\)</span> não vê</h2>
+</section>
+<section id="curvatura-a-relação-que-o-r-não-enxerga" class="slide level2">
+<h2>Curvatura: a relação que o <span class="math inline">\(r\)</span> não enxerga</h2>
+<p>Uma parábola em U tem <span class="math inline">\(r \approx 0\)</span>: a metade ascendente cancela a descendente.</p>
+<iframe class="w-frame" src="../../widgets/formas-r.html?f=u" title="Pearson e Spearman diante de relações lineares, curvas, em U e circulares" style="height:350px">
+</iframe>
+<p class="small">
+Percorra os botões: no U e no círculo, Pearson e Spearman desabam.
+</p>
+</section>
+<section id="um-único-ponto-pode-fabricar-o-resultado" class="slide level2">
+<h2>Um único ponto pode fabricar o resultado</h2>
+<ul>
+<li class="fragment">Um ponto distante do centroide tem <strong>alavancagem</strong>: puxa a reta e o coeficiente.</li>
+<li class="fragment">Anscombe construiu o conjunto III exatamente assim.</li>
+<li class="fragment">O painel do simulador mostra o <span class="math inline">\(r\)</span> <strong>sem</strong> o ponto de maior contribuição.</li>
+</ul>
+<div class="keybox fade-up">
+<p>Diferença grande entre “com” e “sem” o ponto = a correlação inteira depende de <strong>uma</strong> observação.</p>
+<p>Antes de excluir, pergunte <strong>por quê</strong> ele está longe.</p>
+</div>
+</section>
+<section id="faixa-restrita-menos-variação-menos-r" class="slide level2">
+<h2>Faixa restrita: menos variação, menos <span class="math inline">\(r\)</span></h2>
+<p>A correlação depende da variabilidade <strong>presente na amostra</strong>.</p>
+<ul>
+<li class="fragment">Adultos de 20 a 40 anos: a idade varia pouco → <span class="math inline">\(r\)</span> cai.</li>
+<li class="fragment">Doadores de sangue: os anêmicos foram excluídos → <span class="math inline">\(r\)</span> cai.</li>
+<li class="fragment">Estudo que exclui os extremos “para limpar os dados” → <span class="math inline">\(r\)</span> cai.</li>
+</ul>
+<p class="small">
+Não é a relação que enfraqueceu: é a faixa de valores que encolheu.
+</p>
+<div class="keybox fade-up">
+<p>Ao ler “não houve correlação”, a primeira pergunta é: <strong>qual era a amplitude de <span class="math inline">\(x\)</span>?</strong></p>
+</div>
+</section>
+<section id="agrupamentos-o-paradoxo-de-simpson" class="slide level2">
+<h2>Agrupamentos: o paradoxo de Simpson</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: center;">Cálculos pequenos</th>
+<th style="text-align: center;">Cálculos grandes</th>
+<th style="text-align: center;">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Tratamento A</strong></td>
+<td style="text-align: center;">81/87 (93%)</td>
+<td style="text-align: center;">192/263 (73%)</td>
+<td style="text-align: center;">273/350 (<strong>78%</strong>)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Tratamento B</strong></td>
+<td style="text-align: center;">234/270 (87%)</td>
+<td style="text-align: center;">55/80 (69%)</td>
+<td style="text-align: center;">289/350 (<strong>83%</strong>)</td>
+</tr>
+</tbody>
+</table>
+<p>B tem a melhor taxa <strong>global</strong>; A é melhor nos <strong>dois estratos</strong>.</p>
+<div class="keybox fade-up">
+<p>A recebeu 263 dos 350 casos graves; B recebeu 80. A média geral compara grupos que não são comparáveis.</p>
+</div>
+</section>
+<section id="r-0-não-é-independência" class="slide level2">
+<h2><span class="math inline">\(r = 0\)</span> não é independência</h2>
+<div class="keybox">
+<p>Independência: saber <span class="math inline">\(x\)</span> não muda nada a seu respeito de <span class="math inline">\(y\)</span>.</p>
+<p><span class="math inline">\(r = 0\)</span>: não há <strong>tendência linear</strong>. Um círculo perfeito tem <span class="math inline">\(r = 0\)</span> e dependência total.</p>
+</div>
+<div class="callout callout-warning no-icon callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<p><strong>A frase a evitar</strong></p>
+</div>
+<div class="callout-content">
+<p>“Não houve correlação, portanto as variáveis são independentes.”</p>
+<p>O correto: “não houve <strong>correlação linear</strong>; relações não lineares não foram descartadas”.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="três-armadilhas-na-literatura" class="slide level2">
+<h2>Três armadilhas na literatura</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Armadilha</th>
+<th style="text-align: left;">Como aparece</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Falácia ecológica</strong></td>
+<td style="text-align: left;">correlação entre cidades apresentada como se fosse entre pessoas</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Faixa restrita</strong></td>
+<td style="text-align: left;">“sem correlação” em amostra que só incluiu adultos jovens</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Erro de medida</strong></td>
+<td style="text-align: left;">erro em <span class="math inline">\(x\)</span> <strong>atenua</strong> <span class="math inline">\(r\)</span> em direção a zero</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Multiplicidade</strong></td>
+<td style="text-align: left;">12 correlações “significativas” sem correção</td>
+</tr>
+</tbody>
+</table>
+<p class="small">
+Nenhuma deixa rastro no <span class="math inline">\(r\)</span>; todas deixam no desenho do estudo.
+</p>
+</section>
+<section id="spearman-quando-a-relação-é-monótona" class="slide level2 divider">
+<h2>Spearman: quando a relação é monótona</h2>
+</section>
+<section id="quando-a-ordem-importa" class="slide level2">
+<h2>Quando a ordem importa</h2>
+<div class="cards cols-3">
+<div class="card fade-up">
+<p><strong>Variável ordinal</strong></p>
+<p>Estágio I–IV, grau de dor, escore de Apgar.</p>
+<p>A distância entre “leve” e “moderado” não é numérica.</p>
+</div>
+<div class="card fade-up d1">
+<p><strong>Relação monótona e curva</strong></p>
+<p>Sempre sobe (ou sempre desce), mas não em linha reta.</p>
+</div>
+<div class="card fade-up d2">
+<p><strong>Extremos que não se pode excluir</strong></p>
+<p>Os postos limitam a alavancagem do valor extremo.</p>
+</div>
+</div>
+<div class="formula fade-up d3">
+<p><span class="math display">\[\rho = 1 - \frac{6\sum d_i^2}{n(n^2-1)}\]</span></p>
+</div>
+<p class="small">
+Válida sem empates. Com empates, use Pearson sobre os postos (postos médios).
+</p>
+</section>
+<section id="o-mesmo-exemplo-em-postos" class="slide level2">
+<h2>O mesmo exemplo, em postos</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Paciente</th>
+<th style="text-align: right;">Anos</th>
+<th style="text-align: right;">Posto</th>
+<th style="text-align: right;">Dor</th>
+<th style="text-align: right;">Posto</th>
+<th style="text-align: right;"><span class="math inline">\(d\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(d^2\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">−5</td>
+<td style="text-align: right;">25</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">−3</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">−1</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">4</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">5</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">6</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">25</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Soma</strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"><strong>70</strong></td>
+</tr>
+</tbody>
+</table>
+<p class="small fade-up">
+<span class="math inline">\(\rho = 1 - 6 \times 70/(6 \times 35) = -1{,}00\)</span> · o Pearson nos valores originais dá apenas <span class="math inline">\(-0{,}977\)</span>.
+</p>
+</section>
+<section id="pearson-ou-spearman" class="slide level2">
+<h2>Pearson ou Spearman?</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Situação</th>
+<th style="text-align: left;">Use</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Duas quantitativas, relação linear</td>
+<td style="text-align: left;"><strong>Pearson</strong> — usa a magnitude</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Variável ordinal</td>
+<td style="text-align: left;"><strong>Spearman</strong> — só a ordem existe</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Monótona, mas curva</td>
+<td style="text-align: left;"><strong>Spearman</strong> — não exige reta</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Extremos que não se pode excluir</td>
+<td style="text-align: left;"><strong>Spearman</strong> — postos protegem</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(n\)</span> pequeno e muitos empates</td>
+<td style="text-align: left;"><strong>Kendall</strong> (<span class="math inline">\(\tau\)</span>)</td>
+</tr>
+</tbody>
+</table>
+<p class="small">
+Nenhum dos dois prova não linearidade. O <span class="math inline">\(\rho\)</span> diz apenas: a ordem acompanha.
+</p>
+</section>
+<section id="correlação-não-é-causalidade" class="slide level2 divider">
+<h2>Correlação não é causalidade</h2>
+</section>
+<section id="quatro-histórias-um-número" class="slide level2">
+<h2>Quatro histórias, um número</h2>
+<div class="cards cols-2">
+<div class="card fade-up">
 <p><strong>1. <span class="math inline">\(X\)</span> causa <span class="math inline">\(Y\)</span></strong></p>
 <p>A dose causa a queda da pressão.</p>
 <p><em>A única que permite a palavra “causa”.</em></p>
 </div>
-<div class="card">
+<div class="card fade-up d1">
 <p><strong>2. <span class="math inline">\(Y\)</span> causa <span class="math inline">\(X\)</span></strong></p>
-<p>A causalidade corre no sentido inverso ao que se imaginou.</p>
+<p>Mais consultas, pior controle: a doença grave é que gera consultas.</p>
 </div>
-<div class="card">
+<div class="card fade-up d2">
 <p><strong>3. Uma terceira variável</strong></p>
-<p>O tabagismo causa tanto o consumo de café quanto o câncer de pulmão.</p>
-<p><em>Confundimento.</em></p>
+<p>O fumo causa o café <strong>e</strong> o câncer. Confundimento.</p>
 </div>
-<div class="card">
+<div class="card fade-up d3">
 <p><strong>4. Coincidência</strong></p>
-<p>Com variáveis suficientes, sempre há alguma correlação alta por acaso.</p>
+<p>10 variáveis → 45 pares; a 5%, dois “achados” falsos.</p>
+</div>
+</div>
+</section>
+<section id="o-confundidor-ao-vivo" class="slide level2">
+<h2>O confundidor, ao vivo</h2>
+<iframe class="w-frame" src="../../widgets/confundidor.html" title="Simulação de confundimento entre café, fumo e câncer" style="height:380px">
+</iframe>
+<p class="small">
+Mova <em>força do fumo</em>: o <span class="math inline">\(r\)</span> aparente sobe a 0,8; dentro dos grupos, fica perto de zero.
+</p>
+</section>
+<section id="correlação-parcial" class="slide level2">
+<h2>Correlação parcial</h2>
+<p>O que sobra da associação depois de remover o efeito da terceira variável.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href=""></a><span class="fu">cor</span>(<span class="fu">resid</span>(<span class="fu">lm</span>(cafe   <span class="sc">~</span> fumo)),</span>
+<span id="cb1-2"><a href=""></a>    <span class="fu">resid</span>(<span class="fu">lm</span>(cancer <span class="sc">~</span> fumo)))</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="keybox fade-up">
+<p>No exemplo do café: <span class="math inline">\(r\)</span> aparente <span class="math inline">\(\approx 0{,}80\)</span>; parcial <span class="math inline">\(\approx 0{,}05\)</span>.</p>
+<p>O café não causa nada — ele viaja junto com o fumo.</p>
+</div>
+</section>
+<section id="a-falácia-ecológica" class="slide level2">
+<h2>A falácia ecológica</h2>
+<p>Correlações sobre <strong>médias de grupos</strong> não valem para indivíduos.</p>
+<div class="callout callout-warning no-icon callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<p><strong>O exemplo dos leitos</strong></p>
+</div>
+<div class="callout-content">
+<p>Municípios com mais leitos por habitante têm maior mortalidade.</p>
+<p>Não porque o leito mata — mas porque municípios maiores têm mais leitos <strong>e</strong> mais casos graves.</p>
+<p>O achado é sobre municípios; a conclusão seria sobre pacientes.</p>
+</div>
 </div>
 </div>
 <p class="small">
-Um <span class="math inline">\(r\)</span> alto nunca distingue esses quatro cenários. Só o desenho do estudo distingue.
+Unidades de análise diferentes. O capítulo 4 já avisou.
 </p>
 </section>
-<section id="da-força-à-forma" class="slide level2 divider">
-<h2>Da força à forma</h2>
+<section id="como-chegar-mais-perto-da-causa" class="slide level2">
+<h2>Como chegar mais perto da causa</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Evidência</th>
+<th style="text-align: left;">O que acrescenta</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Experimentação randomizada</td>
+<td style="text-align: left;">quebra o vínculo com confundidores conhecidos e desconhecidos</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Coorte com exposição anterior</td>
+<td style="text-align: left;">garante a ordem temporal</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Gradiente dose-resposta</td>
+<td style="text-align: left;">dificulta a coincidência</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Ajuste por confundidores medidos</td>
+<td style="text-align: left;">reduz o confundimento</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Plausibilidade biológica</td>
+<td style="text-align: left;">dá sentido ao mecanismo</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Replicação</td>
+<td style="text-align: left;">reduz a chance de achado local</td>
+</tr>
+</tbody>
+</table>
 </section>
-<section id="a-reta-descreve-a-forma" class="slide level2">
-<h2>A reta descreve a forma</h2>
-<div class="formula">
-<p><span class="math display">\[y = \beta_0 + \beta_1 x + \varepsilon\]</span></p>
-</div>
+<section id="palavras-que-denunciam-ou-salvam-um-artigo" class="slide level2">
+<h2>Palavras que denunciam (ou salvam) um artigo</h2>
 <div class="cards cols-2">
 <div class="card">
-<p><strong><span class="math inline">\(\beta_0\)</span> — o intercepto</strong></p>
-<p>Valor previsto de <span class="math inline">\(y\)</span> quando <span class="math inline">\(x = 0\)</span>.</p>
-<p><em>Só interprete se <span class="math inline">\(x = 0\)</span> existir na realidade.</em></p>
+<p><strong>Descrevem o que foi medido</strong></p>
+<p><em>associado a · relacionado a · prevê</em></p>
+<p>Compatíveis com estudo transversal.</p>
 </div>
-<div class="card">
-<p><strong><span class="math inline">\(\beta_1\)</span> — a inclinação</strong></p>
-<p>Quanto <span class="math inline">\(y\)</span> muda, em média, para cada unidade a mais em <span class="math inline">\(x\)</span>.</p>
-<p><em>“6,46 metros por semana” é uma afirmação clínica.</em></p>
+<div class="card fade-up d1">
+<p><strong>Exigem desenho causal</strong></p>
+<p><em>causa · leva a · reduz · previne</em></p>
+<p>Em estudo observacional transversal, são um erro — mesmo com <span class="math inline">\(r = 0{,}95\)</span>.</p>
 </div>
 </div>
 </section>
-<section id="correlação-e-regressão-a-mesma-informação" class="slide level2">
-<h2>Correlação e regressão: a mesma informação?</h2>
-<p>Na regressão linear simples:</p>
+<section id="a-reta-quando-a-pergunta-é-quanto" class="slide level2 divider">
+<h2>A reta: quando a pergunta é “quanto”</h2>
+</section>
+<section id="o-modelo-linear-simples" class="slide level2">
+<h2>O modelo linear simples</h2>
 <div class="formula">
-<p><span class="math display">\[R^2 = r^2\]</span></p>
+<p><span class="math display">\[y_i = \beta_0 + \beta_1 x_i + \varepsilon_i\]</span></p>
 </div>
+<div class="cards cols-2">
+<div class="card fade-up">
+<p><strong><span class="math inline">\(\beta_0\)</span> — intercepto</strong></p>
+<p><span class="math inline">\(y\)</span> previsto quando <span class="math inline">\(x = 0\)</span>.</p>
+<p><em>Só interprete se <span class="math inline">\(x = 0\)</span> existir e fizer sentido.</em></p>
+</div>
+<div class="card fade-up d1">
+<p><strong><span class="math inline">\(\beta_1\)</span> — inclinação</strong></p>
+<p>Quanto <span class="math inline">\(y\)</span> muda, em média, por unidade a mais de <span class="math inline">\(x\)</span>.</p>
+<p><em>Tem unidade: mmHg por ano, metros por semana.</em></p>
+</div>
+</div>
+</section>
+<section id="mínimos-quadrados" class="slide level2">
+<h2>Mínimos quadrados</h2>
+<p>A reta que torna mínima a soma dos quadrados dos resíduos.</p>
+<div class="formula">
+<p><span class="math display">\[b_1 = \frac{\sum (x_i-\bar{x})(y_i-\bar{y})}{\sum (x_i-\bar{x})^2} = r \cdot \frac{s_y}{s_x} \qquad b_0 = \bar{y} - b_1\bar{x}\]</span></p>
+</div>
+<ul>
+<li class="fragment"><strong>Por que elevar ao quadrado?</strong> penaliza erros grandes e tem solução única.</li>
+<li class="fragment"><strong><span class="math inline">\(b_1 = r \cdot s_y/s_x\)</span></strong> — a inclinação depende da correlação <strong>e</strong> das dispersões.</li>
+<li class="fragment">Mesmo <span class="math inline">\(r\)</span>, inclinações diferentes: basta uma variável variar muito mais.</li>
+</ul>
+</section>
+<section id="a-reta-se-desenha" class="slide level2">
+<h2>A reta se desenha</h2>
+<svg viewbox="0 0 560 300" width="100%" style="max-height:400px" role="img" aria-label="Seis pacientes de idade e pressão com a reta de mínimos quadrados">
+<line x1="60" y1="260" x2="520" y2="260" stroke="#cbd5e1" stroke-width="2"></line> <line x1="60" y1="40" x2="60" y2="260" stroke="#cbd5e1" stroke-width="2"></line> <text x="60" y="282" fill="#94a3b8" font-size="13" text-anchor="middle">30</text> <text x="280" y="282" fill="#94a3b8" font-size="13" text-anchor="middle">50</text> <text x="500" y="282" fill="#94a3b8" font-size="13" text-anchor="middle">70</text> <text x="46" y="224" fill="#94a3b8" font-size="13" text-anchor="end">118</text> <text x="46" y="136" fill="#94a3b8" font-size="13" text-anchor="end">136</text> <text x="46" y="68" fill="#94a3b8" font-size="13" text-anchor="end">150</text> <text x="290" y="298" fill="#64748b" font-size="12" text-anchor="middle">idade (anos)</text> <text x="18" y="150" fill="#64748b" font-size="12" text-anchor="middle" transform="rotate(-90 18 150)">PAS (mmHg)</text> <path class="draw" pathlength="100" d="M60,227.6 L500,76.3" stroke="#4f46e5" stroke-width="3" fill="none" stroke-linecap="round"></path> <circle cx="60" cy="220.9" r="6" fill="#0d9488"></circle> <circle cx="170" cy="191.6" r="6" fill="#0d9488"></circle> <circle cx="280" cy="162.2" r="6" fill="#0d9488"></circle> <circle cx="335" cy="132.9" r="6" fill="#0d9488"></circle> <circle cx="445" cy="103.6" r="6" fill="#0d9488"></circle> <circle cx="500" cy="64.4" r="6" fill="#0d9488"></circle>
+</svg>
+<p class="small">
+<span class="math inline">\(b_1 = 876{,}8 / 1.133{,}2 = 0{,}774\)</span> mmHg por ano · <span class="math inline">\(b_0 = 133{,}33 - 0{,}774 \times 51{,}67 = 93{,}4\)</span>
+</p>
+</section>
+<section id="o-que-a-inclinação-diz-e-o-que-não-diz" class="slide level2">
+<h2>O que a inclinação diz (e o que não diz)</h2>
 <div class="keybox">
-<p><span class="math inline">\(r = 0{,}943\)</span> → <span class="math inline">\(R^2 = 0{,}890\)</span>: 89% da variação do desfecho é explicada pela reta.</p>
-<p>Mas as perguntas são diferentes: a correlação mede <strong>força</strong> e é simétrica; a regressão impõe uma <strong>direção</strong> e permite prever.</p>
+<p><span class="math display">\[\text{PAS} = 93{,}4 + 0{,}774 \times \text{idade}\]</span></p>
+</div>
+<ul>
+<li class="fragment"><strong>Leitura:</strong> cada ano de idade a mais está associado, em média, a 0,77 mmHg a mais de PAS.</li>
+<li class="fragment"><strong>Intercepto:</strong> 93,4 seria a PAS de um recém-nascido — âncora matemática, não afirmação clínica.</li>
+<li class="fragment"><strong>Só interprete <span class="math inline">\(b_0\)</span></strong> quando <span class="math inline">\(x = 0\)</span> existe e faz sentido.</li>
+</ul>
+</section>
+<section id="mão-na-massa-encontre-a-reta" class="slide level2">
+<h2>Mão na massa: encontre a reta</h2>
+<iframe class="w-frame" src="../../widgets/reta-minimos-quadrados.html" title="Reta ajustável com soma dos quadrados dos resíduos" style="height:380px">
+</iframe>
+<p class="small">
+Arraste as alças e minimize o erro; depois clique em <em>ajustar</em>. Menor SSR = maior <span class="math inline">\(R^2\)</span>.
+</p>
+</section>
+<section id="r2-a-parte-da-história-que-a-reta-explica" class="slide level2">
+<h2><span class="math inline">\(R^2\)</span>: a parte da história que a reta explica</h2>
+<div class="formula">
+<p><span class="math display">\[R^2 = r^2 = 1 - \frac{\sum (y_i - \hat{y}_i)^2}{\sum (y_i - \bar{y})^2}\]</span></p>
+</div>
+<div class="keybox fade-up">
+<p><span class="math inline">\(r = 0{,}943 \;\rightarrow\; R^2 = 0{,}890\)</span>: <strong>89%</strong> da variação do TC6 é explicada pela semana do programa.</p>
+</div>
+<p class="small">
+Não é porcentagem de acertos, não prova causa e sempre cresce ao acrescentar variáveis — daí o <span class="math inline">\(R^2\)</span> ajustado.
+</p>
+</section>
+<section id="resíduos-o-que-a-reta-deixou-de-fora" class="slide level2">
+<h2>Resíduos: o que a reta deixou de fora</h2>
+<p>
+<strong>Resíduo</strong> <span class="math inline">\(e_i = y_i - \hat{y}_i\)</span> — o que a reta deixou de fora.
+</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Padrão no gráfico</th>
+<th style="text-align: left;">O que sugere</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Nuvem sem forma</td>
+<td style="text-align: left;">modelo adequado</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Curvatura (arco)</td>
+<td style="text-align: left;">falta termo não linear</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Funil</td>
+<td style="text-align: left;">heterocedasticidade</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Um ponto afastado</td>
+<td style="text-align: left;">observação influente</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Blocos separados</td>
+<td style="text-align: left;">agrupamento não modelado</td>
+</tr>
+</tbody>
+</table>
+<p class="small">
+Suposições: linearidade, independência, homocedasticidade, normalidade.
+</p>
+</section>
+<section id="previsão-dentro-e-fora-da-faixa" class="slide level2">
+<h2>Previsão: dentro e fora da faixa</h2>
+<iframe class="w-frame" src="../../widgets/extrapolacao.html" title="Previsão dentro e fora da faixa observada" style="height:430px">
+</iframe>
+<p class="small">
+Arraste a semana: verde é interpolação, âmbar é extrapolação. A reta continua; a evidência, não.
+</p>
+</section>
+<section id="duas-incertezas-diferentes" class="slide level2">
+<h2>Duas incertezas diferentes</h2>
+<div class="cards cols-2">
+<div class="card">
+<p><strong>Intervalo de confiança da média</strong></p>
+<p>Onde está a <strong>reta média</strong>.</p>
+<p>Estreito: usa todos os dados.</p>
+</div>
+<div class="card fade-up d1">
+<p><strong>Intervalo de previsão</strong></p>
+<p>Onde cairá <strong>um novo paciente</strong>.</p>
+<p>Largo: soma a variabilidade individual.</p>
+</div>
+</div>
+<div class="formula fade-up d2">
+<p><span class="math display">\[\hat{y}_0 \pm t_{n-2}\, s_e \sqrt{1 + \frac{1}{n} + \frac{(x_0-\bar{x})^2}{\sum (x_i-\bar{x})^2}}\]</span></p>
+</div>
+<p class="small">
+Os dois alargam quando <span class="math inline">\(x_0\)</span> se afasta da média: o funil duplo clássico.
+</p>
+</section>
+<section id="o-limite-de-toda-previsão" class="slide level2">
+<h2>O limite de toda previsão</h2>
+<div class="keybox">
+<p>No capítulo 7, um modelo “superior” dentro da amostra previu <strong>299 dias de internação</strong> para um paciente que ficou 9.</p>
+<p>O modelo não errou por falta de dados: errou porque foi usado fora da região em que foi treinado.</p>
+</div>
+<p class="small fade-up">
+Nenhum software avisa quando você extrapola. A pergunta é sempre a mesma: esse valor de <span class="math inline">\(x\)</span> existe nos meus dados?
+</p>
+</section>
+<section id="relatar-e-praticar" class="slide level2 divider">
+<h2>Relatar e praticar</h2>
+</section>
+<section id="checklist-de-relato" class="slide level2">
+<h2>Checklist de relato</h2>
+<ol type="1">
+<li class="fragment"><strong>O gráfico foi olhado?</strong> Descreva a forma antes do número.</li>
+<li class="fragment"><strong>Qual coeficiente?</strong> Pearson ou Spearman — e por quê.</li>
+<li class="fragment"><strong>Qual o <span class="math inline">\(n\)</span>?</strong> E quantas observações independentes ele representa.</li>
+<li class="fragment"><strong>Qual o valor exato?</strong> <span class="math inline">\(r = 0{,}943\)</span>, não “correlação alta”.</li>
+<li class="fragment"><strong>Qual a incerteza?</strong> IC para <span class="math inline">\(r\)</span> (transformação <span class="math inline">\(z\)</span> de Fisher).</li>
+<li class="fragment"><strong>O teste foi feito?</strong> <span class="math inline">\(t = r\sqrt{n-2}/\sqrt{1-r^2}\)</span>, com <span class="math inline">\(n-2\)</span> graus de liberdade.</li>
+<li class="fragment"><strong>A linguagem combina com o desenho?</strong> “Associado”, não “causa”.</li>
+</ol>
+</section>
+<section id="um-relato-completo" class="slide level2">
+<h2>Um relato completo</h2>
+<div class="callout callout-tip no-icon callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<p><strong>✅ Relato completo</strong></p>
+</div>
+<div class="callout-content">
+<p>“Correlação linear positiva forte entre semana de programa e distância no TC6 (<span class="math inline">\(r = 0{,}943\)</span>; IC 95% <span class="math inline">\([0{,}720; 0{,}990]\)</span>; <span class="math inline">\(n = 8\)</span>; <span class="math inline">\(p \approx 0{,}0004\)</span>). O gráfico não mostrou curvatura nem agrupamentos. Cada semana adicional esteve associada a 6,46 metros a mais, com <span class="math inline">\(R^2 = 0{,}890\)</span>.”</p>
+</div>
+</div>
+</div>
+<div class="callout callout-warning no-icon callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<p><strong>❌ O que não dizer</strong></p>
+</div>
+<div class="callout-content">
+<p>“Correlação de 94%, confirmando que o programa melhora o desempenho.”</p>
+</div>
+</div>
 </div>
 </section>
 <section id="correlação-e-reta-no-r" class="slide level2">
@@ -2092,28 +2992,28 @@ Um <span class="math inline">\(r\)</span> alto nunca distingue esses quatro cen�
 <div id="qwebr-insertion-location-1"></div>
 <noscript>Please enable JavaScript to experience the dynamic code cell content on this page.</noscript>
 <p class="small">
-A saída: <span class="math inline">\(r = 0{,}943\)</span>, p <span class="math inline">\(\approx 0{,}0004\)</span>, reta <span class="math inline">\(289{,}79 + 6{,}46 \times semana\)</span> e <span class="math inline">\(R^2 = 0{,}890\)</span>.
-</p>
-</section>
-<section id="o-limite-de-toda-previsão" class="slide level2">
-<h2>O limite de toda previsão</h2>
-<p>A reta permite prever <span class="math inline">\(y\)</span> <strong>dentro</strong> da faixa de <span class="math inline">\(x\)</span> observada. Fora dela, é extrapolação.</p>
-<div class="keybox">
-<p>No capítulo 7, um modelo “superior” dentro da amostra previu <strong>299 dias de internação</strong> para um paciente que ficou 9.</p>
-<p>Nenhum modelo avisa quando você saiu da região em que ele foi treinado.</p>
-</div>
-<p class="small">
-A pergunta que sempre se faz antes de prever: esse valor de <span class="math inline">\(x\)</span> existe nos meus dados?
+Saída: <span class="math inline">\(r = 0{,}943\)</span>; <span class="math inline">\(p \approx 0{,}0004\)</span>; reta <span class="math inline">\(289{,}79 + 6{,}46\,semana\)</span>; <span class="math inline">\(R^2 = 0{,}890\)</span>.
 </p>
 </section>
 <section id="o-que-levar-daqui" class="slide level2">
 <h2>O que levar daqui</h2>
 <ul>
-<li class="fragment"><strong>Gráfico antes do número</strong> — <span class="math inline">\(r\)</span> é cego para curvatura, agrupamentos e outliers.</li>
-<li class="fragment"><strong><span class="math inline">\(r\)</span> mede relação linear</strong>, de <span class="math inline">\(-1\)</span> a <span class="math inline">\(1\)</span>, e é simétrico.</li>
+<li class="fragment"><strong>Gráfico antes do número</strong> — <span class="math inline">\(r\)</span> é cego para curvatura, agrupamentos e extremos.</li>
+<li class="fragment"><strong><span class="math inline">\(r\)</span> mede relação linear</strong>, de <span class="math inline">\(-1\)</span> a <span class="math inline">\(1\)</span>, sem unidade e simétrico; <span class="math inline">\(r^2\)</span> é a fração explicada.</li>
+<li class="fragment"><strong>Spearman mede ordem</strong> — para ordinais, curvas monótonas e extremos.</li>
 <li class="fragment"><strong>Correlação não é causalidade</strong> — confundimento e coincidência produzem o mesmo coeficiente.</li>
 <li class="fragment"><strong>Regressão impõe direção e permite prever</strong> — só dentro da faixa que a sustentou.</li>
 </ul>
+</section>
+<section id="a-pergunta-que-fecha-o-capítulo" class="slide level2">
+<h2>A pergunta que fecha o capítulo</h2>
+<div class="keybox fade-up">
+<p>Um número entre <span class="math inline">\(-1\)</span> e <span class="math inline">\(1\)</span> não decide nada sozinho.</p>
+<p>Ele <strong>descreve</strong> uma relação que você já viu no gráfico, <strong>dentro</strong> de um desenho de estudo que você conhece, e <strong>com</strong> uma incerteza que você declarou.</p>
+</div>
+<p class="small fade-up d1">
+Fora disso, é decoração com aparência de rigor.
+</p>
 </section>
 <section id="próximos-passos" class="slide level2">
 <h2>Próximos passos</h2>
@@ -2125,7 +3025,7 @@ A pergunta que sempre se faz antes de prever: esse valor de <span class="math in
 <p><strong>📚 Material de apoio</strong></p>
 </div>
 <div class="callout-content">
-<p>Para revisar a teoria, resolver as questões e rodar a correlação, acesse o capítulo no livro interativo.</p>
+<p>Para revisar a teoria, resolver as <strong>30 questões</strong> e rodar a correlação, acesse o capítulo no livro interativo.</p>
 <p><a href="../../cap10_correlacao.html" target="_blank">Ir para o Livro Interativo: Capítulo 10</a></p>
 </div>
 </div>
