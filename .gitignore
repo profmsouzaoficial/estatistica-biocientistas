@@ -11,3 +11,12 @@ docs/_book/
 /.quarto/
 index.tex
 index.log
+
+# provas individuais: dados pessoais de alunos nao versionados
+provas/src/alunos.csv
+provas/pdf/
+provas/previa/
+provas/*.html
+provas/gabarito_professor.csv
+provas/exemplo.pdf
+provas/revisao_opcao_d.csv
