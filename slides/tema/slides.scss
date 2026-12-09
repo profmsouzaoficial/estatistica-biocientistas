@@ -1201,3 +1201,76 @@
 }
 
 .reveal svg .draw.atras { animation-delay: 1.7s; }
+
+/* --------------------------------------------------------------------------
+   8. Janelas do ProbMaster e layout em duas colunas (aula 5)
+   -------------------------------------------------------------------------- */
+
+.reveal .split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+  gap: 1.15em;
+  align-items: start;
+  margin-top: 0.2em;
+}
+
+.reveal .split > * { min-width: 0; }
+
+.reveal .split.stack { grid-template-columns: 1fr; }
+
+.reveal .pm-window {
+  border: 1px solid var(--bc-line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--bc-ink);
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.12);
+  margin: 0.15em 0 0.3em;
+}
+
+.reveal .pm-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.42em 0.68em;
+  color: #e2e8f0;
+  font-family: var(--r-heading-font);
+  font-size: 0.42em;
+  letter-spacing: 0.01em;
+}
+
+.reveal .pm-dot {
+  flex: 0 0 auto;
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: #14b8a6;
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.18);
+}
+
+.reveal .pm-bar b { flex: 1; font-weight: 600; }
+
+.reveal .pm-bar a {
+  color: #cbd5e1;
+  text-decoration: none;
+  font-size: 0.92em;
+  border: 1px solid #334155;
+  border-radius: 99px;
+  padding: 0.1em 0.55em;
+  white-space: nowrap;
+}
+
+.reveal .pm-bar a:hover { color: #fff; border-color: #64748b; }
+
+.reveal .pm-window iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: #fff;
+}
+
+.reveal .pm-note {
+  font-size: 0.44em;
+  color: var(--bc-muted);
+  line-height: 1.45;
+  margin: 0.1em 0 0;
+}

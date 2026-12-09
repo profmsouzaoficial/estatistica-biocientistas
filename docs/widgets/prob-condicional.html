@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probabilidade condicional e multiplicação</title>
+<style>
+html,body{margin:0;height:100%;background:transparent}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#334155;-webkit-font-smoothing:antialiased}
+.w-p{--ink:#0b1220;--body:#334155;--muted:#64748b;--line:#e6ecf5;--teal:#0d9488;--teal-soft:#ecfdf9;--indigo:#4f46e5;--amber:#d97706;--amber-soft:#fffbeb;
+  height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:9px;background:#fff;padding:12px 16px 10px;border-radius:14px;color:var(--body)}
+.w-cd .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.w-cd .tag{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}
+.w-cd .tabs{display:flex;gap:6px;margin-left:auto}
+.w-cd .tab{font:inherit;font-size:12.5px;font-weight:700;padding:5px 13px;border-radius:999px;border:1px solid var(--line);background:#f8fafc;color:var(--body);cursor:pointer}
+.w-cd .tab.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.w-cd .pane{display:none;flex:1 1 auto;min-height:0;gap:20px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.w-cd .pane.on{display:grid}
+.w-cd .lead{font-size:12.5px;line-height:1.45;color:var(--muted);margin:0 0 6px}
+.w-cd .lead b{color:var(--ink)}
+.w-cd table{border-collapse:separate;border-spacing:5px;font-size:12.5px;width:100%}
+.w-cd th{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);text-align:center;padding:2px}
+.w-cd td{text-align:center;padding:2px}
+.w-cd .cell{display:flex;align-items:center;justify-content:center;gap:4px;background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:3px 4px}
+.w-cd .cell b{font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums;min-width:26px}
+.w-cd .cell.zero b{color:#cbd5e1}
+.w-cd .stp{font:inherit;font-size:13px;font-weight:800;line-height:1;width:20px;height:20px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer;padding:0}
+.w-cd .stp:hover{background:var(--teal-soft);border-color:var(--teal);color:var(--teal)}
+.w-cd .tot{font-size:13px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.w-cd .rowlab{font-size:11.5px;font-weight:700;color:var(--ink);text-align:left;white-space:nowrap}
+.w-cd .read{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:9px 12px;display:flex;flex-direction:column;gap:2px}
+.w-cd .lab{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.w-cd .big{font-size:30px;font-weight:800;letter-spacing:-.03em;color:var(--teal);line-height:1.05;font-variant-numeric:tabular-nums}
+.w-cd .expr{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.w-cd .viz{display:flex;flex-direction:column;justify-content:center;gap:10px;min-width:0}
+.w-cd .brow{display:grid;grid-template-columns:112px minmax(0,1fr) 56px;align-items:center;gap:9px}
+.w-cd .bname{font-size:12px;font-weight:600;color:var(--ink)}
+.w-cd .track{position:relative;height:24px;border-radius:8px;background:#eef2f8;border:1px solid var(--line);overflow:hidden}
+.w-cd .fill{position:absolute;left:0;top:0;bottom:0;background:var(--teal);transition:width .18s}
+.w-cd .fill.alt{background:var(--indigo)}
+.w-cd .base{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed var(--amber)}
+.w-cd .bval{font-size:12.5px;font-weight:800;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.w-cd .badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:var(--amber-soft);border:1px solid #fde68a;color:#92400e;align-self:flex-start}
+.w-cd .badge.ok{background:var(--teal-soft);border-color:#99f6e4;color:#0f766e}
+.w-cd .hint{font-size:11.5px;color:var(--muted);line-height:1.4}
+.w-cd .sl{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;font-weight:600;color:var(--ink);margin-top:8px}
+.w-cd .sl output{color:var(--teal);font-weight:800;font-variant-numeric:tabular-nums}
+.w-cd input[type=range]{width:100%;accent-color:var(--teal)}
+.w-cd .seg{display:flex;gap:6px;margin:2px 0 4px}
+.w-cd .seg button{flex:1;font:inherit;font-size:12px;font-weight:700;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:#f8fafc;color:var(--body);cursor:pointer}
+.w-cd .seg button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+@media (max-width:760px){
+  .w-cd{padding:9px 11px 7px;gap:6px}
+  .w-cd .pane.on{grid-template-columns:1fr;gap:8px}
+  .w-cd .big{font-size:24px}
+  .w-cd .tabs{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="w-p w-cd">
+  <div class="top">
+    <span class="tag">Condicional e multiplicação</span>
+    <div class="tabs">
+      <button class="tab on" type="button" data-tab="cond">Condicional</button>
+      <button class="tab" type="button" data-tab="mult">Multiplicação</button>
+    </div>
+  </div>
+
+  <div class="pane on" id="pane-cond">
+    <div>
+      <p class="lead">Amostra de <b>120 pacientes da odontologia</b>: placa bacteriana visível e gengivite. Altere as contagens e veja P(gengivite) mudar quando a condição é “ter placa”.</p>
+      <table>
+        <thead>
+          <tr><th></th><th>Gengivite</th><th>Sem gengivite</th><th>Total</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="rowlab">Com placa</td>
+            <td><div class="cell"><button class="stp" data-c="a1" data-d="-1">−</button><b id="v-a1">30</b><button class="stp" data-c="a1" data-d="1">+</button></div></td>
+            <td><div class="cell"><button class="stp" data-c="a2" data-d="-1">−</button><b id="v-a2">18</b><button class="stp" data-c="a2" data-d="1">+</button></div></td>
+            <td class="tot" id="v-aT">48</td>
+          </tr>
+          <tr>
+            <td class="rowlab">Sem placa</td>
+            <td><div class="cell"><button class="stp" data-c="b1" data-d="-1">−</button><b id="v-b1">6</b><button class="stp" data-c="b1" data-d="1">+</button></div></td>
+            <td><div class="cell"><button class="stp" data-c="b2" data-d="-1">−</button><b id="v-b2">66</b><button class="stp" data-c="b2" data-d="1">+</button></div></td>
+            <td class="tot" id="v-bT">72</td>
+          </tr>
+          <tr>
+            <td class="rowlab">Total</td>
+            <td class="tot" id="v-c1">36</td>
+            <td class="tot" id="v-c2">84</td>
+            <td class="tot" id="v-N">120</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <div class="read">
+        <div class="lab">P(gengivite | placa)</div>
+        <div class="big" id="c-big">62,5%</div>
+        <div class="expr" id="c-expr">30 / 48 = 0,625</div>
+      </div>
+      <div class="viz" style="margin-top:10px">
+        <div class="brow">
+          <span class="bname">com placa</span>
+          <div class="track"><div class="fill" id="bar-cp" style="width:62.5%"></div><div class="base" id="base-cp" style="left:25%"></div></div>
+          <span class="bval" id="val-cp">62,5%</span>
+        </div>
+        <div class="brow">
+          <span class="bname">sem placa</span>
+          <div class="track"><div class="fill alt" id="bar-sp" style="width:8.3%"></div><div class="base" id="base-sp" style="left:25%"></div></div>
+          <span class="bval" id="val-sp">8,3%</span>
+        </div>
+        <span class="badge" id="c-badge">não são independentes</span>
+        <div class="hint" id="c-hint">A linha tracejada marca P(gengivite) na amostra inteira. Se os eventos fossem independentes, as duas barras ficariam nela.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pane" id="pane-mult">
+    <div>
+      <p class="lead">Sortear <b>dois pacientes</b> de uma lista de N, dos quais K têm a característica. O segundo sorteio depende do primeiro?</p>
+      <div class="seg">
+        <button class="on" type="button" data-rep="1">com reposição</button>
+        <button type="button" data-rep="0">sem reposição</button>
+      </div>
+      <div class="sl"><span>tamanho da lista (N)</span><output id="o-N">10</output></div>
+      <input type="range" id="s-N" min="4" max="40" step="1" value="10">
+      <div class="sl"><span>quantos têm a característica (K)</span><output id="o-K">4</output></div>
+      <input type="range" id="s-K" min="1" max="40" step="1" value="4">
+      <div class="read" style="margin-top:10px">
+        <div class="lab">P(primeiro e segundo com a característica)</div>
+        <div class="big" id="m-big">16,0%</div>
+        <div class="expr" id="m-expr">4/10 × 4/10 = 0,160</div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;justify-content:center;gap:10px">
+      <svg viewBox="0 0 460 200" role="img" aria-label="Dois sorteios e a probabilidade do segundo">
+        <rect x="0" y="0" width="460" height="200" fill="none"/>
+        <circle cx="105" cy="100" r="66" fill="#0d9488" fill-opacity="0.10" stroke="#0d9488" stroke-width="2"/>
+        <text x="105" y="94" text-anchor="middle" font-size="15" font-weight="700" fill="#0b1220" font-family="system-ui,sans-serif">1º sorteio</text>
+        <text id="svg-p1" x="105" y="118" text-anchor="middle" font-size="19" font-weight="800" fill="#0f766e" font-family="system-ui,sans-serif">4/10</text>
+        <path d="M175 100 H285" stroke="#cbd5e1" stroke-width="2.5" marker-end="url(#ar)"/>
+        <defs><marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 z" fill="#cbd5e1"/></marker></defs>
+        <circle cx="355" cy="100" r="66" fill="#4f46e5" fill-opacity="0.09" stroke="#4f46e5" stroke-width="2"/>
+        <text x="355" y="94" text-anchor="middle" font-size="15" font-weight="700" fill="#0b1220" font-family="system-ui,sans-serif">2º sorteio</text>
+        <text id="svg-p2" x="355" y="118" text-anchor="middle" font-size="19" font-weight="800" fill="#4338ca" font-family="system-ui,sans-serif">4/10</text>
+      </svg>
+      <span class="badge" id="m-badge">independentes: o espaço amostral não muda</span>
+      <div class="hint" id="m-hint">Com reposição, a lista volta ao estado inicial antes do segundo sorteio: as probabilidades se multiplicam direto.</div>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var st = { a1: 30, a2: 18, b1: 6, b2: 66 };
+  var rep = 1, N = 10, K = 4;
+  var tabAtual = 'cond';
+
+  function pct(v, d) { return (v * 100).toFixed(d === undefined ? 1 : d).replace('.', ',') + '%'; }
+  function num(v, d) { return v.toFixed(d === undefined ? 3 : d).replace('.', ',').replace('-', '\u2212'); }
+
+  document.querySelectorAll('.w-cd .tab').forEach(function (t) {
+    t.addEventListener('click', function () {
+      tabAtual = t.dataset.tab;
+      document.querySelectorAll('.w-cd .tab').forEach(function (x) { x.classList.toggle('on', x === t); });
+      $('pane-cond').classList.toggle('on', tabAtual === 'cond');
+      $('pane-mult').classList.toggle('on', tabAtual === 'mult');
+    });
+  });
+  document.querySelectorAll('.w-cd .seg button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      rep = +b.dataset.rep;
+      document.querySelectorAll('.w-cd .seg button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      mult();
+    });
+  });
+
+  function cond() {
+    var a1 = st.a1, a2 = st.a2, b1 = st.b1, b2 = st.b2;
+    var aT = a1 + a2, bT = b1 + b2, c1 = a1 + b1, c2 = a2 + b2, Nt = aT + bT;
+    $('v-a1').textContent = a1; $('v-a2').textContent = a2;
+    $('v-b1').textContent = b1; $('v-b2').textContent = b2;
+    $('v-aT').textContent = aT; $('v-bT').textContent = bT;
+    $('v-c1').textContent = c1; $('v-c2').textContent = c2;
+    $('v-N').textContent = Nt;
+    ['a1', 'a2', 'b1', 'b2'].forEach(function (k) {
+      var cell = $('v-' + k).parentNode;
+      cell.classList.toggle('zero', st[k] === 0);
+    });
+
+    var pG = Nt ? c1 / Nt : 0;
+    var pCp = aT ? a1 / aT : 0;
+    var pSp = bT ? b1 / bT : 0;
+    $('c-big').textContent = pct(pCp);
+    $('c-expr').textContent = a1 + ' / ' + aT + ' = ' + num(pCp, 3) + '   ·   P(gengivite) = ' + num(pG, 3);
+    $('bar-cp').style.width = (pCp * 100) + '%';
+    $('bar-sp').style.width = (pSp * 100) + '%';
+    $('val-cp').textContent = pct(pCp);
+    $('val-sp').textContent = pct(pSp);
+    $('base-cp').style.left = (pG * 100) + '%';
+    $('base-sp').style.left = (pG * 100) + '%';
+
+    var dif = Math.abs(pCp - pG);
+    if (dif < 0.02) {
+      $('c-badge').textContent = 'quase independentes: P(g | placa) ≈ P(gengivite)';
+      $('c-badge').className = 'badge ok';
+    } else {
+      $('c-badge').textContent = 'não são independentes: a condição muda a chance';
+      $('c-badge').className = 'badge';
+    }
+  }
+
+  document.querySelectorAll('.w-cd .stp').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var k = b.dataset.c, d = +b.dataset.d;
+      st[k] = Math.max(0, Math.min(200, st[k] + d));
+      cond();
+    });
+  });
+
+  function mult() {
+    if (K > N) { K = N; $('s-K').value = K; }
+    $('o-N').textContent = N;
+    $('o-K').textContent = K;
+    $('s-K').max = N;
+    var p1 = K / N;
+    var p2 = rep ? K / N : (K - 1) / (N - 1);
+    var ambos = p1 * p2;
+    $('svg-p1').textContent = K + '/' + N;
+    $('svg-p2').textContent = rep ? (K + '/' + N) : ((K - 1) + '/' + Math.max(1, N - 1));
+    $('m-big').textContent = pct(ambos);
+    $('m-expr').textContent = K + '/' + N + ' × ' + (rep ? (K + '/' + N) : ((K - 1) + '/' + Math.max(1, N - 1))) + ' = ' + num(ambos, 3);
+    if (rep) {
+      $('m-badge').textContent = 'independentes: o espaço amostral não muda';
+      $('m-badge').className = 'badge ok';
+      $('m-hint').textContent = 'Com reposição, a lista volta ao estado inicial antes do segundo sorteio: as probabilidades se multiplicam direto.';
+    } else {
+      $('m-badge').textContent = 'dependentes: um item a menos na lista';
+      $('m-badge').className = 'badge';
+      $('m-hint').textContent = 'Sem reposição, o primeiro sorteio altera a composição: sobram N − 1 itens e K − 1 com a característica.';
+    }
+  }
+
+  $('s-N').addEventListener('input', function (e) { N = +e.target.value; if (K > N) { K = N; $('s-K').value = K; } mult(); });
+  $('s-K').addEventListener('input', function (e) { K = +e.target.value; mult(); });
+
+  var q = new URLSearchParams(location.search);
+  if (q.get('t') === 'mult') {
+    tabAtual = 'mult';
+    document.querySelectorAll('.w-cd .tab').forEach(function (x) { x.classList.toggle('on', x.dataset.tab === 'mult'); });
+    $('pane-cond').classList.remove('on'); $('pane-mult').classList.add('on');
+  }
+  cond(); mult();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frequência observada × probabilidade — lei dos grandes números</title>
+<style>
+html,body{margin:0;height:100%;background:transparent}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#334155;-webkit-font-smoothing:antialiased}
+.w-p{--ink:#0b1220;--body:#334155;--muted:#64748b;--line:#e6ecf5;--teal:#0d9488;--teal-soft:#ecfdf9;--amber:#d97706;
+  height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;background:#fff;padding:12px 16px 10px;border-radius:14px;color:var(--body)}
+.w-fr .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.w-fr .tag{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}
+.w-fr .hint{font-size:12.5px;color:var(--muted)}
+.w-fr .hint b{color:var(--ink)}
+.w-fr .bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.w-fr .btn{font:inherit;font-size:12.5px;font-weight:700;padding:5px 13px;border-radius:999px;border:1px solid var(--line);background:#f8fafc;color:var(--ink);cursor:pointer}
+.w-fr .btn:hover{background:#eef2f8}
+.w-fr .btn.main{background:var(--teal);border-color:var(--teal);color:#fff}
+.w-fr .btn.main:hover{background:#0f766e}
+.w-fr .btn.reset{color:var(--muted)}
+.w-fr .read{margin-left:auto;display:flex;gap:18px;align-items:baseline}
+.w-fr .cell{text-align:right}
+.w-fr .cell .lab{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.w-fr .cell .val{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;color:var(--teal)}
+.w-fr .cell .val.n{font-size:20px;color:var(--ink)}
+.w-fr svg{flex:1 1 auto;min-height:0;width:100%;display:block}
+@media (max-width:760px){
+  .w-fr{padding:9px 11px 7px;gap:6px}
+  .w-fr .cell .val{font-size:20px}
+}
+</style>
+</head>
+<body>
+<div class="w-p w-fr">
+  <div class="top">
+    <span class="tag">Frequência × probabilidade</span>
+    <span class="hint">Cada gestação de um casal <b>Aa × Aa</b> tem 25% de chance de gerar criança afetada.</span>
+  </div>
+  <div class="bar">
+    <button class="btn main" type="button" data-q="25">+25 gestações</button>
+    <button class="btn" type="button" data-q="100">+100</button>
+    <button class="btn" type="button" data-q="400">+400</button>
+    <button class="btn reset" type="button" id="reset">reiniciar</button>
+    <div class="read">
+      <div class="cell"><div class="lab">n</div><div class="val n" id="v-n">0</div></div>
+      <div class="cell"><div class="lab">frequência de afetados</div><div class="val" id="v-p">—</div></div>
+    </div>
+  </div>
+  <svg id="chart" viewBox="0 0 1120 300" role="img" aria-label="Frequência observada convergindo para 25%"></svg>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var svg = $('chart');
+  var W = 1120, H = 300, L = 56, R = 150, T = 18, B = 34;
+  var PW = W - L - R, PH = H - T - B;
+  var alvo = 0.25;
+  var hist = [];          // proporções acumuladas
+  var acertos = 0, total = 0;
+
+  function fmt3(v) { return v.toFixed(3).replace('.', ','); }
+  function pct(v) { return (v * 100).toFixed(1).replace('.', ',') + '%'; }
+
+  function niceMax(n) {
+    var cands = [25, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000];
+    for (var i = 0; i < cands.length; i++) if (n <= cands[i]) return cands[i];
+    return n;
+  }
+
+  function draw() {
+    var n = total;
+    var xmax = niceMax(Math.max(25, n));
+    var yminv = 0, ymaxv = 1;
+    var s = '';
+
+    // grade
+    for (var g = 0; g <= 4; g++) {
+      var yv = yminv + (ymaxv - yminv) * g / 4;
+      var y = T + PH - PH * (yv - yminv) / (ymaxv - yminv);
+      s += '<line x1="' + L + '" y1="' + y + '" x2="' + (L + PW) + '" y2="' + y + '" stroke="#eef2f8" stroke-width="1"/>';
+      s += '<text x="' + (L - 9) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="#94a3b8" font-family="system-ui,sans-serif">' + (yv * 100).toFixed(0) + '%</text>';
+    }
+    // eixo x
+    s += '<line x1="' + L + '" y1="' + (T + PH) + '" x2="' + (L + PW) + '" y2="' + (T + PH) + '" stroke="#cbd5e1" stroke-width="1.2"/>';
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (f) {
+      var xv = Math.round(xmax * f);
+      var x = L + PW * f;
+      s += '<text x="' + x + '" y="' + (T + PH + 18) + '" text-anchor="middle" font-size="11" fill="#64748b" font-family="system-ui,sans-serif">' + xv + '</text>';
+    });
+    s += '<text x="' + (L + PW) + '" y="' + (H - 2) + '" text-anchor="end" font-size="11" fill="#94a3b8" font-style="italic" font-family="system-ui,sans-serif">gestações observadas</text>';
+
+    // linha do alvo
+    var yt = T + PH - PH * (alvo - yminv) / (ymaxv - yminv);
+    s += '<line x1="' + L + '" y1="' + yt + '" x2="' + (L + PW) + '" y2="' + yt + '" stroke="#d97706" stroke-width="1.6" stroke-dasharray="7 5"/>';
+    s += '<text x="' + (L + PW + 10) + '" y="' + (yt + 4) + '" font-size="12" font-weight="700" fill="#b45309" font-family="system-ui,sans-serif">25% (probabilidade)</text>';
+
+    // série
+    if (hist.length > 1) {
+      var pts = [];
+      for (var i = 0; i < hist.length; i++) {
+        var xi = L + PW * ((i + 1) / xmax);
+        var yi = T + PH - PH * (hist[i] - yminv) / (ymaxv - yminv);
+        if (yi < T) yi = T; if (yi > T + PH) yi = T + PH;
+        pts.push(xi.toFixed(1) + ',' + yi.toFixed(1));
+      }
+      s += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>';
+      var last = pts[pts.length - 1].split(',');
+      s += '<circle cx="' + last[0] + '" cy="' + last[1] + '" r="4.5" fill="#0d9488" stroke="#fff" stroke-width="2"/>';
+    }
+
+    svg.innerHTML = s;
+
+    $('v-n').textContent = n;
+    if (n === 0) {
+      $('v-p').textContent = '—';
+    } else {
+      $('v-p').textContent = pct(hist[hist.length - 1]);
+    }
+  }
+
+  function rodar(q) {
+    for (var i = 0; i < q; i++) {
+      total++;
+      if (Math.random() < alvo) acertos++;
+      hist.push(acertos / total);
+    }
+    draw();
+  }
+
+  document.querySelectorAll('.w-fr .btn[data-q]').forEach(function (b) {
+    b.addEventListener('click', function () { rodar(+b.dataset.q); });
+  });
+  $('reset').addEventListener('click', function () { hist = []; acertos = 0; total = 0; draw(); });
+
+  var q = new URLSearchParams(location.search);
+  if (+q.get('n') > 0) rodar(+q.get('n'));
+  draw();
+})();
+</script>
+</body>
+</html>

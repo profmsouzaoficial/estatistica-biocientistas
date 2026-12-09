@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regras do acaso — complemento e adição</title>
+<style>
+html,body{margin:0;height:100%;background:transparent}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#334155;-webkit-font-smoothing:antialiased}
+.w-p{--ink:#0b1220;--body:#334155;--muted:#64748b;--line:#e6ecf5;--teal:#0d9488;--teal-soft:#ecfdf9;--indigo:#4f46e5;--amber:#d97706;--amber-soft:#fffbeb;
+  height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:9px;background:#fff;padding:12px 16px 10px;border-radius:14px;color:var(--body)}
+.w-rg .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.w-rg .tag{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}
+.w-rg .tabs{display:flex;gap:6px;margin-left:auto}
+.w-rg .tab{font:inherit;font-size:12.5px;font-weight:700;padding:5px 13px;border-radius:999px;border:1px solid var(--line);background:#f8fafc;color:var(--body);cursor:pointer}
+.w-rg .tab.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.w-rg .panels{flex:1 1 auto;min-height:0;display:flex}
+.w-rg .pane{display:none;width:100%;gap:18px;grid-template-columns:360px minmax(0,1fr)}
+.w-rg .pane.on{display:grid}
+.w-rg .ctl{display:flex;flex-direction:column;gap:4px;min-width:0}
+.w-rg .lead{font-size:12.5px;line-height:1.45;color:var(--muted);margin:0 0 4px}
+.w-rg .lead b{color:var(--ink)}
+.w-rg .sl{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;font-weight:600;color:var(--ink);margin-top:8px}
+.w-rg .sl output{font-variant-numeric:tabular-nums;color:var(--teal);font-weight:800}
+.w-rg input[type=range]{width:100%;accent-color:var(--teal);margin:2px 0 0}
+.w-rg .read{margin-top:auto;background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.w-rg .read .lab{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.w-rg .read .expr{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:2px}
+.w-rg .read .big{font-size:32px;font-weight:800;letter-spacing:-.03em;color:var(--teal);line-height:1.05;font-variant-numeric:tabular-nums}
+.w-rg .viz{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.w-rg .bars{display:flex;flex-direction:column;gap:12px}
+.w-rg .brow{display:grid;grid-template-columns:120px minmax(0,1fr) 62px;align-items:center;gap:10px}
+.w-rg .bname{font-size:12.5px;font-weight:600;color:var(--ink)}
+.w-rg .track{height:26px;border-radius:8px;background:#eef2f8;overflow:hidden;display:flex;border:1px solid var(--line)}
+.w-rg .fill{background:var(--teal);height:100%;transition:width .18s}
+.w-rg .fill2{background:#cbd5e1;height:100%;transition:width .18s}
+.w-rg .bval{font-size:12.5px;font-weight:800;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.w-rg svg{display:block;width:100%;max-height:230px}
+.w-rg .badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:var(--amber-soft);border:1px solid #fde68a;color:#92400e;align-self:flex-start}
+.w-rg .badge.ok{background:var(--teal-soft);border-color:#99f6e4;color:#0f766e}
+.w-rg .hint{font-size:11.5px;color:var(--muted);line-height:1.4}
+@media (max-width:760px){
+  .w-rg{padding:9px 11px 7px;gap:6px}
+  .w-rg .pane.on{grid-template-columns:1fr}
+  .w-rg .viz{max-height:170px}
+  .w-rg .read .big{font-size:24px}
+  .w-rg .tabs{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="w-p w-rg">
+  <div class="top">
+    <span class="tag">Regras do acaso</span>
+    <div class="tabs">
+      <button class="tab on" type="button" data-tab="comp">Complemento</button>
+      <button class="tab" type="button" data-tab="ad">Adição</button>
+    </div>
+  </div>
+
+  <!-- COMPLEMENTO ------------------------------------------------------- -->
+  <div class="panels">
+    <div class="pane on" id="pane-comp">
+      <div class="ctl">
+        <p class="lead">Controle de qualidade na farmácia: <b>n lotes</b> de reagente, cada um com chance <b>p</b> de contaminação, de forma independente.</p>
+        <div class="sl"><span>número de lotes (n)</span><output id="o-n">5</output></div>
+        <input type="range" id="s-n" min="1" max="8" step="1" value="5">
+        <div class="sl"><span>contaminação de cada lote (p)</span><output id="o-p">8%</output></div>
+        <input type="range" id="s-p" min="1" max="30" step="1" value="8">
+        <div class="read">
+          <div class="lab">P(pelo menos um contaminado)</div>
+          <div class="big" id="c-big">34,1%</div>
+          <div class="expr" id="c-expr">1 − (1 − 0,08)⁵ = 0,341</div>
+        </div>
+      </div>
+      <div class="viz">
+        <div class="bars">
+          <div class="brow">
+            <span class="bname">1 lote</span>
+            <div class="track"><div class="fill" id="bar1-t" style="width:8%"></div><div class="fill2" id="bar1-f" style="width:92%"></div></div>
+            <span class="bval" id="bar1-v">8,0%</span>
+          </div>
+          <div class="brow">
+            <span class="bname" id="barn-lab">5 lotes</span>
+            <div class="track"><div class="fill" id="barn-t" style="width:34%"></div><div class="fill2" id="barn-f" style="width:66%"></div></div>
+            <span class="bval" id="barn-v">34,1%</span>
+          </div>
+          <div class="brow">
+            <span class="bname">aproximação</span>
+            <div class="track"><div class="fill2" id="barap" style="width:40%;background:#fcd34d"></div></div>
+            <span class="bval" id="barap-v">n × p</span>
+          </div>
+        </div>
+        <div class="hint">Teal = chance de <b>pelo menos um</b>; cinza = chance de nenhum. Com p pequeno, n × p já dá uma ideia — mas superestima.</div>
+        <span class="badge" id="c-badge">sempre cresce com n</span>
+      </div>
+    </div>
+
+    <!-- ADIÇÃO ---------------------------------------------------------- -->
+    <div class="pane" id="pane-ad">
+      <div class="ctl">
+        <p class="lead">Dois eventos que podem se sobrepor. Ajuste as três quantidades e veja a união.</p>
+        <div class="sl"><span>P(A)</span><output id="o-a">30%</output></div>
+        <input type="range" id="s-a" min="0" max="100" step="1" value="30">
+        <div class="sl"><span>P(B)</span><output id="o-b">10%</output></div>
+        <input type="range" id="s-b" min="0" max="100" step="1" value="10">
+        <div class="sl"><span>P(A ∩ B) — os dois juntos</span><output id="o-ab">4%</output></div>
+        <input type="range" id="s-ab" min="0" max="100" step="1" value="4">
+        <div class="read">
+          <div class="lab">P(A ∪ B) — A ou B</div>
+          <div class="big" id="a-big">36,0%</div>
+          <div class="expr" id="a-expr">0,30 + 0,10 − 0,04 = 0,36</div>
+        </div>
+      </div>
+      <div class="viz">
+        <svg viewBox="0 0 520 250" role="img" aria-label="Diagrama de Venn com dois eventos">
+          <rect x="0" y="0" width="520" height="250" fill="none"/>
+          <circle id="venn-a" cx="200" cy="125" r="95" fill="#0d9488" fill-opacity="0.16" stroke="#0d9488" stroke-width="2.5"/>
+          <circle id="venn-b" cx="330" cy="125" r="95" fill="#4f46e5" fill-opacity="0.14" stroke="#4f46e5" stroke-width="2.5"/>
+          <text x="80" y="133" font-size="22" font-weight="800" fill="#0f766e" font-family="system-ui,sans-serif" text-anchor="middle">A</text>
+          <text x="450" y="133" font-size="22" font-weight="800" fill="#4338ca" font-family="system-ui,sans-serif" text-anchor="middle">B</text>
+          <text id="venn-lab" x="265" y="132" font-size="18" font-weight="700" fill="#0b1220" text-anchor="middle" font-family="system-ui,sans-serif">4%</text>
+        </svg>
+        <div class="hint">Some P(A) e P(B) e <b>subtraia a interseção</b>: quem está nos dois seria contado duas vezes.</div>
+        <span class="badge" id="a-badge">há sobreposição: contam-se duas vezes</span>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var st = { n: 5, p: 8, a: 30, b: 10, ab: 4 };
+  var $ = function (id) { return document.getElementById(id); };
+
+  function pct(v, dec) { return (v * 100).toFixed(dec === undefined ? 1 : dec).replace('.', ',') + '%'; }
+  function num(v, dec) { return v.toFixed(dec === undefined ? 3 : dec).replace('.', ',').replace('-', '\u2212'); }
+
+  function tabs() {
+    document.querySelectorAll('.w-rg .tab').forEach(function (t) {
+      t.classList.toggle('on', t.dataset.tab === tabAtual);
+    });
+    $('pane-comp').classList.toggle('on', tabAtual === 'comp');
+    $('pane-ad').classList.toggle('on', tabAtual === 'ad');
+  }
+  var tabAtual = 'comp';
+  document.querySelectorAll('.w-rg .tab').forEach(function (t) {
+    t.addEventListener('click', function () { tabAtual = t.dataset.tab; tabs(); });
+  });
+
+  function comp() {
+    var n = st.n, p = st.p / 100;
+    var nenhum = Math.pow(1 - p, n);
+    var pelo = 1 - nenhum;
+    $('o-n').textContent = n;
+    $('o-p').textContent = st.p + '%';
+    $('c-big').textContent = pct(pelo);
+    $('c-expr').textContent = '1 − (1 − ' + num(p, 2) + ')' + sup(n) + ' = ' + num(pelo, 3);
+    $('barn-lab').textContent = n + (n === 1 ? ' lote' : ' lotes');
+    $('bar1-t').style.width = (st.p) + '%';
+    $('bar1-f').style.width = (100 - st.p) + '%';
+    $('bar1-v').textContent = pct(p);
+    $('barn-t').style.width = (pelo * 100).toFixed(1) + '%';
+    $('barn-f').style.width = (nenhum * 100).toFixed(1) + '%';
+    $('barn-v').textContent = pct(pelo);
+    var ap = n * p;
+    $('barap').style.width = Math.min(100, ap * 100) + '%';
+    $('barap-v').textContent = pct(ap);
+    $('c-badge').textContent = n === 1 ? 'um lote só: P = p' : 'cresce com n — e rápido';
+    $('c-badge').className = 'badge';
+  }
+
+  function sup(n) {
+    var m = { 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+    return String(n).split('').map(function (d) { return m[d] || d; }).join('');
+  }
+
+  function adicao() {
+    var a = st.a / 100, b = st.b / 100, ab = st.ab / 100;
+    if (ab > Math.min(a, b)) { ab = Math.min(a, b); st.ab = Math.round(ab * 100); $('s-ab').value = st.ab; }
+    var un = a + b - ab;
+    $('o-a').textContent = st.a + '%';
+    $('o-b').textContent = st.b + '%';
+    $('o-ab').textContent = st.ab + '%';
+    $('a-big').textContent = pct(un);
+    $('a-expr').textContent = num(a, 2) + ' + ' + num(b, 2) + ' − ' + num(ab, 2) + ' = ' + num(un, 2);
+    $('venn-lab').textContent = st.ab + '%';
+
+    if (st.ab === 0) {
+      $('a-badge').textContent = 'interseção vazia ⇒ mutuamente exclusivos: some direto';
+      $('a-badge').className = 'badge ok';
+    } else {
+      $('a-badge').textContent = 'há sobreposição: subtraia P(A ∩ B)';
+      $('a-badge').className = 'badge';
+    }
+  }
+
+  $('s-n').addEventListener('input', function (e) { st.n = +e.target.value; comp(); });
+  $('s-p').addEventListener('input', function (e) { st.p = +e.target.value; comp(); });
+  $('s-a').addEventListener('input', function (e) { st.a = +e.target.value; adicao(); });
+  $('s-b').addEventListener('input', function (e) { st.b = +e.target.value; adicao(); });
+  $('s-ab').addEventListener('input', function (e) { st.ab = +e.target.value; adicao(); });
+
+  var q = new URLSearchParams(location.search);
+  if (q.get('r') === 'ad') tabAtual = 'ad';
+  if (q.get('p') === '151') { st.n = 5; st.p = 12; }
+  tabs(); comp(); adicao();
+})();
+</script>
+</body>
+</html>

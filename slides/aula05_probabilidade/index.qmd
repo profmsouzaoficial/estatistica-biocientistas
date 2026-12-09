@@ -10,195 +10,654 @@ isbn: "978-X-XXXX-XXXX-X"
 doi: "10.5281/zenodo.23858966"
 ---
 
-## A vida é probabilística
+## O caminho de hoje
 
-Na biologia e na saúde, a resposta raramente é um "sim" ou um "não" absoluto — é um **grau de certeza**.
-
-A probabilidade é a linguagem que usamos para medir e comparar essa incerteza.
-
-:::: {.cards .cols-3}
+:::: {.cards .cols-2}
 ::: {.card}
-**🧪 Diagnóstico**
+**1 · A gramática do acaso**
 
-Um exame que "deu positivo" — mas positivo *de verdade*?
+Experimento, espaço amostral, evento — e as três regras.
 :::
 
 ::: {.card}
-**🧬 Hereditariedade**
+**2 · Quando chega a evidência**
 
-Um casal que sonha com um filho saudável.
+Bayes, valor preditivo e a falácia da taxa-base.
 :::
 
 ::: {.card}
-**🔬 Bancada**
+**3 · Modelos de distribuição**
 
-Uma cultura de células que pode contaminar.
+Binomial, Poisson e gaussiano: qual responde a quê.
+:::
+
+::: {.card}
+**4 · Prática**
+
+Exercícios com o **ProbMaster** embutido no slide.
 :::
 ::::
 
+::: {.small}
+Quatro blocos, uma ideia central: transformar incerteza em número — e número em decisão.
+:::
+
+## A vida é probabilística
+
+Na biologia e na saúde, a resposta raramente é "sim" ou "não" — é um **grau de certeza**.
+
+:::: {.cards .cols-3}
+::: {.card}
+**💊 Farmácia**
+
+Três lotes de reagente, 10% de contaminação cada. Qual a chance de **pelo menos um** falhar?
+:::
+
+::: {.card}
+**🦴 Fisioterapia**
+
+A clínica registra **2 eventos adversos por semana**. Qual a chance de nenhum na próxima?
+:::
+
+::: {.card}
+**🦷 Odontologia**
+
+Um teste de rastreio deu positivo. Qual a chance de **realmente** haver lesão?
+:::
+::::
+
+::: {.small}
+Três perguntas, três ferramentas — e uma só linguagem para medir a incerteza.
+:::
+
 ## A gramática do acaso {.divider}
 
-Bloco 1 · Onde a intuição falha e a matemática começa
+Bloco 1 · Experimentos, eventos e as três regras
 
-## Conceitos fundamentais
+## Experimento, espaço amostral, evento
 
-Para trabalhar com o acaso, precisamos definir três pilares.
+Para trabalhar com o acaso, precisamos nomear as peças.
 
 ::: {.incremental}
-**Experimento aleatório** — resultado incerto, mas com possibilidades conhecidas (ex.: tipagem sanguínea).
-**Espaço amostral** ($\Omega$) — o conjunto de todos os resultados possíveis $\{A, B, AB, O\}$.
-**Evento** — qualquer subconjunto de interesse dentro do espaço amostral (ex.: paciente ser tipo $\{O\}$).
+- **Experimento aleatório** — resultado incerto, possibilidades conhecidas.
+- **Espaço amostral ($\Omega$)** — tudo o que pode acontecer: $\{A, B, AB, O\}$.
+- **Evento ($A$)** — o recorte de interesse: $A = \{O\}$.
 :::
 
 ::: {.keybox}
-A probabilidade de um evento $A$ é sempre um número entre **0** (impossível) e **1** (certo).
+**Probabilidade** é o tamanho do evento dentro de $\Omega$: $P(A) = |A|/|\Omega|$, com $0 \le P(A) \le 1$.
 :::
 
-## Três formas de medir o acaso
+## Monte o espaço amostral
+
+<iframe class="w-frame" src="../../widgets/prob-espaco.html" title="Explorador de espaço amostral e evento" style="height:378px"></iframe>
+
+::: {.small}
+Clique nos resultados para montar o evento. Troque o experimento: o espaço amostral muda, o raciocínio é o mesmo.
+:::
+
+## Probabilidade não é frequência
+
+::: {.incremental}
+- **Probabilidade** — propriedade do **processo**: número teórico, não muda.
+- **Frequência** — o que **observamos**: muda a cada amostra.
+- Lei dos Grandes Números: a frequência **converge** para a probabilidade.
+:::
+
+::: {.keybox}
+**200 doentes em 10.000 = 2%** é *estimativa*: o valor para o qual a frequência caminha nunca é observado.
+:::
+
+## A frequência se aquieta
+
+<iframe class="w-frame" src="../../widgets/prob-frequencia.html?n=25" title="Frequência acumulada convergindo para a probabilidade" style="height:332px"></iframe>
+
+::: {.small}
+Clique em **+400** e acompanhe a proporção caminhar para os 25% de $Aa \times Aa$. No começo é selvagem: com poucas gestações, pode dar 0% ou 100%.
+:::
+
+## Três formas de atribuir probabilidades
 
 :::: {.cards .cols-3}
 ::: {.card}
 **Clássica**
 
-Baseada na teoria pura. No cruzamento $Aa \times Aa$, a chance de filho $aa$ é $1/4 = 25\%$.
+Teoria pura. Em $Aa \times Aa$, a chance de filho $aa$ é $1/4 = 25\%$.
 :::
 
 ::: {.card}
 **Frequentista**
 
-Baseada na observação contínua (Lei dos Grandes Números). 200 doentes em 10.000 pacientes = $2\%$.
+Observação repetida. 200 doentes em 10.000 pacientes = $2\%$.
 :::
 
 ::: {.card}
 **Subjetiva**
 
-Atualização de crenças. A intuição clínica calibrada pela prevalência da doença.
+Atualização de crenças — a intuição clínica calibrada pela prevalência.
 :::
 ::::
 
-<p class="small">A terceira visão é a porta de entrada do pensamento bayesiano — e a mais próxima da rotina clínica.</p>
-
-## As regras do jogo
-
-Com três regras, resolvemos quase tudo.
-
-::: {.incremental}
-- **Complemento** — a chance de um evento **não** ocorrer.
-  - $P(A^c) = 1 - P(A)$
-- **Adição** (eventos mutuamente exclusivos) — a chance de ocorrer $A$ **ou** $B$.
-  - $P(A \cup B) = P(A) + P(B)$
-- **Multiplicação** (eventos independentes) — a chance de ocorrer $A$ **e** $B$.
-  - $P(A \cap B) = P(A) \times P(B)$
+::: {.small}
+A terceira visão é a porta de entrada do pensamento bayesiano — e a mais próxima da rotina clínica.
 :::
 
-## Evidência e distribuições {.divider}
+## A regra do complemento
 
-Bloco 2 · Quando o exame chega e o dado se acumula
+::: {.formula}
+$$P(A^c) = 1 - P(A)$$
+:::
+
+**8%** de chance de uma condição genética → **92%** de não ter.
+
+::: {.keybox}
+**Pelo menos um** entre três lotes (10% cada): $1 - (0{,}90)^3 = 0{,}271$ → **27,1%** — quase o triplo de um lote.
+:::
+
+## O padrão "pelo menos um"
+
+<iframe class="w-frame" src="../../widgets/prob-regras.html?r=comp" title="Calculadora do complemento para o padrão pelo menos um" style="height:352px"></iframe>
+
+::: {.small}
+Aumente o número de lotes: com $n = 5$ e $p = 8\%$, a chance de "pelo menos um" passa de **34%**.
+:::
+
+## A regra da adição
+
+::: {.formula}
+$$P(A \cup B) = P(A) + P(B) - P(A \cap B)$$
+:::
+
+**36%** = $0{,}30 + 0{,}10 - 0{,}04$ — hipertensão, diabetes e 4% com as duas.
+
+::: {.keybox}
+**Mutuamente exclusivos:** $P(A \cap B) = 0$ e a conta simplifica. Sangue A (40%) ou O (45%) = **85%**.
+:::
+
+## Adição · o diagrama de Venn
+
+<iframe class="w-frame" src="../../widgets/prob-regras.html?r=ad" title="Diagrama de Venn interativo para a regra da adição" style="height:368px"></iframe>
+
+::: {.small}
+Zere a interseção e o aviso muda: os eventos passam a ser **mutuamente exclusivos**. É o único caso em que somar direto está certo.
+:::
+
+## A regra da multiplicação
+
+::: {.formula}
+$$P(A \cap B) = P(A) \times P(B \mid A)$$
+:::
+
+- **Independentes:** $0{,}25 \times 0{,}25 = 0{,}0625$ → dois filhos afetados, **6,25%**.
+- **Sem reposição:** $\frac{4}{10} \times \frac{3}{9} = 0{,}133$ → **13,3%**, e não 16%.
+
+::: {.keybox}
+Antes de multiplicar, pergunte: **o espaço amostral mudou?**
+:::
+
+## Mutuamente exclusivos ≠ independentes
+
+| | O que significa | Exemplo |
+|---|---|---|
+| **Mutuamente exclusivos** | não podem ocorrer juntos: $P(A \cap B) = 0$ | sangue A e sangue O |
+| **Independentes** | um não altera a chance do outro: $P(A \mid B) = P(A)$ | dois filhos do mesmo casal |
+
+::: {.keybox}
+Dois eventos mutuamente exclusivos com probabilidade positiva são **dependentes**: saber que um ocorreu elimina o outro.
+:::
+
+## Probabilidade condicional
+
+::: {.formula}
+$$P(A \mid B) = \frac{P(A \cap B)}{P(B)}, \quad P(B) > 0$$
+:::
+
+| 100 pacientes | Hipertenso | Não hipertenso | Total |
+|---|---:|---:|---:|
+| Fumante | 12 | 8 | 20 |
+| Não fumante | 18 | 62 | 80 |
+| Total | 30 | 70 | 100 |
+
+::: {.small}
+Saber $B$ **encolhe o espaço amostral**: $P(\text{hipertenso}) = 0{,}30$, mas $P(\text{hipertenso} \mid \text{fumante}) = 12/20 = 0{,}60$.
+:::
+
+## Condicional na odontologia
+
+<iframe class="w-frame" src="../../widgets/prob-condicional.html?t=cond" title="Tabela 2x2 interativa de probabilidade condicional" style="height:378px"></iframe>
+
+::: {.small}
+Mude as contagens e veja $P(\text{gengivite} \mid \text{placa})$ se afastar de $P(\text{gengivite})$. Quando as duas se aproximam, os eventos são independentes.
+:::
+
+## Independência: o teste
+
+Dois eventos são independentes quando **saber de um não muda a chance do outro**:
+
+::: {.formula}
+$$P(A \mid B) = P(A) \qquad \Longleftrightarrow \qquad P(A \cap B) = P(A)\,P(B)$$
+:::
+
+- No exemplo: $0{,}60 \neq 0{,}30$ → **não são independentes**.
+- Dois exames do mesmo indivíduo: multiplicar supõe independência — e quase nunca ela existe.
+
+## Quando chega a evidência {.divider}
+
+Bloco 2 · Bayes, exames e a falácia da taxa-base
 
 ## O Teorema de Bayes
 
-Usado para **atualizar** uma probabilidade quando surge uma nova evidência — como o resultado de um exame.
-
 ::: {.formula}
-$$P(D \mid +) = \frac{P(+ \mid D) \times P(D)}{P(+ \mid D) \times P(D) + P(+ \mid D^c) \times P(D^c)}$$
+$$P(D \mid +) = \frac{P(+ \mid D)\,P(D)}{P(+ \mid D)\,P(D) + P(+ \mid D^c)\,P(D^c)}$$
+:::
+
+::: {.incremental}
+- $P(D)$ — **prior**: a prevalência antes do teste.
+- $P(+ \mid D)$ — **sensibilidade**.
+- $P(+ \mid D^c)$ — **taxa de falso positivo** ($1 -$ especificidade).
+- $P(D \mid +)$ — **posterior**: a chance depois do positivo.
+:::
+
+## Bayes em 1.000 pessoas
+
+Sensibilidade **90%**, especificidade **95%**, prevalência **2%**:
+
+| 1.000 pessoas | Doente | Saudável | Total |
+|---|---:|---:|---:|
+| Teste positivo | 18 | 49 | 67 |
+| Teste negativo | 2 | 931 | 933 |
+| Total | 20 | 980 | 1.000 |
+
+::: {.keybox}
+Dos **67 positivos**, só **18** têm a doença: $18/67 \approx 0{,}269$ → **27%**. A sensibilidade descreve o **teste**; os 27% descrevem o **paciente**.
+:::
+
+## O mesmo teste, outra população
+
+Mesma sensibilidade (90%), mesma especificidade (95%):
+
+| Prevalência | Positivos | Verdadeiros | Falsos | $P(D \mid +)$ |
+|---|---:|---:|---:|---:|
+| 2% (doença rara) | 67 | 18 | 49 | **27%** |
+| 30% (alta suspeita) | 305 | 270 | 35 | **89%** |
+
+::: {.keybox}
+O teste não mudou — a **população** mudou. Um positivo vale coisas diferentes no rastreio e no ambulatório.
+:::
+
+## Veja o Bayes acontecer
+
+<iframe class="w-frame" src="../../widgets/prob-bayes.html" title="Simulador de Bayes com prevalência, sensibilidade e especificidade" style="height:410px"></iframe>
+
+## A falácia da taxa-base
+
+Confundir $P(+ \mid D)$ com $P(D \mid +)$ é o erro mais comum na leitura de exames.
+
+::: {.incremental}
+- O **teste** diz: 90% dos doentes testam positivo.
+- O **paciente** quer: qual a chance de eu estar doente, dado o positivo?
+- Trocar uma pergunta pela outra é a **falácia da taxa-base**.
 :::
 
 ::: {.keybox}
-**Falácia da taxa-base.** Um teste rápido positivo numa doença muito rara gera, na esmagadora maioria das vezes, um falso positivo. **A prevalência importa muito.**
-
+Quanto mais **rara** a doença, mais o positivo é dominado por falsos positivos: prevalência de 1%, sensibilidade 95% e especificidade 99% ainda deixam o positivo em **49%**.
 :::
 
-## Modelos de distribuição
+## Exercício · o teste na farmácia
 
-Como a probabilidade se distribui na natureza quando medimos populações inteiras?
+::: {.keybox}
+**Situação.** Na farmácia clínica, **5%** dos pacientes têm interação medicamentosa relevante. O teste rápido tem sensibilidade **70%** e especificidade **94%**. Um paciente testa positivo.
+:::
 
-:::: {.cards .cols-3}
+<p class="small">Monte a tabela de 1.000 pacientes: quantos doentes, quantos positivos verdadeiros, quantos falsos positivos?</p>
+
+<div class="keybox fragment">
+<b>Resposta: 38,0%.</b> 50 doentes → 35 positivos verdadeiros; 950 sadios → 57 falsos positivos. Logo 35/92 = 0,380. Em população de baixa prevalência, o teste erra mais do que acerta.
+</div>
+
+## Pause e pense
+
+::: {.keybox}
+**1.** Um exame com 99% de sensibilidade dá positivo. Posso dizer que o paciente tem 99% de chance de estar doente?
+
+**2.** Joguei uma moeda 10 vezes e deu 8 caras. A moeda está viciada?
+
+**3.** Dois eventos mutuamente exclusivos podem ser independentes?
+:::
+
+::: {.small}
+Discuta com o colega ao lado. As três perguntas atacam a mesma confusão: **condicional não é simétrica**.
+:::
+
+## Modelos de distribuição {.divider}
+
+Bloco 3 · Binomial, Poisson e gaussiano
+
+## Variável aleatória: discreta ou contínua
+
+:::: {.cards .cols-2}
 ::: {.card}
-**Binomial**
+**Discreta**
 
-Sucessos vs. fracassos em $n$ ensaios independentes.
+Contagens: $0, 1, 2, 3, \dots$
+
+*Ex.:* quantos dos 10 pacientes respondem; eventos adversos na semana.
 :::
 
 ::: {.card}
-**Poisson**
+**Contínua**
 
-Contagem de eventos raros num intervalo fixo.
-:::
+Qualquer valor em um intervalo.
 
-::: {.card}
-**Gaussiana**
-
-A curva de sino para medidas contínuas.
+*Ex.:* altura, pressão arterial, profundidade de sondagem.
 :::
 ::::
 
-## O modelo Binomial
-
-Descreve o número de sucessos em $n$ ensaios independentes, com apenas dois resultados possíveis e a mesma probabilidade $p$.
-
-::: {.formula}
-$$P(X = k) = \binom{n}{k}\, p^{k}\,(1-p)^{n-k}$$
+::: {.keybox}
+Cada variável aleatória tem uma **distribuição** — o mapa de probabilidades dos seus valores. Os três modelos seguintes cobrem quase toda a rotina em saúde.
 :::
 
-*Exemplo:* um tratamento tem 70% de chance de resposta. Tratamos **10 pacientes**.
+## Binomial: quando usar
 
-## Binomial · mão na massa
-
-**Pergunta:** qual a chance de exatamente **7** dos 10 pacientes responderem?
-
-```{webr-r}
-# P(X = 7) - Binomial n=10, p=0.70
-dbinom(x = 7, size = 10, prob = 0.70)
-```
-
-## O modelo de Poisson
-
-Descreve a contagem de **eventos raros** em um intervalo fixo de tempo, espaço ou volume — governado pela taxa média $\lambda$.
-
-::: {.formula}
-$$P(X = k) = \frac{\lambda^{k}\, e^{-\lambda}}{k!}$$
+::: {.incremental}
+- **Dois resultados** por ensaio: responde ou não responde.
+- **$n$ ensaios independentes**, com o mesmo $p$.
+- Contamos o **número de sucessos** em $n$.
 :::
 
-*Exemplo:* uma unidade registra em média 2 casos raros por dia.
+::: {.formula}
+$$P(X = k) = \binom{n}{k} p^k (1-p)^{n-k} \qquad \mu = np, \quad \sigma^2 = np(1-p)$$
+:::
 
-## Poisson · mão na massa
+## Binomial: a conta dos 10 pacientes
 
-**Pergunta:** qual a probabilidade de ocorrerem **3 casos** amanhã, se a média é de 2 por dia?
+Qual a chance de **exatamente 7** dos 10 responderem? ($n = 10$, $p = 0{,}70$)
+
+$$\binom{10}{7}\,(0{,}7)^{7}\,(0{,}3)^{3} \approx 120 \times 0{,}0824 \times 0{,}0270 = 0{,}267$$
+
+::: {.keybox}
+**26,7%.** A média é $np = 7$: o valor mais provável é justamente 7 — mas com só 26,7% de chance.
+:::
+
+## Binomial · explore
+
+<iframe class="w-frame" src="../../widgets/prob-dist.html?d=binom&n=10&p=0.7&k=7" title="Distribuição binomial interativa" style="height:388px"></iframe>
+
+::: {.small}
+Arraste $n$ e $p$ e clique nas barras. A forma vai de assimétrica a simétrica — e o centro acompanha $np$.
+:::
+
+## Binomial no R
 
 ```{webr-r}
-# P(X = 3) - Poisson lambda = 2
-dpois(x = 3, lambda = 2)
+dbinom(7, size = 10, prob = 0.70)   # P(X = 7)
+pbinom(7, size = 10, prob = 0.70)   # P(X <= 7)
 ```
 
-## O modelo Gaussiano
+::: {.small}
+Compare com o slide anterior; depois troque $n$ e $p$.
+:::
 
-A famosa "curva de sino". Usada para variáveis contínuas (altura, peso, pressão). É governada pela **média** (centro) e pelo **desvio padrão** (largura).
+## Exercício · adesão na farmácia
+
+::::: {.split}
+:::: {.col}
+::: {.keybox}
+**Situação.** Programa de adesão com **80%** de sucesso; **12** pacientes acompanhados.
+:::
+
+<p class="small">Janela ao lado: aba <b>Binomial</b>, n = 12, p = 0,80.</p>
+
+<div class="keybox fragment">
+<b>Resposta: 28,4% e 55,8%.</b> P(X = 10) = 0,2835 e P(X ≥ 10) = 0,5583.
+</div>
+::::
+
+:::: {.col}
+<div class="pm-window">
+<div class="pm-bar"><span class="pm-dot"></span><b>ProbMaster · binomial</b><a href="https://probmaster-pi.vercel.app/" target="_blank" rel="noopener">abrir ↗</a></div>
+<iframe src="https://probmaster-pi.vercel.app/" title="ProbMaster embutido — calculadora de distribuições" style="height:352px"></iframe>
+</div>
+::::
+:::::
+
+## Poisson: quando usar
+
+Para **contagens de eventos raros** em um intervalo fixo — quantos ocorreram:
+
+::: {.incremental}
+- Eventos **independentes** entre si.
+- Taxa média **constante** $\lambda$ (por dia, por semana, por placa).
+:::
+
+::: {.formula}
+$$P(X = k) = \frac{e^{-\lambda}\,\lambda^{k}}{k!} \qquad \mu = \sigma^2 = \lambda$$
+:::
+
+## Poisson: as contas do dia
+
+Com $\lambda = 2$ casos raros por dia:
+
+| Pergunta | Conta | Resultado |
+|---|---|---:|
+| Nenhum caso | $e^{-2}$ | **13,5%** |
+| Exatamente 3 | $\dfrac{e^{-2}\,2^{3}}{3!}$ | **18,0%** |
+| Pelo menos um | $1 - e^{-2}$ | **86,5%** |
+
+::: {.keybox}
+Média e variância **iguais a $\lambda$**; variância muito maior (**superdispersão**) indica agrupamento.
+:::
+
+## Poisson · explore
+
+<iframe class="w-frame" src="../../widgets/prob-dist.html?d=pois&lam=2&k=3" title="Distribuição de Poisson interativa" style="height:388px"></iframe>
+
+::: {.small}
+Aumente $\lambda$: a distribuição se alarga e se aproxima da normal. Diminua: quase tudo se concentra no zero.
+:::
+
+## Exercício · eventos adversos na fisioterapia
+
+::::: {.split}
+:::: {.col}
+::: {.keybox}
+**Situação.** A clínica registra, em média, **1,5 evento adverso por semana**.
+:::
+
+<p class="small">Janela ao lado: aba <b>Poisson</b>, λ = 1,5.</p>
+
+<div class="keybox fragment">
+<b>Resposta: 22,3% e 77,7%.</b> P(X = 0) = 0,2231 e P(X ≥ 1) = 0,7769 — quase quatro semanas em cinco têm algum evento.
+</div>
+::::
+
+:::: {.col}
+<div class="pm-window">
+<div class="pm-bar"><span class="pm-dot"></span><b>ProbMaster · Poisson</b><a href="https://probmaster-pi.vercel.app/" target="_blank" rel="noopener">abrir ↗</a></div>
+<iframe src="https://probmaster-pi.vercel.app/" title="ProbMaster embutido — calculadora de distribuições" style="height:352px"></iframe>
+</div>
+::::
+:::::
+
+## Gaussiano: a curva e a regra
 
 ::: {.formula}
 $$f(x) = \frac{1}{\sigma\sqrt{2\pi}}\; e^{-\frac{(x-\mu)^2}{2\sigma^2}}$$
 :::
 
-*Exemplo:* pressão arterial de uma população com média 120 mmHg e desvio padrão 10 mmHg.
+- **68%** entre $\mu \pm \sigma$; **95%** entre $\mu \pm 2\sigma$; **99,7%** entre $\mu \pm 3\sigma$.
 
-## Gaussiano · mão na massa
+::: {.keybox}
+Altura com média **165 cm** e desvio **8 cm**: 68% entre **157 e 173 cm**; acima de 189 cm, só **0,15%**.
+:::
+
+## Gaussiano · explore
+
+<iframe class="w-frame" src="../../widgets/prob-dist.html?d=norm&mu=165&sd=8&x=170" title="Distribuição normal interativa" style="height:388px"></iframe>
+
+::: {.small}
+Arraste $x$ para mover o corte e $\sigma$ para achatar a curva. A área teal é a probabilidade.
+:::
+
+## z-score e intervalo de referência
+
+::: {.formula}
+$$z = \frac{x - \mu}{\sigma} \qquad \Longrightarrow \qquad P(X \le x) = \Phi(z)$$
+:::
+
+170 cm, com $\mu = 165$ e $\sigma = 8$: $z = 0{,}625$ → $P(X \le 170) = 0{,}734$ = **73,4%**.
+
+::: {.keybox}
+**$\mu \pm 2\sigma$ cobre 95%** de uma população saudável — é a origem dos valores de referência dos laudos.
+:::
+
+## Exercício · limiar na odontologia
+
+::::: {.split}
+:::: {.col}
+::: {.keybox}
+**Situação.** A abertura bucal máxima tem média **45 mm** e desvio **5 mm**. Abaixo de **35 mm**, limitação.
+:::
+
+<p class="small">Janela ao lado: aba <b>Normal</b>, μ = 45, σ = 5, x = 35.</p>
+
+<div class="keybox fragment">
+<b>Resposta: 2,3%.</b> z = (35 − 45)/5 = −2 → P(X ≤ 35) = 0,0228.
+</div>
+::::
+
+:::: {.col}
+<div class="pm-window">
+<div class="pm-bar"><span class="pm-dot"></span><b>ProbMaster · normal</b><a href="https://probmaster-pi.vercel.app/" target="_blank" rel="noopener">abrir ↗</a></div>
+<iframe src="https://probmaster-pi.vercel.app/" title="ProbMaster embutido — calculadora de distribuições" style="height:352px"></iframe>
+</div>
+::::
+:::::
+
+## Qual modelo escolher?
+
+| Modelo | Variável | Parâmetros | Exemplo |
+|---|---|---|---|
+| **Binomial** | sucessos em $n$ ensaios | $n$, $p$ | 10 pacientes, 70% de resposta |
+| **Poisson** | eventos raros por intervalo | $\lambda$ | 2 casos raros por dia |
+| **Gaussiano** | medida contínua | $\mu$, $\sigma$ | altura, pressão, hemoglobina |
+
+::: {.small}
+Os modelos conversam: $n$ grande e $p$ pequeno → binomial $\approx$ Poisson ($\lambda = np$); $\lambda$ grande → Poisson $\approx$ normal.
+:::
+
+## Qual modelo? Teste você
+
+::: {.incremental}
+- **Farmácia:** dos 20 comprimidos, quantos estão fora do peso?
+- **Fisioterapia:** quantas faltas a clínica terá amanhã?
+- **Odontologia:** qual a profundidade de sondagem (mm)?
+- **Enfermagem:** dos 30 leitos, quantos terão lesão por pressão?
+:::
+
+<div class="keybox fragment">
+<b>Respostas: binomial · Poisson · gaussiano · binomial.</b> A pergunta "contagem de sucessos, de eventos ou medida contínua?" resolve a maioria dos casos.
+</div>
+
+## De onde vêm esses nomes
+
+:::: {.cards .cols-3}
+::: {.card}
+**Bernoulli · 1713**
+
+*Ars Conjectandi* formalizou os ensaios com dois resultados e demonstrou a lei dos grandes números.
+:::
+
+::: {.card}
+**Poisson · 1837**
+
+Nasceu de um problema jurídico. Bortkiewicz (1898) mostrou que mortes por coice de cavalo seguiam o modelo.
+:::
+
+::: {.card}
+**Gauss · 1809**
+
+A curva do sino aplicada a erros de medição em astronomia; Laplace explicou por que ela aparece tanto.
+:::
+::::
+
+::: {.small}
+Três problemas práticos, três modelos — todos ainda em uso na clínica, no laboratório e na epidemiologia.
+:::
+
+## As três distribuições no R
 
 ```{webr-r}
-#| editor-font-scale: 0.64
-#| fig-width: 7
-#| fig-height: 4.3
-#| out-width: 480px
-#| out-height: 295px
-#| dpi: 144
-library(ggplot2)
-
-x <- seq(70, 170, 100)
-y <- dnorm(x, mean = 120, sd = 10)
-
-ggplot(data.frame(x, y), aes(x, y)) +
-  geom_area(fill = "#14b8a6", alpha = .25) +
-  geom_line(color = "#0d9488", lwd = 1.4) +
-  theme_minimal()
+dbinom(7, size = 10, prob = 0.70)   # binomial: P(X = 7)
+dpois(3, lambda = 2)                # Poisson: P(X = 3)
+pnorm(170, mean = 165, sd = 8)      # normal: P(X <= 170)
 ```
+
+::: {.small}
+Prefixo: **d** = pontual, **p** = acumulada, **q** = quantil.
+:::
+
+## Da teoria à beira do leito {.divider}
+
+Bloco 4 · Probabilidade no cotidiano e fechamento
+
+## Probabilidade no cotidiano
+
+:::: {.cards .cols-3}
+::: {.card}
+**💊 Farmácia**
+
+Controle de qualidade: chance de **pelo menos um** lote contaminado. Três lotes a 10% já dão 27%.
+:::
+
+::: {.card}
+**🦴 Fisioterapia**
+
+Agenda e risco: quantos eventos adversos esperar na semana, com $\lambda = 1{,}5$.
+:::
+
+::: {.card}
+**🦷 Odontologia**
+
+Rastreio: um positivo só vira diagnóstico depois de pesar a **prevalência** de cárie.
+:::
+::::
+
+::: {.small}
+Genética, epidemiologia e pesquisa biomédica usam as mesmas regras — muda só o contexto.
+:::
+
+## ProbMaster: seu laboratório de bolso
+
+::::: {.split}
+:::: {.col}
+<p class="small">App web <b>desenvolvido pelo autor</b> para explorar probabilidade.</p>
+
+- **Calculadora gráfica** de distribuições, com curvas e áreas.
+- **Comparação de modelos** — binomial → Poisson → normal.
+- **Academia de desafios**, com níveis e relatório em PDF.
+
+<p class="small">Em sala: compare o app com <code>dbinom(7, 10, 0.7)</code>.</p>
+::::
+
+:::: {.col}
+<div class="pm-window">
+<div class="pm-bar"><span class="pm-dot"></span><b>ProbMaster · app completo</b><a href="https://probmaster-pi.vercel.app/" target="_blank" rel="noopener">abrir ↗</a></div>
+<iframe src="https://probmaster-pi.vercel.app/" title="ProbMaster" style="height:330px"></iframe>
+</div>
+<p class="pm-note">Se a janela não carregar na sua rede: <a href="https://probmaster-pi.vercel.app/" target="_blank" rel="noopener">probmaster-pi.vercel.app</a></p>
+::::
+:::::
+
+## O que levar daqui
+
+::: {.keybox}
+1. **Espaço amostral** é o universo; **evento** é o recorte — e probabilidade é o tamanho do recorte.
+2. **Complemento** resolve o "pelo menos um"; **adição** soma uniões; **multiplicação** encadeia etapas.
+3. **Mutuamente exclusivos ≠ independentes.** A pergunta que resolve: o espaço amostral mudou?
+4. **Bayes:** a prevalência manda. $P(+ \mid D)$ não é $P(D \mid +)$.
+5. **Modelo segue o processo:** sucessos (binomial), eventos (Poisson), medidas (normal).
+:::
 
 ## Próximos passos
 

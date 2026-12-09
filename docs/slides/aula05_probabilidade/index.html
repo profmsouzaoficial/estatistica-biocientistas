@@ -29,7 +29,7 @@
       vertical-align: middle;
     }
   </style>
-  <link rel="stylesheet" href="index_files/libs/revealjs/dist/theme/quarto-693986fdbf370a54cfb4be6146379ab9.css">
+  <link rel="stylesheet" href="index_files/libs/revealjs/dist/theme/quarto-074ddcce2722f586116cb2a798ad5074.css">
   <link href="index_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="index_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="index_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -425,7 +425,7 @@
   };
 
   // Store cell data
-  globalThis.qwebrCellDetails = [{"code":"# P(X = 7) - Binomial n=10, p=0.70\ndbinom(x = 7, size = 10, prob = 0.70)","id":1,"options":{"autorun":"false","classes":"","comment":"","context":"interactive","dpi":72,"editor-font-scale":"0.75","editor-max-height":"430","editor-quick-suggestions":"false","editor-word-wrap":"true","fig-cap":"","fig-height":5,"fig-width":7,"label":"unnamed-chunk-1","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","warning":"true"}},{"code":"# P(X = 3) - Poisson lambda = 2\ndpois(x = 3, lambda = 2)","id":2,"options":{"autorun":"false","classes":"","comment":"","context":"interactive","dpi":72,"editor-font-scale":"0.75","editor-max-height":"430","editor-quick-suggestions":"false","editor-word-wrap":"true","fig-cap":"","fig-height":5,"fig-width":7,"label":"unnamed-chunk-2","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","warning":"true"}},{"code":"library(ggplot2)\n\nx <- seq(70, 170, 100)\ny <- dnorm(x, mean = 120, sd = 10)\n\nggplot(data.frame(x, y), aes(x, y)) +\n  geom_area(fill = \"#14b8a6\", alpha = .25) +\n  geom_line(color = \"#0d9488\", lwd = 1.4) +\n  theme_minimal()","id":3,"options":{"autorun":"false","classes":"","comment":"","context":"interactive","dpi":"144","editor-font-scale":"0.64","editor-max-height":"430","editor-quick-suggestions":"false","editor-word-wrap":"true","fig-cap":"","fig-height":"4.3","fig-width":"7","label":"unnamed-chunk-3","message":"true","out-height":"295px","out-width":"480px","output":"true","read-only":"false","results":"markup","warning":"true"}}];
+  globalThis.qwebrCellDetails = [{"code":"dbinom(7, size = 10, prob = 0.70)   # P(X = 7)\npbinom(7, size = 10, prob = 0.70)   # P(X <= 7)","id":1,"options":{"autorun":"false","classes":"","comment":"","context":"interactive","dpi":72,"editor-font-scale":"0.75","editor-max-height":"430","editor-quick-suggestions":"false","editor-word-wrap":"true","fig-cap":"","fig-height":5,"fig-width":7,"label":"unnamed-chunk-1","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","warning":"true"}},{"code":"dbinom(7, size = 10, prob = 0.70)   # binomial: P(X = 7)\ndpois(3, lambda = 2)                # Poisson: P(X = 3)\npnorm(170, mean = 165, sd = 8)      # normal: P(X <= 170)","id":2,"options":{"autorun":"false","classes":"","comment":"","context":"interactive","dpi":72,"editor-font-scale":"0.75","editor-max-height":"430","editor-quick-suggestions":"false","editor-word-wrap":"true","fig-cap":"","fig-height":5,"fig-width":7,"label":"unnamed-chunk-2","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","warning":"true"}}];
 
   </script>
   <script type="module">
@@ -1984,147 +1984,741 @@ Márcio Luís Moreira de Souza
 
   <p class="date">outubro de 2026</p>
 </section>
+<section id="o-caminho-de-hoje" class="slide level2">
+<h2>O caminho de hoje</h2>
+<div class="cards cols-2">
+<div class="card">
+<p><strong>1 · A gramática do acaso</strong></p>
+<p>Experimento, espaço amostral, evento — e as três regras.</p>
+</div>
+<div class="card">
+<p><strong>2 · Quando chega a evidência</strong></p>
+<p>Bayes, valor preditivo e a falácia da taxa-base.</p>
+</div>
+<div class="card">
+<p><strong>3 · Modelos de distribuição</strong></p>
+<p>Binomial, Poisson e gaussiano: qual responde a quê.</p>
+</div>
+<div class="card">
+<p><strong>4 · Prática</strong></p>
+<p>Exercícios com o <strong>ProbMaster</strong> embutido no slide.</p>
+</div>
+</div>
+<div class="small">
+<p>Quatro blocos, uma ideia central: transformar incerteza em número — e número em decisão.</p>
+</div>
+</section>
 <section id="a-vida-é-probabilística" class="slide level2">
 <h2>A vida é probabilística</h2>
-<p>Na biologia e na saúde, a resposta raramente é um “sim” ou um “não” absoluto — é um <strong>grau de certeza</strong>.</p>
-<p>A probabilidade é a linguagem que usamos para medir e comparar essa incerteza.</p>
+<p>Na biologia e na saúde, a resposta raramente é “sim” ou “não” — é um <strong>grau de certeza</strong>.</p>
 <div class="cards cols-3">
 <div class="card">
-<p><strong>🧪 Diagnóstico</strong></p>
-<p>Um exame que “deu positivo” — mas positivo <em>de verdade</em>?</p>
+<p><strong>💊 Farmácia</strong></p>
+<p>Três lotes de reagente, 10% de contaminação cada. Qual a chance de <strong>pelo menos um</strong> falhar?</p>
 </div>
 <div class="card">
-<p><strong>🧬 Hereditariedade</strong></p>
-<p>Um casal que sonha com um filho saudável.</p>
+<p><strong>🦴 Fisioterapia</strong></p>
+<p>A clínica registra <strong>2 eventos adversos por semana</strong>. Qual a chance de nenhum na próxima?</p>
 </div>
 <div class="card">
-<p><strong>🔬 Bancada</strong></p>
-<p>Uma cultura de células que pode contaminar.</p>
+<p><strong>🦷 Odontologia</strong></p>
+<p>Um teste de rastreio deu positivo. Qual a chance de <strong>realmente</strong> haver lesão?</p>
 </div>
+</div>
+<div class="small">
+<p>Três perguntas, três ferramentas — e uma só linguagem para medir a incerteza.</p>
 </div>
 </section>
 <section id="a-gramática-do-acaso" class="slide level2 divider">
 <h2>A gramática do acaso</h2>
-<p>Bloco 1 · Onde a intuição falha e a matemática começa</p>
+<p>Bloco 1 · Experimentos, eventos e as três regras</p>
 </section>
-<section id="conceitos-fundamentais" class="slide level2">
-<h2>Conceitos fundamentais</h2>
-<p>Para trabalhar com o acaso, precisamos definir três pilares.</p>
-<p><strong>Experimento aleatório</strong> — resultado incerto, mas com possibilidades conhecidas (ex.: tipagem sanguínea). <strong>Espaço amostral</strong> (<span class="math inline">\(\Omega\)</span>) — o conjunto de todos os resultados possíveis <span class="math inline">\(\{A, B, AB, O\}\)</span>. <strong>Evento</strong> — qualquer subconjunto de interesse dentro do espaço amostral (ex.: paciente ser tipo <span class="math inline">\(\{O\}\)</span>).</p>
+<section id="experimento-espaço-amostral-evento" class="slide level2">
+<h2>Experimento, espaço amostral, evento</h2>
+<p>Para trabalhar com o acaso, precisamos nomear as peças.</p>
+<ul>
+<li class="fragment"><strong>Experimento aleatório</strong> — resultado incerto, possibilidades conhecidas.</li>
+<li class="fragment"><strong>Espaço amostral (<span class="math inline">\(\Omega\)</span>)</strong> — tudo o que pode acontecer: <span class="math inline">\(\{A, B, AB, O\}\)</span>.</li>
+<li class="fragment"><strong>Evento (<span class="math inline">\(A\)</span>)</strong> — o recorte de interesse: <span class="math inline">\(A = \{O\}\)</span>.</li>
+</ul>
 <div class="keybox">
-<p>A probabilidade de um evento <span class="math inline">\(A\)</span> é sempre um número entre <strong>0</strong> (impossível) e <strong>1</strong> (certo).</p>
+<p><strong>Probabilidade</strong> é o tamanho do evento dentro de <span class="math inline">\(\Omega\)</span>: <span class="math inline">\(P(A) = |A|/|\Omega|\)</span>, com <span class="math inline">\(0 \le P(A) \le 1\)</span>.</p>
 </div>
 </section>
-<section id="três-formas-de-medir-o-acaso" class="slide level2">
-<h2>Três formas de medir o acaso</h2>
+<section id="monte-o-espaço-amostral" class="slide level2">
+<h2>Monte o espaço amostral</h2>
+<iframe class="w-frame" src="../../widgets/prob-espaco.html" title="Explorador de espaço amostral e evento" style="height:378px">
+</iframe>
+<div class="small">
+<p>Clique nos resultados para montar o evento. Troque o experimento: o espaço amostral muda, o raciocínio é o mesmo.</p>
+</div>
+</section>
+<section id="probabilidade-não-é-frequência" class="slide level2">
+<h2>Probabilidade não é frequência</h2>
+<ul>
+<li class="fragment"><strong>Probabilidade</strong> — propriedade do <strong>processo</strong>: número teórico, não muda.</li>
+<li class="fragment"><strong>Frequência</strong> — o que <strong>observamos</strong>: muda a cada amostra.</li>
+<li class="fragment">Lei dos Grandes Números: a frequência <strong>converge</strong> para a probabilidade.</li>
+</ul>
+<div class="keybox">
+<p><strong>200 doentes em 10.000 = 2%</strong> é <em>estimativa</em>: o valor para o qual a frequência caminha nunca é observado.</p>
+</div>
+</section>
+<section id="a-frequência-se-aquieta" class="slide level2">
+<h2>A frequência se aquieta</h2>
+<iframe class="w-frame" src="../../widgets/prob-frequencia.html?n=25" title="Frequência acumulada convergindo para a probabilidade" style="height:332px">
+</iframe>
+<div class="small">
+<p>Clique em <strong>+400</strong> e acompanhe a proporção caminhar para os 25% de <span class="math inline">\(Aa \times Aa\)</span>. No começo é selvagem: com poucas gestações, pode dar 0% ou 100%.</p>
+</div>
+</section>
+<section id="três-formas-de-atribuir-probabilidades" class="slide level2">
+<h2>Três formas de atribuir probabilidades</h2>
 <div class="cards cols-3">
 <div class="card">
 <p><strong>Clássica</strong></p>
-<p>Baseada na teoria pura. No cruzamento <span class="math inline">\(Aa \times Aa\)</span>, a chance de filho <span class="math inline">\(aa\)</span> é <span class="math inline">\(1/4 = 25\%\)</span>.</p>
+<p>Teoria pura. Em <span class="math inline">\(Aa \times Aa\)</span>, a chance de filho <span class="math inline">\(aa\)</span> é <span class="math inline">\(1/4 = 25\%\)</span>.</p>
 </div>
 <div class="card">
 <p><strong>Frequentista</strong></p>
-<p>Baseada na observação contínua (Lei dos Grandes Números). 200 doentes em 10.000 pacientes = <span class="math inline">\(2\%\)</span>.</p>
+<p>Observação repetida. 200 doentes em 10.000 pacientes = <span class="math inline">\(2\%\)</span>.</p>
 </div>
 <div class="card">
 <p><strong>Subjetiva</strong></p>
-<p>Atualização de crenças. A intuição clínica calibrada pela prevalência da doença.</p>
+<p>Atualização de crenças — a intuição clínica calibrada pela prevalência.</p>
 </div>
 </div>
-<p class="small">
-A terceira visão é a porta de entrada do pensamento bayesiano — e a mais próxima da rotina clínica.
-</p>
+<div class="small">
+<p>A terceira visão é a porta de entrada do pensamento bayesiano — e a mais próxima da rotina clínica.</p>
+</div>
 </section>
-<section id="as-regras-do-jogo" class="slide level2">
-<h2>As regras do jogo</h2>
-<p>Com três regras, resolvemos quase tudo.</p>
+<section id="a-regra-do-complemento" class="slide level2">
+<h2>A regra do complemento</h2>
+<div class="formula">
+<p><span class="math display">\[P(A^c) = 1 - P(A)\]</span></p>
+</div>
+<p><strong>8%</strong> de chance de uma condição genética → <strong>92%</strong> de não ter.</p>
+<div class="keybox">
+<p><strong>Pelo menos um</strong> entre três lotes (10% cada): <span class="math inline">\(1 - (0{,}90)^3 = 0{,}271\)</span> → <strong>27,1%</strong> — quase o triplo de um lote.</p>
+</div>
+</section>
+<section id="o-padrão-pelo-menos-um" class="slide level2">
+<h2>O padrão “pelo menos um”</h2>
+<iframe class="w-frame" src="../../widgets/prob-regras.html?r=comp" title="Calculadora do complemento para o padrão pelo menos um" style="height:352px">
+</iframe>
+<div class="small">
+<p>Aumente o número de lotes: com <span class="math inline">\(n = 5\)</span> e <span class="math inline">\(p = 8\%\)</span>, a chance de “pelo menos um” passa de <strong>34%</strong>.</p>
+</div>
+</section>
+<section id="a-regra-da-adição" class="slide level2">
+<h2>A regra da adição</h2>
+<div class="formula">
+<p><span class="math display">\[P(A \cup B) = P(A) + P(B) - P(A \cap B)\]</span></p>
+</div>
+<p><strong>36%</strong> = <span class="math inline">\(0{,}30 + 0{,}10 - 0{,}04\)</span> — hipertensão, diabetes e 4% com as duas.</p>
+<div class="keybox">
+<p><strong>Mutuamente exclusivos:</strong> <span class="math inline">\(P(A \cap B) = 0\)</span> e a conta simplifica. Sangue A (40%) ou O (45%) = <strong>85%</strong>.</p>
+</div>
+</section>
+<section id="adição-o-diagrama-de-venn" class="slide level2">
+<h2>Adição · o diagrama de Venn</h2>
+<iframe class="w-frame" src="../../widgets/prob-regras.html?r=ad" title="Diagrama de Venn interativo para a regra da adição" style="height:368px">
+</iframe>
+<div class="small">
+<p>Zere a interseção e o aviso muda: os eventos passam a ser <strong>mutuamente exclusivos</strong>. É o único caso em que somar direto está certo.</p>
+</div>
+</section>
+<section id="a-regra-da-multiplicação" class="slide level2">
+<h2>A regra da multiplicação</h2>
+<div class="formula">
+<p><span class="math display">\[P(A \cap B) = P(A) \times P(B \mid A)\]</span></p>
+</div>
 <ul>
-<li class="fragment"><strong>Complemento</strong> — a chance de um evento <strong>não</strong> ocorrer.
+<li><strong>Independentes:</strong> <span class="math inline">\(0{,}25 \times 0{,}25 = 0{,}0625\)</span> → dois filhos afetados, <strong>6,25%</strong>.</li>
+<li><strong>Sem reposição:</strong> <span class="math inline">\(\frac{4}{10} \times \frac{3}{9} = 0{,}133\)</span> → <strong>13,3%</strong>, e não 16%.</li>
+</ul>
+<div class="keybox">
+<p>Antes de multiplicar, pergunte: <strong>o espaço amostral mudou?</strong></p>
+</div>
+</section>
+<section id="mutuamente-exclusivos-independentes" class="slide level2">
+<h2>Mutuamente exclusivos ≠ independentes</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>O que significa</th>
+<th>Exemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Mutuamente exclusivos</strong></td>
+<td>não podem ocorrer juntos: <span class="math inline">\(P(A \cap B) = 0\)</span></td>
+<td>sangue A e sangue O</td>
+</tr>
+<tr class="even">
+<td><strong>Independentes</strong></td>
+<td>um não altera a chance do outro: <span class="math inline">\(P(A \mid B) = P(A)\)</span></td>
+<td>dois filhos do mesmo casal</td>
+</tr>
+</tbody>
+</table>
+<div class="keybox">
+<p>Dois eventos mutuamente exclusivos com probabilidade positiva são <strong>dependentes</strong>: saber que um ocorreu elimina o outro.</p>
+</div>
+</section>
+<section id="probabilidade-condicional" class="slide level2">
+<h2>Probabilidade condicional</h2>
+<div class="formula">
+<p><span class="math display">\[P(A \mid B) = \frac{P(A \cap B)}{P(B)}, \quad P(B) &gt; 0\]</span></p>
+</div>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>100 pacientes</th>
+<th style="text-align: right;">Hipertenso</th>
+<th style="text-align: right;">Não hipertenso</th>
+<th style="text-align: right;">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Fumante</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="even">
+<td>Não fumante</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">62</td>
+<td style="text-align: right;">80</td>
+</tr>
+<tr class="odd">
+<td>Total</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">100</td>
+</tr>
+</tbody>
+</table>
+<div class="small">
+<p>Saber <span class="math inline">\(B\)</span> <strong>encolhe o espaço amostral</strong>: <span class="math inline">\(P(\text{hipertenso}) = 0{,}30\)</span>, mas <span class="math inline">\(P(\text{hipertenso} \mid \text{fumante}) = 12/20 = 0{,}60\)</span>.</p>
+</div>
+</section>
+<section id="condicional-na-odontologia" class="slide level2">
+<h2>Condicional na odontologia</h2>
+<iframe class="w-frame" src="../../widgets/prob-condicional.html?t=cond" title="Tabela 2x2 interativa de probabilidade condicional" style="height:378px">
+</iframe>
+<div class="small">
+<p>Mude as contagens e veja <span class="math inline">\(P(\text{gengivite} \mid \text{placa})\)</span> se afastar de <span class="math inline">\(P(\text{gengivite})\)</span>. Quando as duas se aproximam, os eventos são independentes.</p>
+</div>
+</section>
+<section id="independência-o-teste" class="slide level2">
+<h2>Independência: o teste</h2>
+<p>Dois eventos são independentes quando <strong>saber de um não muda a chance do outro</strong>:</p>
+<div class="formula">
+<p><span class="math display">\[P(A \mid B) = P(A) \qquad \Longleftrightarrow \qquad P(A \cap B) = P(A)\,P(B)\]</span></p>
+</div>
 <ul>
-<li class="fragment"><span class="math inline">\(P(A^c) = 1 - P(A)\)</span></li>
-</ul></li>
-<li class="fragment"><strong>Adição</strong> (eventos mutuamente exclusivos) — a chance de ocorrer <span class="math inline">\(A\)</span> <strong>ou</strong> <span class="math inline">\(B\)</span>.
-<ul>
-<li class="fragment"><span class="math inline">\(P(A \cup B) = P(A) + P(B)\)</span></li>
-</ul></li>
-<li class="fragment"><strong>Multiplicação</strong> (eventos independentes) — a chance de ocorrer <span class="math inline">\(A\)</span> <strong>e</strong> <span class="math inline">\(B\)</span>.
-<ul>
-<li class="fragment"><span class="math inline">\(P(A \cap B) = P(A) \times P(B)\)</span></li>
-</ul></li>
+<li>No exemplo: <span class="math inline">\(0{,}60 \neq 0{,}30\)</span> → <strong>não são independentes</strong>.</li>
+<li>Dois exames do mesmo indivíduo: multiplicar supõe independência — e quase nunca ela existe.</li>
 </ul>
 </section>
-<section id="evidência-e-distribuições" class="slide level2 divider">
-<h2>Evidência e distribuições</h2>
-<p>Bloco 2 · Quando o exame chega e o dado se acumula</p>
+<section id="quando-chega-a-evidência" class="slide level2 divider">
+<h2>Quando chega a evidência</h2>
+<p>Bloco 2 · Bayes, exames e a falácia da taxa-base</p>
 </section>
 <section id="o-teorema-de-bayes" class="slide level2">
 <h2>O Teorema de Bayes</h2>
-<p>Usado para <strong>atualizar</strong> uma probabilidade quando surge uma nova evidência — como o resultado de um exame.</p>
 <div class="formula">
-<p><span class="math display">\[P(D \mid +) = \frac{P(+ \mid D) \times P(D)}{P(+ \mid D) \times P(D) + P(+ \mid D^c) \times P(D^c)}\]</span></p>
+<p><span class="math display">\[P(D \mid +) = \frac{P(+ \mid D)\,P(D)}{P(+ \mid D)\,P(D) + P(+ \mid D^c)\,P(D^c)}\]</span></p>
+</div>
+<ul>
+<li class="fragment"><span class="math inline">\(P(D)\)</span> — <strong>prior</strong>: a prevalência antes do teste.</li>
+<li class="fragment"><span class="math inline">\(P(+ \mid D)\)</span> — <strong>sensibilidade</strong>.</li>
+<li class="fragment"><span class="math inline">\(P(+ \mid D^c)\)</span> — <strong>taxa de falso positivo</strong> (<span class="math inline">\(1 -\)</span> especificidade).</li>
+<li class="fragment"><span class="math inline">\(P(D \mid +)\)</span> — <strong>posterior</strong>: a chance depois do positivo.</li>
+</ul>
+</section>
+<section id="bayes-em-1.000-pessoas" class="slide level2">
+<h2>Bayes em 1.000 pessoas</h2>
+<p>Sensibilidade <strong>90%</strong>, especificidade <strong>95%</strong>, prevalência <strong>2%</strong>:</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>1.000 pessoas</th>
+<th style="text-align: right;">Doente</th>
+<th style="text-align: right;">Saudável</th>
+<th style="text-align: right;">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Teste positivo</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">49</td>
+<td style="text-align: right;">67</td>
+</tr>
+<tr class="even">
+<td>Teste negativo</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">931</td>
+<td style="text-align: right;">933</td>
+</tr>
+<tr class="odd">
+<td>Total</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">980</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+</tbody>
+</table>
+<div class="keybox">
+<p>Dos <strong>67 positivos</strong>, só <strong>18</strong> têm a doença: <span class="math inline">\(18/67 \approx 0{,}269\)</span> → <strong>27%</strong>. A sensibilidade descreve o <strong>teste</strong>; os 27% descrevem o <strong>paciente</strong>.</p>
+</div>
+</section>
+<section id="o-mesmo-teste-outra-população" class="slide level2">
+<h2>O mesmo teste, outra população</h2>
+<p>Mesma sensibilidade (90%), mesma especificidade (95%):</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Prevalência</th>
+<th style="text-align: right;">Positivos</th>
+<th style="text-align: right;">Verdadeiros</th>
+<th style="text-align: right;">Falsos</th>
+<th style="text-align: right;"><span class="math inline">\(P(D \mid +)\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2% (doença rara)</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">49</td>
+<td style="text-align: right;"><strong>27%</strong></td>
+</tr>
+<tr class="even">
+<td>30% (alta suspeita)</td>
+<td style="text-align: right;">305</td>
+<td style="text-align: right;">270</td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;"><strong>89%</strong></td>
+</tr>
+</tbody>
+</table>
+<div class="keybox">
+<p>O teste não mudou — a <strong>população</strong> mudou. Um positivo vale coisas diferentes no rastreio e no ambulatório.</p>
+</div>
+</section>
+<section id="veja-o-bayes-acontecer" class="slide level2">
+<h2>Veja o Bayes acontecer</h2>
+<iframe class="w-frame" src="../../widgets/prob-bayes.html" title="Simulador de Bayes com prevalência, sensibilidade e especificidade" style="height:410px">
+</iframe>
+</section>
+<section id="a-falácia-da-taxa-base" class="slide level2">
+<h2>A falácia da taxa-base</h2>
+<p>Confundir <span class="math inline">\(P(+ \mid D)\)</span> com <span class="math inline">\(P(D \mid +)\)</span> é o erro mais comum na leitura de exames.</p>
+<ul>
+<li class="fragment">O <strong>teste</strong> diz: 90% dos doentes testam positivo.</li>
+<li class="fragment">O <strong>paciente</strong> quer: qual a chance de eu estar doente, dado o positivo?</li>
+<li class="fragment">Trocar uma pergunta pela outra é a <strong>falácia da taxa-base</strong>.</li>
+</ul>
+<div class="keybox">
+<p>Quanto mais <strong>rara</strong> a doença, mais o positivo é dominado por falsos positivos: prevalência de 1%, sensibilidade 95% e especificidade 99% ainda deixam o positivo em <strong>49%</strong>.</p>
+</div>
+</section>
+<section id="exercício-o-teste-na-farmácia" class="slide level2">
+<h2>Exercício · o teste na farmácia</h2>
+<div class="keybox">
+<p><strong>Situação.</strong> Na farmácia clínica, <strong>5%</strong> dos pacientes têm interação medicamentosa relevante. O teste rápido tem sensibilidade <strong>70%</strong> e especificidade <strong>94%</strong>. Um paciente testa positivo.</p>
+</div>
+<p class="small">
+Monte a tabela de 1.000 pacientes: quantos doentes, quantos positivos verdadeiros, quantos falsos positivos?
+</p>
+<div class="keybox fragment">
+<p><b>Resposta: 38,0%.</b> 50 doentes → 35 positivos verdadeiros; 950 sadios → 57 falsos positivos. Logo 35/92 = 0,380. Em população de baixa prevalência, o teste erra mais do que acerta.</p>
+</div>
+</section>
+<section id="pause-e-pense" class="slide level2">
+<h2>Pause e pense</h2>
+<div class="keybox">
+<p><strong>1.</strong> Um exame com 99% de sensibilidade dá positivo. Posso dizer que o paciente tem 99% de chance de estar doente?</p>
+<p><strong>2.</strong> Joguei uma moeda 10 vezes e deu 8 caras. A moeda está viciada?</p>
+<p><strong>3.</strong> Dois eventos mutuamente exclusivos podem ser independentes?</p>
+</div>
+<div class="small">
+<p>Discuta com o colega ao lado. As três perguntas atacam a mesma confusão: <strong>condicional não é simétrica</strong>.</p>
+</div>
+</section>
+<section id="modelos-de-distribuição" class="slide level2 divider">
+<h2>Modelos de distribuição</h2>
+<p>Bloco 3 · Binomial, Poisson e gaussiano</p>
+</section>
+<section id="variável-aleatória-discreta-ou-contínua" class="slide level2">
+<h2>Variável aleatória: discreta ou contínua</h2>
+<div class="cards cols-2">
+<div class="card">
+<p><strong>Discreta</strong></p>
+<p>Contagens: <span class="math inline">\(0, 1, 2, 3, \dots\)</span></p>
+<p><em>Ex.:</em> quantos dos 10 pacientes respondem; eventos adversos na semana.</p>
+</div>
+<div class="card">
+<p><strong>Contínua</strong></p>
+<p>Qualquer valor em um intervalo.</p>
+<p><em>Ex.:</em> altura, pressão arterial, profundidade de sondagem.</p>
+</div>
 </div>
 <div class="keybox">
-<p><strong>Falácia da taxa-base.</strong> Um teste rápido positivo numa doença muito rara gera, na esmagadora maioria das vezes, um falso positivo. <strong>A prevalência importa muito.</strong></p>
+<p>Cada variável aleatória tem uma <strong>distribuição</strong> — o mapa de probabilidades dos seus valores. Os três modelos seguintes cobrem quase toda a rotina em saúde.</p>
 </div>
 </section>
-<section id="modelos-de-distribuição" class="slide level2">
-<h2>Modelos de distribuição</h2>
-<p>Como a probabilidade se distribui na natureza quando medimos populações inteiras?</p>
-<div class="cards cols-3">
-<div class="card">
-<p><strong>Binomial</strong></p>
-<p>Sucessos vs.&nbsp;fracassos em <span class="math inline">\(n\)</span> ensaios independentes.</p>
-</div>
-<div class="card">
-<p><strong>Poisson</strong></p>
-<p>Contagem de eventos raros num intervalo fixo.</p>
-</div>
-<div class="card">
-<p><strong>Gaussiana</strong></p>
-<p>A curva de sino para medidas contínuas.</p>
-</div>
-</div>
-</section>
-<section id="o-modelo-binomial" class="slide level2">
-<h2>O modelo Binomial</h2>
-<p>Descreve o número de sucessos em <span class="math inline">\(n\)</span> ensaios independentes, com apenas dois resultados possíveis e a mesma probabilidade <span class="math inline">\(p\)</span>.</p>
+<section id="binomial-quando-usar" class="slide level2">
+<h2>Binomial: quando usar</h2>
+<ul>
+<li class="fragment"><strong>Dois resultados</strong> por ensaio: responde ou não responde.</li>
+<li class="fragment"><strong><span class="math inline">\(n\)</span> ensaios independentes</strong>, com o mesmo <span class="math inline">\(p\)</span>.</li>
+<li class="fragment">Contamos o <strong>número de sucessos</strong> em <span class="math inline">\(n\)</span>.</li>
+</ul>
 <div class="formula">
-<p><span class="math display">\[P(X = k) = \binom{n}{k}\, p^{k}\,(1-p)^{n-k}\]</span></p>
+<p><span class="math display">\[P(X = k) = \binom{n}{k} p^k (1-p)^{n-k} \qquad \mu = np, \quad \sigma^2 = np(1-p)\]</span></p>
 </div>
-<p><em>Exemplo:</em> um tratamento tem 70% de chance de resposta. Tratamos <strong>10 pacientes</strong>.</p>
 </section>
-<section id="binomial-mão-na-massa" class="slide level2">
-<h2>Binomial · mão na massa</h2>
-<p><strong>Pergunta:</strong> qual a chance de exatamente <strong>7</strong> dos 10 pacientes responderem?</p>
+<section id="binomial-a-conta-dos-10-pacientes" class="slide level2">
+<h2>Binomial: a conta dos 10 pacientes</h2>
+<p>Qual a chance de <strong>exatamente 7</strong> dos 10 responderem? (<span class="math inline">\(n = 10\)</span>, <span class="math inline">\(p = 0{,}70\)</span>)</p>
+<p><span class="math display">\[\binom{10}{7}\,(0{,}7)^{7}\,(0{,}3)^{3} \approx 120 \times 0{,}0824 \times 0{,}0270 = 0{,}267\]</span></p>
+<div class="keybox">
+<p><strong>26,7%.</strong> A média é <span class="math inline">\(np = 7\)</span>: o valor mais provável é justamente 7 — mas com só 26,7% de chance.</p>
+</div>
+</section>
+<section id="binomial-explore" class="slide level2">
+<h2>Binomial · explore</h2>
+<iframe class="w-frame" src="../../widgets/prob-dist.html?d=binom&amp;n=10&amp;p=0.7&amp;k=7" title="Distribuição binomial interativa" style="height:388px">
+</iframe>
+<div class="small">
+<p>Arraste <span class="math inline">\(n\)</span> e <span class="math inline">\(p\)</span> e clique nas barras. A forma vai de assimétrica a simétrica — e o centro acompanha <span class="math inline">\(np\)</span>.</p>
+</div>
+</section>
+<section id="binomial-no-r" class="slide level2">
+<h2>Binomial no R</h2>
 <div id="qwebr-insertion-location-1"></div>
 <noscript>Please enable JavaScript to experience the dynamic code cell content on this page.</noscript>
-</section>
-<section id="o-modelo-de-poisson" class="slide level2">
-<h2>O modelo de Poisson</h2>
-<p>Descreve a contagem de <strong>eventos raros</strong> em um intervalo fixo de tempo, espaço ou volume — governado pela taxa média <span class="math inline">\(\lambda\)</span>.</p>
-<div class="formula">
-<p><span class="math display">\[P(X = k) = \frac{\lambda^{k}\, e^{-\lambda}}{k!}\]</span></p>
+<div class="small">
+<p>Compare com o slide anterior; depois troque <span class="math inline">\(n\)</span> e <span class="math inline">\(p\)</span>.</p>
 </div>
-<p><em>Exemplo:</em> uma unidade registra em média 2 casos raros por dia.</p>
 </section>
-<section id="poisson-mão-na-massa" class="slide level2">
-<h2>Poisson · mão na massa</h2>
-<p><strong>Pergunta:</strong> qual a probabilidade de ocorrerem <strong>3 casos</strong> amanhã, se a média é de 2 por dia?</p>
-<div id="qwebr-insertion-location-2"></div>
-<noscript>Please enable JavaScript to experience the dynamic code cell content on this page.</noscript>
+<section id="exercício-adesão-na-farmácia" class="slide level2">
+<h2>Exercício · adesão na farmácia</h2>
+<div class="split">
+<div class="col">
+<div class="keybox">
+<p><strong>Situação.</strong> Programa de adesão com <strong>80%</strong> de sucesso; <strong>12</strong> pacientes acompanhados.</p>
+</div>
+<p class="small">
+Janela ao lado: aba <b>Binomial</b>, n = 12, p = 0,80.
+</p>
+<div class="keybox fragment">
+<p><b>Resposta: 28,4% e 55,8%.</b> P(X = 10) = 0,2835 e P(X ≥ 10) = 0,5583.</p>
+</div>
+</div>
+<div class="col">
+<div class="pm-window">
+<div class="pm-bar">
+<span class="pm-dot"></span><b>ProbMaster · binomial</b><a href="https://probmaster-pi.vercel.app/" target="_blank" rel="noopener">abrir ↗</a>
+</div>
+<iframe src="https://probmaster-pi.vercel.app/" title="ProbMaster embutido — calculadora de distribuições" style="height:352px">
+</iframe>
+</div>
+</div>
+</div>
 </section>
-<section id="o-modelo-gaussiano" class="slide level2">
-<h2>O modelo Gaussiano</h2>
-<p>A famosa “curva de sino”. Usada para variáveis contínuas (altura, peso, pressão). É governada pela <strong>média</strong> (centro) e pelo <strong>desvio padrão</strong> (largura).</p>
+<section id="poisson-quando-usar" class="slide level2">
+<h2>Poisson: quando usar</h2>
+<p>Para <strong>contagens de eventos raros</strong> em um intervalo fixo — quantos ocorreram:</p>
+<ul>
+<li class="fragment">Eventos <strong>independentes</strong> entre si.</li>
+<li class="fragment">Taxa média <strong>constante</strong> <span class="math inline">\(\lambda\)</span> (por dia, por semana, por placa).</li>
+</ul>
+<div class="formula">
+<p><span class="math display">\[P(X = k) = \frac{e^{-\lambda}\,\lambda^{k}}{k!} \qquad \mu = \sigma^2 = \lambda\]</span></p>
+</div>
+</section>
+<section id="poisson-as-contas-do-dia" class="slide level2">
+<h2>Poisson: as contas do dia</h2>
+<p>Com <span class="math inline">\(\lambda = 2\)</span> casos raros por dia:</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Pergunta</th>
+<th>Conta</th>
+<th style="text-align: right;">Resultado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Nenhum caso</td>
+<td><span class="math inline">\(e^{-2}\)</span></td>
+<td style="text-align: right;"><strong>13,5%</strong></td>
+</tr>
+<tr class="even">
+<td>Exatamente 3</td>
+<td><span class="math inline">\(\dfrac{e^{-2}\,2^{3}}{3!}\)</span></td>
+<td style="text-align: right;"><strong>18,0%</strong></td>
+</tr>
+<tr class="odd">
+<td>Pelo menos um</td>
+<td><span class="math inline">\(1 - e^{-2}\)</span></td>
+<td style="text-align: right;"><strong>86,5%</strong></td>
+</tr>
+</tbody>
+</table>
+<div class="keybox">
+<p>Média e variância <strong>iguais a <span class="math inline">\(\lambda\)</span></strong>; variância muito maior (<strong>superdispersão</strong>) indica agrupamento.</p>
+</div>
+</section>
+<section id="poisson-explore" class="slide level2">
+<h2>Poisson · explore</h2>
+<iframe class="w-frame" src="../../widgets/prob-dist.html?d=pois&amp;lam=2&amp;k=3" title="Distribuição de Poisson interativa" style="height:388px">
+</iframe>
+<div class="small">
+<p>Aumente <span class="math inline">\(\lambda\)</span>: a distribuição se alarga e se aproxima da normal. Diminua: quase tudo se concentra no zero.</p>
+</div>
+</section>
+<section id="exercício-eventos-adversos-na-fisioterapia" class="slide level2">
+<h2>Exercício · eventos adversos na fisioterapia</h2>
+<div class="split">
+<div class="col">
+<div class="keybox">
+<p><strong>Situação.</strong> A clínica registra, em média, <strong>1,5 evento adverso por semana</strong>.</p>
+</div>
+<p class="small">
+Janela ao lado: aba <b>Poisson</b>, λ = 1,5.
+</p>
+<div class="keybox fragment">
+<p><b>Resposta: 22,3% e 77,7%.</b> P(X = 0) = 0,2231 e P(X ≥ 1) = 0,7769 — quase quatro semanas em cinco têm algum evento.</p>
+</div>
+</div>
+<div class="col">
+<div class="pm-window">
+<div class="pm-bar">
+<span class="pm-dot"></span><b>ProbMaster · Poisson</b><a href="https://probmaster-pi.vercel.app/" target="_blank" rel="noopener">abrir ↗</a>
+</div>
+<iframe src="https://probmaster-pi.vercel.app/" title="ProbMaster embutido — calculadora de distribuições" style="height:352px">
+</iframe>
+</div>
+</div>
+</div>
+</section>
+<section id="gaussiano-a-curva-e-a-regra" class="slide level2">
+<h2>Gaussiano: a curva e a regra</h2>
 <div class="formula">
 <p><span class="math display">\[f(x) = \frac{1}{\sigma\sqrt{2\pi}}\; e^{-\frac{(x-\mu)^2}{2\sigma^2}}\]</span></p>
 </div>
-<p><em>Exemplo:</em> pressão arterial de uma população com média 120 mmHg e desvio padrão 10 mmHg.</p>
+<ul>
+<li><strong>68%</strong> entre <span class="math inline">\(\mu \pm \sigma\)</span>; <strong>95%</strong> entre <span class="math inline">\(\mu \pm 2\sigma\)</span>; <strong>99,7%</strong> entre <span class="math inline">\(\mu \pm 3\sigma\)</span>.</li>
+</ul>
+<div class="keybox">
+<p>Altura com média <strong>165 cm</strong> e desvio <strong>8 cm</strong>: 68% entre <strong>157 e 173 cm</strong>; acima de 189 cm, só <strong>0,15%</strong>.</p>
+</div>
 </section>
-<section id="gaussiano-mão-na-massa" class="slide level2">
-<h2>Gaussiano · mão na massa</h2>
-<div id="qwebr-insertion-location-3"></div>
+<section id="gaussiano-explore" class="slide level2">
+<h2>Gaussiano · explore</h2>
+<iframe class="w-frame" src="../../widgets/prob-dist.html?d=norm&amp;mu=165&amp;sd=8&amp;x=170" title="Distribuição normal interativa" style="height:388px">
+</iframe>
+<div class="small">
+<p>Arraste <span class="math inline">\(x\)</span> para mover o corte e <span class="math inline">\(\sigma\)</span> para achatar a curva. A área teal é a probabilidade.</p>
+</div>
+</section>
+<section id="z-score-e-intervalo-de-referência" class="slide level2">
+<h2>z-score e intervalo de referência</h2>
+<div class="formula">
+<p><span class="math display">\[z = \frac{x - \mu}{\sigma} \qquad \Longrightarrow \qquad P(X \le x) = \Phi(z)\]</span></p>
+</div>
+<p>170 cm, com <span class="math inline">\(\mu = 165\)</span> e <span class="math inline">\(\sigma = 8\)</span>: <span class="math inline">\(z = 0{,}625\)</span> → <span class="math inline">\(P(X \le 170) = 0{,}734\)</span> = <strong>73,4%</strong>.</p>
+<div class="keybox">
+<p><strong><span class="math inline">\(\mu \pm 2\sigma\)</span> cobre 95%</strong> de uma população saudável — é a origem dos valores de referência dos laudos.</p>
+</div>
+</section>
+<section id="exercício-limiar-na-odontologia" class="slide level2">
+<h2>Exercício · limiar na odontologia</h2>
+<div class="split">
+<div class="col">
+<div class="keybox">
+<p><strong>Situação.</strong> A abertura bucal máxima tem média <strong>45 mm</strong> e desvio <strong>5 mm</strong>. Abaixo de <strong>35 mm</strong>, limitação.</p>
+</div>
+<p class="small">
+Janela ao lado: aba <b>Normal</b>, μ = 45, σ = 5, x = 35.
+</p>
+<div class="keybox fragment">
+<p><b>Resposta: 2,3%.</b> z = (35 − 45)/5 = −2 → P(X ≤ 35) = 0,0228.</p>
+</div>
+</div>
+<div class="col">
+<div class="pm-window">
+<div class="pm-bar">
+<span class="pm-dot"></span><b>ProbMaster · normal</b><a href="https://probmaster-pi.vercel.app/" target="_blank" rel="noopener">abrir ↗</a>
+</div>
+<iframe src="https://probmaster-pi.vercel.app/" title="ProbMaster embutido — calculadora de distribuições" style="height:352px">
+</iframe>
+</div>
+</div>
+</div>
+</section>
+<section id="qual-modelo-escolher" class="slide level2">
+<h2>Qual modelo escolher?</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Modelo</th>
+<th>Variável</th>
+<th>Parâmetros</th>
+<th>Exemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Binomial</strong></td>
+<td>sucessos em <span class="math inline">\(n\)</span> ensaios</td>
+<td><span class="math inline">\(n\)</span>, <span class="math inline">\(p\)</span></td>
+<td>10 pacientes, 70% de resposta</td>
+</tr>
+<tr class="even">
+<td><strong>Poisson</strong></td>
+<td>eventos raros por intervalo</td>
+<td><span class="math inline">\(\lambda\)</span></td>
+<td>2 casos raros por dia</td>
+</tr>
+<tr class="odd">
+<td><strong>Gaussiano</strong></td>
+<td>medida contínua</td>
+<td><span class="math inline">\(\mu\)</span>, <span class="math inline">\(\sigma\)</span></td>
+<td>altura, pressão, hemoglobina</td>
+</tr>
+</tbody>
+</table>
+<div class="small">
+<p>Os modelos conversam: <span class="math inline">\(n\)</span> grande e <span class="math inline">\(p\)</span> pequeno → binomial <span class="math inline">\(\approx\)</span> Poisson (<span class="math inline">\(\lambda = np\)</span>); <span class="math inline">\(\lambda\)</span> grande → Poisson <span class="math inline">\(\approx\)</span> normal.</p>
+</div>
+</section>
+<section id="qual-modelo-teste-você" class="slide level2">
+<h2>Qual modelo? Teste você</h2>
+<ul>
+<li class="fragment"><strong>Farmácia:</strong> dos 20 comprimidos, quantos estão fora do peso?</li>
+<li class="fragment"><strong>Fisioterapia:</strong> quantas faltas a clínica terá amanhã?</li>
+<li class="fragment"><strong>Odontologia:</strong> qual a profundidade de sondagem (mm)?</li>
+<li class="fragment"><strong>Enfermagem:</strong> dos 30 leitos, quantos terão lesão por pressão?</li>
+</ul>
+<div class="keybox fragment">
+<p><b>Respostas: binomial · Poisson · gaussiano · binomial.</b> A pergunta “contagem de sucessos, de eventos ou medida contínua?” resolve a maioria dos casos.</p>
+</div>
+</section>
+<section id="de-onde-vêm-esses-nomes" class="slide level2">
+<h2>De onde vêm esses nomes</h2>
+<div class="cards cols-3">
+<div class="card">
+<p><strong>Bernoulli · 1713</strong></p>
+<p><em>Ars Conjectandi</em> formalizou os ensaios com dois resultados e demonstrou a lei dos grandes números.</p>
+</div>
+<div class="card">
+<p><strong>Poisson · 1837</strong></p>
+<p>Nasceu de um problema jurídico. Bortkiewicz (1898) mostrou que mortes por coice de cavalo seguiam o modelo.</p>
+</div>
+<div class="card">
+<p><strong>Gauss · 1809</strong></p>
+<p>A curva do sino aplicada a erros de medição em astronomia; Laplace explicou por que ela aparece tanto.</p>
+</div>
+</div>
+<div class="small">
+<p>Três problemas práticos, três modelos — todos ainda em uso na clínica, no laboratório e na epidemiologia.</p>
+</div>
+</section>
+<section id="as-três-distribuições-no-r" class="slide level2">
+<h2>As três distribuições no R</h2>
+<div id="qwebr-insertion-location-2"></div>
 <noscript>Please enable JavaScript to experience the dynamic code cell content on this page.</noscript>
+<div class="small">
+<p>Prefixo: <strong>d</strong> = pontual, <strong>p</strong> = acumulada, <strong>q</strong> = quantil.</p>
+</div>
+</section>
+<section id="da-teoria-à-beira-do-leito" class="slide level2 divider">
+<h2>Da teoria à beira do leito</h2>
+<p>Bloco 4 · Probabilidade no cotidiano e fechamento</p>
+</section>
+<section id="probabilidade-no-cotidiano" class="slide level2">
+<h2>Probabilidade no cotidiano</h2>
+<div class="cards cols-3">
+<div class="card">
+<p><strong>💊 Farmácia</strong></p>
+<p>Controle de qualidade: chance de <strong>pelo menos um</strong> lote contaminado. Três lotes a 10% já dão 27%.</p>
+</div>
+<div class="card">
+<p><strong>🦴 Fisioterapia</strong></p>
+<p>Agenda e risco: quantos eventos adversos esperar na semana, com <span class="math inline">\(\lambda = 1{,}5\)</span>.</p>
+</div>
+<div class="card">
+<p><strong>🦷 Odontologia</strong></p>
+<p>Rastreio: um positivo só vira diagnóstico depois de pesar a <strong>prevalência</strong> de cárie.</p>
+</div>
+</div>
+<div class="small">
+<p>Genética, epidemiologia e pesquisa biomédica usam as mesmas regras — muda só o contexto.</p>
+</div>
+</section>
+<section id="probmaster-seu-laboratório-de-bolso" class="slide level2">
+<h2>ProbMaster: seu laboratório de bolso</h2>
+<div class="split">
+<div class="col">
+<p class="small">
+App web <b>desenvolvido pelo autor</b> para explorar probabilidade.
+</p>
+<ul>
+<li><strong>Calculadora gráfica</strong> de distribuições, com curvas e áreas.</li>
+<li><strong>Comparação de modelos</strong> — binomial → Poisson → normal.</li>
+<li><strong>Academia de desafios</strong>, com níveis e relatório em PDF.</li>
+</ul>
+<p class="small">
+Em sala: compare o app com <code>dbinom(7, 10, 0.7)</code>.
+</p>
+</div>
+<div class="col">
+<div class="pm-window">
+<div class="pm-bar">
+<span class="pm-dot"></span><b>ProbMaster · app completo</b><a href="https://probmaster-pi.vercel.app/" target="_blank" rel="noopener">abrir ↗</a>
+</div>
+<iframe src="https://probmaster-pi.vercel.app/" title="ProbMaster" style="height:330px">
+</iframe>
+</div>
+<p class="pm-note">
+Se a janela não carregar na sua rede: <a href="https://probmaster-pi.vercel.app/" target="_blank" rel="noopener">probmaster-pi.vercel.app</a>
+</p>
+</div>
+</div>
+</section>
+<section id="o-que-levar-daqui" class="slide level2">
+<h2>O que levar daqui</h2>
+<div class="keybox">
+<ol type="1">
+<li><strong>Espaço amostral</strong> é o universo; <strong>evento</strong> é o recorte — e probabilidade é o tamanho do recorte.</li>
+<li><strong>Complemento</strong> resolve o “pelo menos um”; <strong>adição</strong> soma uniões; <strong>multiplicação</strong> encadeia etapas.</li>
+<li><strong>Mutuamente exclusivos ≠ independentes.</strong> A pergunta que resolve: o espaço amostral mudou?</li>
+<li><strong>Bayes:</strong> a prevalência manda. <span class="math inline">\(P(+ \mid D)\)</span> não é <span class="math inline">\(P(D \mid +)\)</span>.</li>
+<li><strong>Modelo segue o processo:</strong> sucessos (binomial), eventos (Poisson), medidas (normal).</li>
+</ol>
+</div>
 </section>
 <section id="próximos-passos" class="slide level2">
 <h2>Próximos passos</h2>
