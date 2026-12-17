@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O ponto de corte — sensibilidade, especificidade e falsos</title>
+<style>
+html,body{margin:0;height:100%;background:transparent}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#334155;-webkit-font-smoothing:antialiased}
+.w-p{--ink:#0b1220;--body:#334155;--muted:#64748b;--line:#e6ecf5;--grid:#eef2f8;--teal:#0d9488;--teal-soft:#ecfdf9;--indigo:#4f46e5;--amber:#d97706;--cure:#1b9e77;--doe:#d95f02;
+  height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;background:#fff;padding:12px 16px 10px;border-radius:14px;color:var(--body)}
+.w-ct .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.w-ct .tag{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}
+.w-ct .presets{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap;align-items:center}
+.w-ct .plab{font-size:11px;color:var(--muted)}
+.w-ct .chip{font:inherit;font-size:12px;font-weight:600;padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:#f8fafc;color:var(--ink);cursor:pointer}
+.w-ct .chip:hover{background:#eef2f8}
+.w-ct .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.w-ct .body{flex:1 1 auto;display:grid;grid-template-columns:280px minmax(0,1fr);gap:18px;min-height:0}
+.w-ct .ctl{display:flex;flex-direction:column;min-width:0}
+.w-ct .sl{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;font-weight:600;color:var(--ink);margin-top:6px}
+.w-ct .sl output{color:var(--teal);font-weight:800;font-variant-numeric:tabular-nums}
+.w-ct input[type=range]{width:100%;accent-color:var(--teal);margin:1px 0 0}
+.w-ct .sub{font-size:11px;color:var(--muted);margin:2px 0 0;line-height:1.35}
+.w-ct .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.w-ct .k{border:1px solid var(--line);border-radius:11px;padding:7px 9px;background:#fff}
+.w-ct .k .nm{display:block;font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.w-ct .k .val{display:block;font-size:26px;font-weight:800;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.w-ct .k.s .val{color:var(--cure)} .w-ct .k.e .val{color:var(--teal)}
+.w-ct .bar{height:5px;border-radius:999px;background:var(--grid);margin-top:5px;overflow:hidden}
+.w-ct .bar i{display:block;height:100%;border-radius:999px;background:var(--cure)}
+.w-ct .k.e .bar i{background:var(--teal)}
+.w-ct .read{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:7px 11px;margin-top:8px}
+.w-ct .lab{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.w-ct .big{font-size:30px;font-weight:800;letter-spacing:-.03em;color:var(--amber);line-height:1.05;font-variant-numeric:tabular-nums}
+.w-ct .expr{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.5}
+.w-ct .expr b{color:var(--ink)}
+.w-ct .viz{min-width:0;display:flex;flex-direction:column;min-height:0}
+.w-ct .viz svg{display:block;width:100%;flex:1 1 auto;min-height:0}
+@media (max-width:620px){
+  .w-ct{padding:9px 11px 7px;gap:6px}
+  .w-ct .body{grid-template-columns:1fr;gap:8px}
+  .w-ct .presets{margin-left:0}
+  .w-ct .two{margin-top:8px}
+  .w-ct .k .val{font-size:22px}
+  .w-ct .big{font-size:25px}
+}
+</style>
+</head>
+<body>
+<div class="w-p w-ct">
+  <div class="top">
+    <span class="tag">O ponto de corte · a gangorra</span>
+    <div class="presets">
+      <span class="plab">teste os cortes:</span>
+      <button class="chip" type="button" data-c="30">30</button>
+      <button class="chip on" type="button" data-c="50">50</button>
+      <button class="chip" type="button" data-c="70">70</button>
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="ctl">
+      <div class="sl"><span>ponto de corte</span><output id="o-c">50</output></div>
+      <input type="range" id="s-c" min="0" max="110" step="1" value="50">
+      <p class="sub">arraste: acima do corte é positivo; sensibilidade e especificidade andam em sentidos opostos.</p>
+
+      <div class="sl"><span>distância entre as curvas</span><output id="o-d">20</output></div>
+      <input type="range" id="s-d" min="0" max="40" step="1" value="20">
+      <p class="sub">quanto o biomarcador separa os dois grupos.</p>
+
+      <div class="two">
+        <div class="k s"><span class="nm">sensibilidade</span><span class="val" id="v-sens">84,1%</span><div class="bar"><i id="b-sens" style="width:84%"></i></div></div>
+        <div class="k e"><span class="nm">especificidade</span><span class="val" id="v-esp">84,1%</span><div class="bar"><i id="b-esp" style="width:84%"></i></div></div>
+      </div>
+
+      <div class="read">
+        <div class="lab">índice de Youden · J = sens + espec − 1</div>
+        <div class="big" id="b-j">0,68</div>
+        <div class="expr" id="b-expr"></div>
+      </div>
+
+    </div>
+
+    <div class="viz">
+      <svg id="chart" viewBox="0 0 580 310" role="img" aria-label="Distribuições de doentes e saudáveis com o ponto de corte"></svg>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var MU_S = 40, SD = 10;
+  var st = { c: 50, d: 20 };
+  var XMIN = 0, XMAX = 110;
+
+  function fmt(v, d) { return v.toFixed(d === undefined ? 2 : d).replace('.', ','); }
+  function pct(v) { return (v * 100).toFixed(1).replace('.', ',') + '%'; }
+  function erf(x) {
+    var s = x < 0 ? -1 : 1; x = Math.abs(x);
+    var t = 1 / (1 + 0.3275911 * x);
+    var y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+    return s * y;
+  }
+  function pnorm(x) { return 0.5 * (1 + erf(x / Math.SQRT2)); }
+  function dnorm(x) { return Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI); }
+  function dens(x, mu) { return dnorm((x - mu) / SD) / SD; }
+
+  function desenha() {
+    var c = st.c, muD = MU_S + st.d;
+    var sen = 1 - pnorm((c - muD) / SD);
+    var esp = pnorm((c - MU_S) / SD);
+    var j = sen + esp - 1;
+
+    $('o-c').textContent = c;
+    $('o-d').textContent = st.d;
+    $('v-sens').textContent = pct(sen);
+    $('v-esp').textContent = pct(esp);
+    $('b-sens').style.width = Math.round(sen * 100) + '%';
+    $('b-esp').style.width = Math.round(esp * 100) + '%';
+    $('b-j').textContent = fmt(j);
+    $('b-expr').innerHTML = 'Falso negativo: <b>' + Math.round((1 - sen) * 1000) + '</b> de 1.000 doentes. ' +
+      'Falso positivo: <b>' + Math.round((1 - esp) * 1000) + '</b> de 1.000 saudáveis.';
+
+    /* ---------- gráfico ---------- */
+    var W = 580, H = 310, L = 42, R = 16, T = 18, B = 42;
+    var PW = W - L - R, PH = H - T - B;
+    var ymax = dens(MU_S, MU_S) * 1.18;
+    var X = function (v) { return L + PW * (v - XMIN) / (XMAX - XMIN); };
+    var Y = function (v) { return T + PH * (1 - v / ymax); };
+    var s = '';
+
+    for (var t = 0; t <= 5; t++) {
+      var xv = XMIN + (XMAX - XMIN) * t / 5;
+      s += '<line x1="' + X(xv) + '" y1="' + T + '" x2="' + X(xv) + '" y2="' + (T + PH) + '" stroke="#f1f5f9" stroke-width="1"/>';
+      s += '<text x="' + X(xv) + '" y="' + (T + PH + 17) + '" text-anchor="middle" font-size="11" fill="#94a3b8" font-family="system-ui,sans-serif">' + xv + '</text>';
+    }
+    s += '<line x1="' + L + '" y1="' + (T + PH) + '" x2="' + (L + PW) + '" y2="' + (T + PH) + '" stroke="#cbd5e1" stroke-width="1"/>';
+
+    function curva(mu) {
+      var p = '';
+      for (var i = 0; i <= 220; i++) {
+        var x = XMIN + (XMAX - XMIN) * i / 220;
+        p += (i ? 'L' : 'M') + X(x).toFixed(1) + ',' + Y(dens(x, mu)).toFixed(1) + ' ';
+      }
+      return p;
+    }
+    function area(mu, a, b) {
+      if (b <= a) return '';
+      var p = 'M' + X(a).toFixed(1) + ',' + Y(0).toFixed(1) + ' ';
+      for (var i = 0; i <= 80; i++) {
+        var x = a + (b - a) * i / 80;
+        p += 'L' + X(x).toFixed(1) + ',' + Y(dens(x, mu)).toFixed(1) + ' ';
+      }
+      p += 'L' + X(b).toFixed(1) + ',' + Y(0).toFixed(1) + ' Z';
+      return p;
+    }
+
+    /* massas das curvas */
+    var curveS = curva(MU_S), curveD = curva(muD);
+    s += '<path d="' + area(MU_S, XMIN, XMAX) + '" fill="rgba(27,158,119,.13)"/>';
+    s += '<path d="' + area(muD, XMIN, XMAX) + '" fill="rgba(217,95,2,.13)"/>';
+    /* erros: FN = doente abaixo do corte; FP = saudável acima do corte */
+    if (c > XMIN) s += '<path d="' + area(muD, XMIN, c) + '" fill="rgba(217,95,2,.42)"/>';
+    if (c < XMAX) s += '<path d="' + area(MU_S, c, XMAX) + '" fill="rgba(27,158,119,.42)"/>';
+    s += '<path d="' + curveS + '" fill="none" stroke="#1b9e77" stroke-width="2.2"/>';
+    s += '<path d="' + curveD + '" fill="none" stroke="#d95f02" stroke-width="2.2"/>';
+
+    /* rótulos FN / FP */
+    if (1 - sen > 0.02 && c > XMIN + 2) {
+      var xf = Math.max(XMIN + 3, Math.min(c - 0.7 * SD, muD - 1.6 * SD));
+      s += '<text x="' + X(xf) + '" y="' + (Y(dens(xf, muD)) - 8) + '" text-anchor="middle" font-size="12" font-weight="800" fill="#9a3412" font-family="system-ui,sans-serif" paint-order="stroke" stroke="#fff" stroke-width="3">FN</text>';
+    }
+    if (1 - esp > 0.02 && c < XMAX - 2) {
+      var xfp = Math.min(XMAX - 3, Math.max(c + 0.7 * SD, MU_S + 1.6 * SD));
+      s += '<text x="' + X(xfp) + '" y="' + (Y(dens(xfp, MU_S)) - 8) + '" text-anchor="middle" font-size="12" font-weight="800" fill="#065f46" font-family="system-ui,sans-serif" paint-order="stroke" stroke="#fff" stroke-width="3">FP</text>';
+    }
+
+    /* linha do corte */
+    s += '<line x1="' + X(c) + '" y1="' + T + '" x2="' + X(c) + '" y2="' + (T + PH) + '" stroke="#0b1220" stroke-width="1.8" stroke-dasharray="6 4"/>';
+    s += '<rect x="' + (X(c) - 30) + '" y="' + (T - 12) + '" width="60" height="20" rx="6" fill="#0b1220"/>';
+    s += '<text x="' + X(c) + '" y="' + (T + 2) + '" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">corte ' + c + '</text>';
+
+    /* rótulos das curvas */
+    s += '<text x="' + X(MU_S - 1.7 * SD) + '" y="' + (Y(dens(MU_S - 1.7 * SD, MU_S)) - 10) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46" font-family="system-ui,sans-serif" paint-order="stroke" stroke="#fff" stroke-width="3">saudáveis</text>';
+    s += '<text x="' + X(muD + 1.7 * SD) + '" y="' + (Y(dens(muD + 1.7 * SD, muD)) - 10) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#9a3412" font-family="system-ui,sans-serif" paint-order="stroke" stroke="#fff" stroke-width="3">doentes</text>';
+
+    s += '<text x="' + (L + PW / 2) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="11.5" fill="#64748b" font-style="italic" font-family="system-ui,sans-serif">valor do biomarcador</text>';
+    s += '<text x="' + (L - 28) + '" y="' + (T + PH / 2) + '" text-anchor="middle" font-size="11" fill="#64748b" font-style="italic" font-family="system-ui,sans-serif" transform="rotate(-90 ' + (L - 28) + ' ' + (T + PH / 2) + ')">densidade</text>';
+    $('chart').innerHTML = s;
+  }
+
+  $('s-c').addEventListener('input', function (e) { st.c = +e.target.value; desenha(); });
+  $('s-d').addEventListener('input', function (e) { st.d = +e.target.value; desenha(); });
+  document.querySelectorAll('.w-ct .chip').forEach(function (b) {
+    b.addEventListener('click', function () {
+      st.c = +b.dataset.c;
+      $('s-c').value = st.c;
+      document.querySelectorAll('.w-ct .chip').forEach(function (x) { x.classList.toggle('on', x === b); });
+      desenha();
+    });
+  });
+  var q = new URLSearchParams(location.search);
+  if (q.get('c')) st.c = Math.max(0, Math.min(110, +q.get('c')));
+  if (q.get('d')) st.d = Math.max(0, Math.min(40, +q.get('d')));
+  $('s-c').value = st.c; $('s-d').value = st.d;
+  desenha();
+})();
+</script>
+</body>
+</html>

@@ -113,6 +113,13 @@
   .w-frame { aspect-ratio: auto; height: 380px; }
 }
 
+/* Widgets do cap. 6: a tabela 2×2, a gangorra do corte e a curva ROC
+   têm mais métricas e gráficos; precisam de um pouco mais de altura. */
+.w-frame.w-tall { aspect-ratio: auto; height: 470px; }
+@media (max-width: 640px) {
+  .w-frame.w-tall { height: 720px; }
+}
+
 /* ---------------------------------------------------------------
    Cartões lado a lado também no livro (o tema de slides já tem
    .cards; no HTML do livro o Bootstrap estiliza .card solto).

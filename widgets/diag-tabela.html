@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabela 2×2 interativa — sensibilidade, especificidade e valores preditivos</title>
+<style>
+html,body{margin:0;height:100%;background:transparent}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#334155;-webkit-font-smoothing:antialiased}
+.w-p{--ink:#0b1220;--body:#334155;--muted:#64748b;--line:#e6ecf5;--grid:#eef2f8;--teal:#0d9488;--teal-soft:#ecfdf9;--indigo:#4f46e5;--amber:#d97706;--amber-soft:#fffbeb;
+  height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;background:#fff;padding:12px 16px 10px;border-radius:14px;color:var(--body)}
+.w-dt .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.w-dt .tag{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}
+.w-dt .presets{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.w-dt .chip{font:inherit;font-size:12px;font-weight:600;padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:#f8fafc;color:var(--ink);cursor:pointer}
+.w-dt .chip:hover{background:#eef2f8}
+.w-dt .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.w-dt .body{flex:1 1 auto;display:grid;grid-template-columns:minmax(330px,.95fr) minmax(0,1.05fr);gap:20px;min-height:0}
+.w-dt .left{display:flex;flex-direction:column;min-width:0}
+.w-dt .right{min-width:0;display:flex;flex-direction:column}
+.w-dt table.t2{width:100%;border-collapse:separate;border-spacing:5px;margin-top:2px}
+.w-dt table.t2 th{font-size:11.5px;font-weight:700;color:var(--muted);text-align:left;line-height:1.2;padding:0 2px 2px}
+.w-dt table.t2 thead th{text-align:center}
+.w-dt table.t2 thead th span{display:block;font-weight:500;font-size:10px}
+.w-dt table.t2 tbody th{white-space:nowrap;width:64px}
+.w-dt table.t2 td{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:0;text-align:center;font-variant-numeric:tabular-nums}
+.w-dt table.t2 td.cell{padding:2px}
+.w-dt table.t2 td.vp{background:var(--teal-soft);border-color:#bfe9e3}
+.w-dt table.t2 td.vn{background:var(--teal-soft);border-color:#bfe9e3}
+.w-dt table.t2 td.fp,.w-dt table.t2 td.fn{background:var(--amber-soft);border-color:#fde3b0}
+.w-dt table.t2 td.tot{background:#fff;border-style:dashed;color:var(--muted);font-size:15px;font-weight:700}
+.w-dt table.t2 input{font:inherit;font-size:24px;font-weight:800;color:var(--ink);width:100%;box-sizing:border-box;border:0;background:transparent;text-align:center;padding:5px 2px;outline:none;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+.w-dt table.t2 input::-webkit-outer-spin-button,
+.w-dt table.t2 input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.w-dt table.t2 td.cell:focus-within{border-color:var(--teal);box-shadow:0 0 0 2px rgba(13,148,136,.16);background:#fff}
+.w-dt table.t2 input:focus{color:var(--teal)}
+.w-dt .under{font-size:11.5px;color:var(--muted);line-height:1.45;margin-top:8px;max-width:420px}
+.w-dt .under b{color:var(--ink)}
+.w-dt .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}
+.w-dt .m{border:1px solid var(--line);border-radius:11px;padding:7px 10px 8px;background:#fff;min-width:0}
+.w-dt .m .nm{display:block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);line-height:1.25}
+.w-dt .m .val{display:block;font-size:25px;font-weight:800;letter-spacing:-.02em;line-height:1.15;color:var(--ink);font-variant-numeric:tabular-nums}
+.w-dt .m .fm{display:block;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w-dt .m.t .val{color:var(--teal)} .w-dt .m.t{border-color:#bfe9e3;background:var(--teal-soft)}
+.w-dt .m.i .val{color:var(--indigo)} .w-dt .m.i{border-color:#dcdafd;background:#f7f7ff}
+.w-dt .m.lr .val{font-size:21px}
+.w-dt .m.lr .nm{letter-spacing:.02em;text-transform:none;font-size:11px}
+.w-dt .foot{font-size:11px;color:var(--muted);margin-top:auto;padding-top:6px}
+.w-dt .foot b{color:var(--ink)}
+@media (max-width:620px){
+  .w-dt{padding:9px 11px 7px;gap:6px}
+  .w-dt .body{grid-template-columns:1fr;gap:8px}
+  .w-dt .presets{margin-left:0}
+  .w-dt .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .w-dt .m .val{font-size:21px}
+  .w-dt table.t2 input{font-size:20px}
+}
+</style>
+</head>
+<body>
+<div class="w-p w-dt">
+  <div class="top">
+    <span class="tag">Tabela 2×2 · teste × padrão-ouro</span>
+    <div class="presets">
+      <button class="chip on" type="button" data-vp="80" data-fp="15" data-fn="10" data-vn="120">dengue (capítulo)</button>
+      <button class="chip" type="button" data-vp="90" data-fp="990" data-fn="10" data-vn="8910">doença rara · 1%</button>
+      <button class="chip" type="button" data-vp="99" data-fp="360" data-fn="1" data-vn="540">triagem sensível</button>
+      <button class="chip" type="button" data-vp="70" data-fp="9" data-fn="30" data-vn="891">confirmação específica</button>
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="left">
+      <table class="t2">
+        <thead>
+          <tr><th></th><th>Doença <b>+</b><span>padrão-ouro</span></th><th>Doença <b>−</b><span>padrão-ouro</span></th><th>Total</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Teste <b>+</b></th>
+            <td class="cell vp"><input id="vp" type="number" min="0" step="1" inputmode="numeric" value="80" aria-label="verdadeiros positivos"></td>
+            <td class="cell fp"><input id="fp" type="number" min="0" step="1" inputmode="numeric" value="15" aria-label="falsos positivos"></td>
+            <td class="tot" id="tpos">95</td>
+          </tr>
+          <tr>
+            <th>Teste <b>−</b></th>
+            <td class="cell fn"><input id="fn" type="number" min="0" step="1" inputmode="numeric" value="10" aria-label="falsos negativos"></td>
+            <td class="cell vn"><input id="vn" type="number" min="0" step="1" inputmode="numeric" value="120" aria-label="verdadeiros negativos"></td>
+            <td class="tot" id="tneg">130</td>
+          </tr>
+          <tr>
+            <th>Total</th>
+            <td class="tot" id="td">90</td>
+            <td class="tot" id="ts">135</td>
+            <td class="tot" id="tn">225</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="under"><b>Clique num dos quatro números e digite.</b> As métricas à direita mudam na hora. Sensibilidade e especificidade descrevem o <b>teste</b>; VPP e VPN são o que o <b>paciente</b> recebe — e mudam quando a proporção de doentes muda.</p>
+    </div>
+
+    <div class="right">
+      <div class="grid">
+        <div class="m t"><span class="nm">Sensibilidade</span><span class="val" id="v-sens">88,9%</span><span class="fm" id="f-sens">80 / 90</span></div>
+        <div class="m t"><span class="nm">Especificidade</span><span class="val" id="v-esp">88,9%</span><span class="fm" id="f-esp">120 / 135</span></div>
+        <div class="m i"><span class="nm">VPP</span><span class="val" id="v-vpp">84,2%</span><span class="fm" id="f-vpp">80 / 95</span></div>
+        <div class="m i"><span class="nm">VPN</span><span class="val" id="v-vpn">92,3%</span><span class="fm" id="f-vpn">120 / 130</span></div>
+        <div class="m"><span class="nm">Acurácia</span><span class="val" id="v-acu">88,9%</span><span class="fm" id="f-acu">(80 + 120) / 225</span></div>
+        <div class="m"><span class="nm">Prevalência</span><span class="val" id="v-pre">40,0%</span><span class="fm" id="f-pre">90 / 225</span></div>
+        <div class="m lr"><span class="nm">RV+ (LR+)</span><span class="val" id="v-lrp">8,00</span><span class="fm">sens / (1 − espec)</span></div>
+        <div class="m lr"><span class="nm">RV− (LR−)</span><span class="val" id="v-lrn">0,125</span><span class="fm">(1 − sens) / espec</span></div>
+      </div>
+      <p class="foot" id="foot">Em 225 pessoas: 95 testaram positivo, 80 estão doentes.</p>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var cells = ['vp', 'fp', 'fn', 'vn'];
+
+  function inteiro(v) {
+    v = String(v).replace(',', '.').trim();
+    if (v === '') return 0;
+    var n = Math.round(Number(v));
+    if (!isFinite(n) || n < 0) n = 0;
+    return n;
+  }
+  function pct(v, d) {
+    if (!isFinite(v)) return '—';
+    return (v * 100).toFixed(d === undefined ? 1 : d).replace('.', ',') + '%';
+  }
+  function frac(v, d) {
+    if (!isFinite(v)) return '—';
+    return v.toFixed(d === undefined ? 2 : d).replace('.', ',');
+  }
+  function razao(a, b) {
+    if (!isFinite(a)) return '—';
+    if (b === 0) return '—';
+    return frac(a / b, 2);
+  }
+
+  function calc() {
+    var vp = inteiro($('vp').value), fp = inteiro($('fp').value),
+        fn = inteiro($('fn').value), vn = inteiro($('vn').value);
+    var doentes = vp + fn, sadios = vn + fp, pos = vp + fp, neg = vn + fn,
+        n = vp + fp + fn + vn;
+
+    $('tpos').textContent = pos; $('tneg').textContent = neg;
+    $('td').textContent = doentes; $('ts').textContent = sadios; $('tn').textContent = n;
+
+    var sens = doentes ? vp / doentes : NaN;
+    var esp = sadios ? vn / sadios : NaN;
+    var vpp = pos ? vp / pos : NaN;
+    var vpn = neg ? vn / neg : NaN;
+    var acu = n ? (vp + vn) / n : NaN;
+    var pre = n ? doentes / n : NaN;
+    var lrp = isFinite(sens) && isFinite(esp) ? (esp === 1 ? Infinity : sens / (1 - esp)) : NaN;
+    var lrn = isFinite(sens) && isFinite(esp) ? (esp === 0 ? Infinity : (1 - sens) / esp) : NaN;
+
+    $('v-sens').textContent = pct(sens);
+    $('v-esp').textContent = pct(esp);
+    $('v-vpp').textContent = pct(vpp);
+    $('v-vpn').textContent = pct(vpn);
+    $('v-acu').textContent = pct(acu);
+    $('v-pre').textContent = pct(pre);
+
+    $('f-sens').textContent = vp + ' / ' + doentes;
+    $('f-esp').textContent = vn + ' / ' + sadios;
+    $('f-vpp').textContent = vp + ' / ' + pos;
+    $('f-vpn').textContent = vn + ' / ' + neg;
+    $('f-acu').textContent = '(' + vp + ' + ' + vn + ') / ' + n;
+    $('f-pre').textContent = doentes + ' / ' + n;
+
+    $('v-lrp').textContent = isNaN(lrp) ? '—' : (lrp === Infinity ? '∞' : frac(lrp, 2));
+    $('v-lrn').textContent = isNaN(lrn) ? '—' : (lrn === Infinity ? '∞' : frac(lrn, 3));
+
+    var txt;
+    if (!n) txt = 'Digite os quatro números para montar a tabela.';
+    else if (!isFinite(vpp)) txt = 'Em ' + n + ' pessoas não há nenhum teste positivo.';
+    else txt = 'Em ' + n + ' pessoas: ' + pos + ' testaram positivo, ' + vp + ' estão doentes' +
+      (fp ? ' e ' + fp + ' são falso alarme.' : '.');
+    $('foot').innerHTML = txt;
+  }
+
+  cells.forEach(function (id) {
+    $(id).addEventListener('input', calc);
+    $(id).addEventListener('blur', function () { this.value = inteiro(this.value); calc(); });
+  });
+
+  document.querySelectorAll('.w-dt .chip').forEach(function (b) {
+    b.addEventListener('click', function () {
+      $('vp').value = b.dataset.vp; $('fp').value = b.dataset.fp;
+      $('fn').value = b.dataset.fn; $('vn').value = b.dataset.vn;
+      document.querySelectorAll('.w-dt .chip').forEach(function (x) { x.classList.toggle('on', x === b); });
+      calc();
+    });
+  });
+
+  var q = new URLSearchParams(location.search);
+  if (q.get('vp') !== null) {
+    cells.forEach(function (id) { if (q.get(id) !== null) $(id).value = inteiro(q.get(id)); });
+  }
+  calc();
+})();
+</script>
+</body>
+</html>

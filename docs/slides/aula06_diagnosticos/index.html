@@ -2039,7 +2039,7 @@ Nenhum teste é 100% perfeito. A pergunta não é “confio ou não”: é “qu
 </section>
 <section id="sensibilidade-e-especificidade" class="slide level2">
 <h2>Sensibilidade e especificidade</h2>
-<p>São propriedades <strong>intrínsecas</strong> do teste: medem o desempenho <strong>sabendo-se</strong> o status real.</p>
+<p>São propriedades do teste: medem o desempenho <strong>sabendo-se</strong> o status real — e não dependem da prevalência.</p>
 <div class="formula">
 <p><span class="math display">\[\text{Sensibilidade} = \frac{VP}{VP + FN} \qquad \text{Especificidade} = \frac{VN}{VN + FP}\]</span></p>
 </div>
@@ -2132,6 +2132,14 @@ Um teste sensível é bom para excluir. Um teste específico é bom para confirm
 Troque 15 por 150 e veja o VPP desabar: mais falsos positivos, mesma sensibilidade.
 </p>
 </section>
+<section id="a-tabela-2x2-ao-vivo" class="slide level2">
+<h2>A tabela 2x2 ao vivo</h2>
+<iframe class="w-frame" src="../../widgets/diag-tabela.html" title="Tabela 2x2 interativa: altere VP, FP, FN e VN e veja sensibilidade, especificidade, VPP, VPN e razões de verossimilhança" style="height:430px">
+</iframe>
+<p class="small">
+O widget também calcula as razões de verossimilhança (RV) — explicadas no livro. Troque o preset para <b>doença rara · 1%</b> e compare o VPP.
+</p>
+</section>
 <section id="a-gangorra-do-ponto-de-corte" class="slide level2">
 <h2>A gangorra do ponto de corte</h2>
 <p>Exames de verdade devolvem um <strong>número</strong>, não um “positivo”. Transformá-lo em diagnóstico exige escolher um <strong>ponto de corte</strong>.</p>
@@ -2162,15 +2170,60 @@ A escolha do corte não é matemática — é clínica. Depende do que custa cad
 A pergunta não é “qual teste é melhor”, mas “qual erro eu não posso cometer neste paciente”.
 </p>
 </section>
+<section id="a-gangorra-ao-vivo" class="slide level2">
+<h2>A gangorra ao vivo</h2>
+<iframe class="w-frame" src="../../widgets/diag-corte.html" title="Ponto de corte interativo: mova o corte e a distância entre as curvas e veja sensibilidade, especificidade e o índice de Youden" style="height:430px">
+</iframe>
+<p class="small">
+No corte 50, sensibilidade e especificidade são 84,1% cada. O J no canto é o índice de Youden; ele volta depois da curva ROC.
+</p>
+</section>
 <section id="a-curva-roc-resume-a-gangorra" class="slide level2">
 <h2>A curva ROC resume a gangorra</h2>
-<p>Em vez de testar corte por corte, a curva ROC calcula <strong>todos</strong> de uma vez: sensibilidade no eixo vertical, 1 − especificidade no horizontal.</p>
+<p>Em vez de testar corte por corte, a curva ROC calcula <strong>todos</strong> de uma vez: cada ponto é um corte; sensibilidade no eixo vertical, 1 − especificidade no horizontal.</p>
 <div class="keybox">
-<p>Quanto mais a curva se aproxima do <strong>canto superior esquerdo</strong>, melhor o teste.</p>
+<p>Quanto mais a curva se afasta da <strong>diagonal</strong> em direção ao canto superior esquerdo, melhor a discriminação.</p>
 <p>A diagonal é o teste inútil — acerta tanto quanto jogar moeda.</p>
 </div>
 <p class="small">
-A área sob a curva (AUC) vira um único número: 0,5 é moeda; 1,0 é teste perfeito.
+A área sob a curva (AUC) resume a discriminação: 0,5 é moeda; 1,0 é teste perfeito. A AUC não é a acurácia nem escolhe o corte.
+</p>
+</section>
+<section id="a-curva-roc-corte-a-corte" class="slide level2">
+<h2>A curva ROC, corte a corte</h2>
+<iframe class="w-frame" src="../../widgets/diag-roc.html" title="Curva ROC interativa: mova o ponto de corte e veja sensibilidade, especificidade, AUC e o índice de Youden" style="height:430px">
+</iframe>
+<p class="small">
+A AUC não muda quando o corte se move: ela resume a curva inteira. Mude o preset e compare o teste bom (AUC 0,92) com o fraco (0,64).
+</p>
+</section>
+<section id="o-índice-de-youden" class="slide level2">
+<h2>O índice de Youden</h2>
+<div class="split">
+<div class="col">
+<img src="../../img/cap06/fig06_youden.png" style="width:100%">
+<p class="figcap">
+Máximo 68,3% no corte 50 (sens. = espec. = 84,1%).
+</p>
+</div>
+<div class="col">
+<div class="formula">
+<p><span class="math display">\[J = \text{Sensibilidade} + \text{Especificidade} - 1\]</span></p>
+</div>
+<ul>
+<li>J é a <strong>distância vertical</strong> do ponto da ROC até a diagonal.</li>
+<li>O corte de Youden <strong>maximiza J</strong>.</li>
+<li>Pesos iguais para FP e FN; <strong>não incorpora</strong> prevalência nem custos.</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="dados-reais-s100b-na-asah" class="slide level2">
+<h2>Dados reais: s100b na aSAH</h2>
+<p>113 pacientes com hemorragia subaracnóidea: 72 com desfecho bom (controles) e 41 com desfecho ruim (casos).</p>
+
+<img src="../../img/cap06/fig06_asah.png" style="width:96%" class="r-stretch"><p class="figcap">
+A: s100b por desfecho. B: curva ROC. AUC 0,731 (IC 95% 0,630–0,833); corte de Youden 0,205: sensibilidade 63,4%, especificidade 80,6%.
 </p>
 </section>
 <section id="pause-e-pense" class="slide level2">
@@ -2187,23 +2240,27 @@ A área sob a curva (AUC) vira um único número: 0,5 é moeda; 1,0 é teste per
 </section>
 <section id="o-que-levar-daqui" class="slide level2">
 <h2>O que levar daqui</h2>
+<div style="font-size:0.9em">
 <ul>
 <li class="fragment"><strong>Sensibilidade e especificidade descrevem o teste</strong> — não dependem da prevalência.</li>
 <li class="fragment"><strong>VPP e VPN descrevem o paciente</strong> — e mudam radicalmente com a prevalência.</li>
 <li class="fragment"><strong>SnNOut, SpPIn</strong> — teste sensível exclui; teste específico confirma.</li>
 <li class="fragment"><strong>O ponto de corte é uma escolha clínica</strong>, não estatística: depende do custo de cada erro.</li>
+<li class="fragment"><strong>A AUC resume a discriminação</strong> — 0,5 é moeda, 1,0 é perfeito; não é a acurácia.</li>
+<li class="fragment"><strong>O índice de Youden escolhe um corte</strong> que maximiza sensibilidade + especificidade − 1, com pesos iguais.</li>
 </ul>
+</div>
 </section>
 <section id="próximos-passos" class="slide level2">
 <h2>Próximos passos</h2>
-<p>Sabemos medir um teste e quantificar sua incerteza. O próximo passo é o salto: <strong>do dado observado para a conclusão sobre a população</strong>.</p>
+<p>Sabemos medir um teste, comparar cortes e resumir sua discriminação. O próximo passo é o salto: <strong>do dado observado para a conclusão sobre a população</strong>.</p>
 <div class="callout callout-note no-icon callout-titled callout-style-default">
 <div class="callout-body">
 <div class="callout-title">
 <p><strong>📚 Material de apoio</strong></p>
 </div>
 <div class="callout-content">
-<p>Para revisar a teoria, resolver as questões e brincar com o ponto de corte, acesse o capítulo no livro interativo.</p>
+<p>Para revisar a teoria, resolver as questões e brincar com a tabela 2x2, o ponto de corte e a curva ROC, acesse o capítulo no livro interativo.</p>
 <p><a href="../../cap06_diagnosticos.html" target="_blank">Ir para o Livro Interativo: Capítulo 6</a></p>
 </div>
 </div>

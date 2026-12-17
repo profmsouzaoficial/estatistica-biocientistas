@@ -8,22 +8,11 @@ webr:
 
 [▶ Abrir apresentação](slides/aula06_diagnosticos/index.html){.deck-btn target="_blank"}
 
-```{r}
-#| include: false
-#| message: false
-#| warning: false
-# BLOCO INVISÍVEL: Roda no Posit Cloud apenas para alimentar o texto inline.
-library(epiR)
-dados_teste <- as.table(matrix(c(80, 15, 10, 120), nrow = 2, byrow = TRUE))
-avaliacoes <- epi.tests(dados_teste, conf.level = 0.95)
-# Extraindo estimativas pontuais e convertendo para porcentagem
-vpp_calc <- round(avaliacoes$detail$pv.pos$est * 100, 1)
-vpn_calc <- round(avaliacoes$detail$pv.neg$est * 100, 1)
-```
-
 Imagine a rotina de uma Unidade Básica de Saúde: um paciente chega com febre alta, mialgia e dor retro-orbital. A suspeita clínica de dengue é forte, mas a conduta exige confirmação. Aplicamos um teste rápido (antígeno NS1). Se o resultado for positivo, qual é a real chance de o paciente estar infectado? E se der negativo, podemos mandar o paciente para casa e descartar a arbovirose com segurança?
 
 Responder a essas perguntas é o objetivo central da avaliação quantitativa de testes diagnósticos. Na prática baseada em evidências da farmácia, fisioterapia e odontologia, sabemos que nenhum teste é 100% perfeito; o acaso e a biologia sempre impõem uma margem de erro.
+
+Neste capítulo, vamos construir a tabela 2x2 a partir do padrão-ouro, definir sensibilidade, especificidade e valores preditivos, discutir como o ponto de corte muda o desempenho do teste, ler a curva ROC, usar o índice de Youden e as razões de verossimilhança, e aplicar tudo a um conjunto de dados reais de hemorragia subaracnóidea. Ao longo do caminho, três widgets permitem mudar os números e ver as métricas se atualizarem.
 
 ## O Padrão-Ouro e a Tabela 2x2
 
@@ -36,9 +25,18 @@ Quando cruzamos os resultados do nosso novo teste rápido com o Padrão-Ouro, ob
 3.  **Verdadeiro Negativo (VN):** O saudável que o teste tranquilizou corretamente.
 4.  **Falso Negativo (FN):** O doente que o teste mandou para casa dizendo que estava bem (o cenário clínico mais perigoso).
 
+Visualmente, a matriz é assim:
+
+| Resultado do teste | Doente (padrão-ouro +) | Saudável (padrão-ouro −) |
+|:--|:--:|:--:|
+| **Positivo** | VP | FP |
+| **Negativo** | FN | VN |
+
+As colunas dizem o que o padrão-ouro revelou; as linhas, o que o teste disse. As células são as quatro categorias que alimentam todas as métricas deste capítulo.
+
 ## Sensibilidade e Especificidade: O DNA do Teste
 
-A sensibilidade e a especificidade são propriedades intrínsecas do teste. Elas medem o desempenho do teste *sabendo-se previamente* o status real do paciente.
+A sensibilidade e a especificidade são propriedades do teste. Elas medem o desempenho do teste *sabendo-se previamente* o status real do paciente e, por isso, não dependem da prevalência da doença na população testada. Elas podem, contudo, variar com a gravidade e o estágio da doença, o que reforça a importância de saber em que população o teste foi validado.
 
 *   **Sensibilidade (Capacidade de Inclusão):** É a proporção de pacientes doentes que têm um teste positivo. Um teste muito sensível tem poucos Falsos Negativos. Quando ele dá negativo, exclui a doença com confiança (regra mnemônica *SnNOut*).
     $$Sensibilidade = \frac{VP}{VP + FN}$$
@@ -52,9 +50,26 @@ Na vida real, o profissional de saúde não sabe se o paciente está doente (sen
 *   **Valor Preditivo Positivo (VPP):** Se o teste deu positivo, qual a chance de eu realmente ter a doença?
 *   **Valor Preditivo Negativo (VPN):** Se o teste deu negativo, qual a chance de eu estar realmente saudável?
 
+$$VPP = \frac{VP}{VP + FP}, \qquad VPN = \frac{VN}{VN + FN}$$
+
+A **prevalência** é a proporção de pessoas com a doença na população testada — a probabilidade pré-teste. Ela depende do cenário (surto, triagem, pronto-socorro, população geral) e é o que move o VPP e o VPN. Repare na diferença: sensibilidade e especificidade partem do status verdadeiro (doente ou saudável); VPP e VPN partem do resultado do teste (positivo ou negativo). Por isso as duas primeiras são propriedades do teste e as duas últimas dependem da população.
+
 ::: {.callout-important title="O Efeito da Prevalência"}
 Durante uma epidemia de dengue, a prevalência da doença dispara. Isso faz com que o VPP do teste aumente significativamente (é mais fácil "acertar" o diagnóstico positivo quando todo mundo está doente). Por outro lado, testes aplicados em doenças muito raras geram uma avalanche de Falsos Positivos, derrubando o VPP.
 :::
+
+**O mesmo teste, duas prevalências.** Suponha um teste com sensibilidade de 90% e especificidade de 90%, aplicado a 1.000 pessoas. Com prevalência de 1%, 10 estão doentes e 990 são saudáveis; com 20%, 200 estão doentes e 800 são saudáveis. A tabela resume os quatro números e os valores preditivos de cada cenário:
+
+| Prevalência | VP | FP | FN | VN | VPP | VPN |
+|:--:|--:|--:|--:|--:|--:|--:|
+| 1% | 9 | 99 | 1 | 891 | 8,3% | 99,9% |
+| 20% | 180 | 80 | 20 | 720 | 69,2% | 97,3% |
+
+Repare: a sensibilidade e a especificidade continuam em 90% nos dois cenários; o que muda é a composição dos positivos e dos negativos. O VPP salta de 8,3% para 69,2%, enquanto o VPN cai apenas de 99,9% para 97,3%. Em uma doença rara, quase todos os positivos são falsos positivos; em uma população com mais doentes, o mesmo teste positivo vira uma evidência muito mais forte.
+
+![](img/cap06/fig06_prevalencia.png)
+
+<p class="small">**Figura 6.1** — O VPP e o VPN de um mesmo teste (sensibilidade 90%, especificidade 90%) em função da prevalência. As linhas verticais marcam 1% e 20%; os pontos mostram os valores calculados. Com prevalência de 1%, o VPP é 8,3% e o VPN é 99,9%; com 20%, o VPP sobe para 69,2% e o VPN cai para 97,3%. Cálculo teórico.</p>
 
 ## Prática no R: Avaliando um Teste Rápido
 
@@ -74,7 +89,31 @@ avaliacoes <- epi.tests(dados_teste, conf.level = 0.95)
 print(avaliacoes)
 ```
 
-Neste nosso ensaio simulado, observamos que, quando o teste dá positivo, a chance real de o paciente estar doente (VPP) é de **`r vpp_calc`%**. Em contrapartida, um resultado negativo traz uma segurança de **`r vpn_calc`%** (VPN). O R já calcula os intervalos de confiança exatos, o que é fundamental para a elaboração de relatórios rigorosos.
+Neste nosso ensaio simulado, observamos que, quando o teste dá positivo, a chance real de o paciente estar doente (VPP) é de **84,2%**. Em contrapartida, um resultado negativo traz uma segurança de **92,3%** (VPN). O R já calcula os intervalos de confiança exatos, o que é fundamental para a elaboração de relatórios rigorosos.
+
+**A tabela, ao vivo.** A sensibilidade e a especificidade desse exemplo são 88,9% cada; a prevalência da tabela é de 40%. Mude os quatro números no widget abaixo e veja as métricas se recalcularem. Os presets trocam o cenário inteiro; experimente o de "doença rara · 1%" para rever o efeito da prevalência.
+
+<iframe class="w-frame w-tall" src="widgets/diag-tabela.html" title="Tabela 2x2 interativa: altere VP, FP, FN e VN e veja sensibilidade, especificidade, VPP, VPN, acurácia e razões de verossimilhança" loading="lazy"></iframe>
+
+<p class="small">O preset inicial reproduz a tabela do R (80, 15, 10, 120). A acurácia é a proporção de acertos totais; as razões de verossimilhança (RV) resumem a força de um resultado e serão explicadas a seguir.</p>
+
+### Razões de verossimilhança (RV): a força do resultado
+
+Sensibilidade e especificidade descrevem o teste, mas não dizem diretamente quanto um resultado muda a nossa suspeita. Para isso servem as **razões de verossimilhança** (RV), também chamadas de *likelihood ratios* (LR):
+
+$$RV^{+} = \frac{\text{Sensibilidade}}{1 - \text{Especificidade}} = \frac{VP/(VP+FN)}{FP/(FP+VN)}$$
+
+$$RV^{-} = \frac{1 - \text{Sensibilidade}}{\text{Especificidade}} = \frac{FN/(VP+FN)}{VN/(VN+FP)}$$
+
+No exemplo do R (sensibilidade e especificidade de 88,9%), RV+ = 8,0 e RV− = 0,125. Um RV+ de 8 significa que um resultado positivo é oito vezes mais provável em pacientes doentes do que em saudáveis; um RV− de 0,125 significa que um resultado negativo é oito vezes menos provável nos doentes. As RV não dependem da prevalência: elas descrevem a força do resultado, e a prevalência entra depois, quando calculamos o VPP ou o VPN. O widget da tabela mostra as duas.
+
+Em termos de chances (*odds*), a atualização é uma multiplicação:
+
+$$\text{odds}_{\text{pós}} = \text{odds}_{\text{pré}} \times RV$$
+
+onde RV é RV+ se o resultado for positivo e RV− se for negativo. No exemplo da dengue, a prevalência de 40% dá *odds* pré de 0,4/0,6 = 0,667; com RV+ = 8, as *odds* pós são 5,33, o que corresponde a 5,33/(1 + 5,33) = 84,2% — o mesmo VPP calculado pelo R. A prevalência entra como *odds* pré; por isso a mesma RV pode produzir VPPs diferentes em populações diferentes.
+
+Dois cuidados: RV+ próximo de 1 (ou RV− próximo de 1) indica que o resultado pouco muda a suspeita; e as RV são tão boas quanto o padrão-ouro e a população em que foram estimadas. Como a sensibilidade e a especificidade podem variar com o espectro de gravidade, as RV também podem.
 
 ## A Dança do Ponto de Corte: O Jogo de Ganhos e Perdas
 
@@ -97,6 +136,12 @@ Testes confirmatórios e diagnósticos de doenças graves com tratamentos agress
 **O Exemplo da Quimioterapia:** Imagine um marcador tumoral para um cancro raro. Se o teste der positivo, o paciente será submetido a uma cirurgia de remoção de órgãos e a uma quimioterapia altamente tóxica. 
 * Aqui, o Falso Positivo é o pior cenário possível: você estaria a mutilar e a envenenar uma pessoa completamente saudável.
 * A conduta é elevar o ponto de corte. Só declaramos "positivo" se o valor for absurdamente alto. O **ganho** é a certeza absoluta antes de uma intervenção radical. A **perda** é que alguns doentes em fase inicial (Falsos Negativos) não serão diagnosticados imediatamente.
+
+A Figura 6.2 coloca a gangorra em três posições. As curvas são as densidades de um biomarcador em saudáveis (média 40) e doentes (média 60), ambas com desvio padrão 10. No corte 30, a sensibilidade é 99,9% e a especificidade 15,9%; no corte 70, os valores se invertem. No corte 50, sensibilidade e especificidade são 84,1% cada. As áreas sombreadas mostram os falsos negativos (laranja, à esquerda do corte) e os falsos positivos (verde, à direita).
+
+![](img/cap06/fig06_corte.png)
+
+<p class="small">**Figura 6.2** — A gangorra em três cortes. As curvas são as densidades de um biomarcador em saudáveis (N(40,10)) e doentes (N(60,10)); a linha tracejada é o ponto de corte. As áreas laranja à esquerda do corte representam os falsos negativos; as verdes à direita, os falsos positivos. Acima de cada painel, sensibilidade e especificidade. Cálculo teórico.</p>
 
 ---
 
@@ -121,7 +166,7 @@ library(ggplot2)
 # Simulando 1000 pacientes (500 saudáveis e 500 doentes)
 set.seed(123)
 saudaveis <- data.frame(valor = rnorm(500, mean = 40, sd = 10), status = "Saudável")
-doentes <- data.frame(valor = rnorm(500, mean = 60, sd = 12), status = "Doente")
+doentes <- data.frame(valor = rnorm(500, mean = 60, sd = 10), status = "Doente")
 dados <- rbind(saudaveis, doentes)
 
 # Calculando o impacto da sua escolha
@@ -150,15 +195,587 @@ ggplot(dados, aes(x = valor, fill = status)) +
 
 Percebeu como é impossível ter 100% nos dois ao mesmo tempo? Quando você move a linha para a esquerda, "salva" todos os doentes (Sensibilidade sobe), mas condena muitos saudáveis a um falso diagnóstico (Especificidade cai). 
 
+**A gangorra ao vivo.** A simulação acima usa 500 pacientes por grupo; por isso os valores oscilam em torno dos números teóricos da Figura 6.2. O widget abaixo usa as densidades exatas: mova o corte e a distância entre as curvas e veja sensibilidade, especificidade e o índice de Youden (J). O J é a soma sensibilidade + especificidade − 1 (em proporções); vamos interpretá-lo com calma na seção da curva ROC.
+
+<iframe class="w-frame w-tall" src="widgets/diag-corte.html" title="Ponto de corte interativo: mova o corte e a separação entre as curvas e veja sensibilidade, especificidade e o índice de Youden" loading="lazy"></iframe>
+
+<p class="small">Mova o corte para a esquerda: a sensibilidade sobe e a especificidade cai; para a direita, o contrário. Mova a distância entre as curvas para ver o quanto o teste separa os dois grupos. O widget já mostra o J; na seção da ROC ele ganhará uma interpretação geométrica.</p>
+
 ## E a Curva ROC, onde entra?
 
 A **Curva ROC** (Receiver Operating Characteristic) nasce exatamente dessa brincadeira que você acabou de fazer. 
 
 Em vez de o estatístico testar o ponto de corte 30, depois o 31, depois o 32, manualmente (como fizemos acima), o algoritmo da Curva ROC calcula **todos os pontos de corte possíveis** ao mesmo tempo. Ele plota um gráfico mostrando o desempenho do teste em cada um desses cenários. 
 
-O "ponto ideal" na Curva ROC (geralmente o mais próximo do canto superior esquerdo do gráfico) é aquele que encontra o equilíbrio matemático perfeito entre a Sensibilidade e a Especificidade.
+A curva ROC coloca no eixo horizontal a **taxa de falsos positivos** (1 − especificidade) e, no vertical, a **sensibilidade** (taxa de verdadeiros positivos). Cada ponto da curva corresponde a um corte. A diagonal é o desempenho de um teste sem informação; quanto mais a curva se afasta dela em direção ao canto superior esquerdo, melhor a separação entre doentes e saudáveis.
+
+A área sob a curva (**AUC**, *area under the curve*) resume a discriminação do teste em todos os cortes. Ela vale 0,5 quando o teste é tão bom quanto o acaso — a curva coincide com a diagonal — e 1,0 para um teste perfeito. A AUC tem uma leitura probabilística elegante: é a chance de que um paciente com a doença escolhido ao acaso tenha um valor de teste maior do que um paciente sem a doença escolhido ao acaso. Ela não depende do corte escolhido nem da prevalência usada no cálculo; é uma propriedade da discriminação do teste na população em que foi estimada.
+
+A Figura 6.3 mostra três testes com separações diferentes entre as distribuições.
+
+![](img/cap06/fig06_roc.png)
+
+<p class="small">**Figura 6.3** — Três curvas ROC de um modelo Normal. O teste "bom" separa as distribuições por 20 unidades (AUC 0,92), o "médio" por 12 (AUC 0,80) e o "fraco" por 5 (AUC 0,64). A diagonal tracejada é o acaso (AUC 0,50). Curvas calculadas a partir de distribuições normais com desvio padrão 10 e diferenças entre médias de 20, 12 e 5.</p>
+
+O "ponto ideal" não é único: depende dos custos de um falso positivo e de um falso negativo. A região próxima do canto superior esquerdo é uma descrição geométrica, não um critério de escolha. Para transformar a curva em uma decisão, precisamos de uma regra — e uma das mais usadas é o índice de Youden.
+
+### O índice de Youden
+
+O índice de Youden, proposto por [@youden1950], transforma sensibilidade e especificidade em um único número:
+
+$$J = \text{Sensibilidade} + \text{Especificidade} - 1$$
+
+ou, com as duas em pontos percentuais,
+
+$$J = \text{Sensibilidade} + \text{Especificidade} - 100$$
+
+J pode ir de −1 a 1; para uma curva acima da diagonal, fica entre 0 e 1. Um J de 1 indica um teste perfeito; um J de 0 equivale à diagonal, ou seja, ao acaso. O índice de um teste é o **máximo** de J ao longo de todos os cortes — e o corte que atinge esse máximo é o **corte de Youden**.
+
+Há uma leitura geométrica: J = sensibilidade − (1 − especificidade) = TPR − FPR. Na curva ROC, isso é exatamente a distância vertical do ponto até a diagonal y = x. Em uma curva suave, o máximo ocorre onde a tangente tem inclinação 1.
+
+![](img/cap06/fig06_youden.png)
+
+<p class="small">**Figura 6.4** — O índice de Youden ao longo do corte, para o mesmo modelo Normal. No painel superior, sensibilidade e especificidade; no inferior, J = sensibilidade + especificidade − 100 (com as duas em pontos percentuais), com o máximo de 68,3% no corte 50. Nesse ponto, sensibilidade e especificidade são 84,1% cada. Cálculo teórico.</p>
+
+No modelo da Figura 6.2, o corte 50 atinge J = 84,1 + 84,1 − 100 = 68,3% (0,683 em proporções), o maior valor possível. O corte 50 é o corte de Youden desse modelo.
+
+**A curva ROC, corte a corte.** O widget abaixo reúne a curva, o ponto do corte e o J. Mova o corte e veja o ponto andar pela curva; o segmento vertical até a diagonal é o J. O botão "Ir para o corte de Youden" leva ao máximo. Os presets mudam a separação entre as curvas e permitem comparar o que a AUC resume — sem substituir a leitura do corte e do contexto.
+
+<iframe class="w-frame w-tall" src="widgets/diag-roc.html" title="Curva ROC interativa: mova o ponto de corte e veja sensibilidade, especificidade, AUC e o índice de Youden" loading="lazy"></iframe>
+
+<p class="small">O preset inicial reproduz uma separação de 20 unidades (AUC 0,92). Troque para 5 e veja a curva se aproximar da diagonal (AUC 0,64). O botão "Ir para o corte de Youden" mostra o ponto de máximo J.</p>
+
+::: {.callout-warning title="O custo não está na fórmula"}
+J dá o mesmo peso a um falso positivo e a um falso negativo. Na clínica, os custos raramente são iguais: deixar passar um câncer tratável pode custar mais do que uma biópsia desnecessária. Se o falso negativo é mais grave, baixe o corte (mais sensibilidade, menos especificidade); se o falso positivo é mais grave, suba o corte.
+
+Além disso, J não incorpora a prevalência: ele nasce da ROC, que compara doentes e saudáveis, e por isso não responde diretamente "qual a chance de este paciente ter a doença?" — isso é papel do VPP, que depende da prevalência. J também é uma estimativa pontual: em amostras pequenas, o corte que maximiza J pode ser instável. Na hora de escolher, olhe a curva inteira, a incerteza e o contexto.
+
+O J máximo é, portanto, um ponto de partida útil, não uma decisão automática.
+:::
+
+## Dados reais: s100b na hemorragia subaracnóidea
+
+Até aqui, usamos distribuições normais simuladas para tornar a ideia visível. Agora vamos aplicar as mesmas ferramentas a um conjunto de dados reais. O pacote `pROC` [@robin2011] traz a base `aSAH`, com 113 pacientes com hemorragia subaracnóidea aneurismática. A variável `outcome` classifica o desfecho como `Good` (bom) ou `Poor` (ruim); a variável `s100b` é a concentração do marcador S100B. Os dados originais são do estudo de [@turck2010].
+
+Nesta aplicação, o "caso" é o desfecho ruim: queremos saber se o s100b ajuda a separar quem teve um desfecho bom de quem teve um desfecho ruim. São 72 pacientes com desfecho bom (controles) e 41 com desfecho ruim (casos); a prevalência do desfecho ruim na coorte é 41/113 = 36,3%.
+
+```{webr-r}
+library(pROC)
+data(aSAH, package = "pROC")
+
+# O pROC escolhe os níveis e a direção e avisa no console.
+curva <- roc(aSAH$outcome, aSAH$s100b)
+print(curva)
+
+# Intervalo de confiança da AUC (método de DeLong)
+ci.auc(curva)
+
+# Corte que maximiza o índice de Youden
+co <- coords(curva, "best", best.method = "youden",
+             ret = c("threshold", "sensitivity", "specificity"))
+co
+
+# A tabela 2x2 no corte de Youden (s100b >= 0,205 é positivo)
+predito <- aSAH$s100b >= co$threshold
+table(predito, aSAH$outcome)
+```
+
+Repare nos avisos do pROC: ele informa que tratou `Good` como controle e `Poor` como caso, e que a direção é `controls < cases` (valores maiores de s100b apontam para o desfecho ruim). Esses avisos não são decorativos: se a direção for forçada ao contrário, a AUC vira 1 − AUC (aqui, 0,269).
+
+Os resultados principais: a AUC foi **0,731** (IC 95% 0,630–0,833), uma discriminação moderada — o s100b tende a ser mais alto nos pacientes com desfecho ruim, mas as distribuições se sobrepõem bastante. O corte de Youden foi **0,205**, com sensibilidade de **63,4%** e especificidade de **80,6%**; o J correspondente é 0,44. Nesse corte, classificando s100b ≥ 0,205 como positivo, a tabela 2x2 tem 26 VP, 14 FP, 15 FN e 58 VN. Com a prevalência observada de 36,3%, o VPP é 65,0% e o VPN é 79,5%.
+
+![](img/cap06/fig06_asah.png)
+
+<p class="small">**Figura 6.5** — Dados reais: s100b e desfecho na coorte aSAH (n = 113). (A) Distribuição do s100b (escala log10) por desfecho (bom vs. ruim). (B) Curva ROC do s100b, com AUC 0,731 (IC 95% 0,630–0,833) e o ponto do corte de Youden (0,205; sensibilidade 63,4%, especificidade 80,6%). A curva tem 72 controles (desfecho bom) e 41 casos (desfecho ruim). Dados de [@turck2010], no pacote pROC [@robin2011].</p>
+
+O que isso ensina? O s100b não é um teste de "sim ou não": é um biomarcador contínuo, com informação útil mas imperfeita. O corte de Youden foi escolhido para equilibrar sensibilidade e especificidade com pesos iguais; se o objetivo fosse não deixar passar nenhum desfecho ruim, o corte teria de ser mais baixo, aceitando mais falsos positivos. Além disso, o VPP de 65,0% foi calculado em uma coorte com 36,3% de desfecho ruim; em uma população com prevalência menor, o VPP cairia e o VPN subiria. Essa coorte é de pacientes graves, e a prevalência de 36,3% não se transporta para a população geral.
+
+A AUC de 0,731 descreve a discriminação do s100b nesta coorte; não é a acurácia e não promete acertar 73% dos pacientes. Ela também não escolhe o corte: o mesmo teste pode ser usado com diferentes cortes, dependendo do que se quer priorizar. Ler a AUC, o corte e a prevalência juntos é o que transforma o número em uma decisão clínica informada.
 
 ::: {.callout-tip title="Pergunte ao Ginger"}
 **Ainda confuso com a escolha do cutoff?** 
 Imagine o teste anti-doping num atleta olímpico. O que é pior: punir um inocente (falso positivo) ou deixar um trapaceiro escapar (falso negativo)? Clique no ícone do **Tutor Virtual (Ginger)** e pergunte: *"Ginger, num teste de doping nas Olimpíadas, o ponto de corte do exame deve priorizar a Sensibilidade ou a Especificidade? Explique-me o porquê."*
+:::
+
+## O que levar deste capítulo
+
+::: {.incremental}
+- **Comece pela tabela.** VP, FP, FN e VN são as quatro células que alimentam sensibilidade, especificidade, VPP e VPN.
+- **Sensibilidade é para excluir; especificidade é para confirmar.** Um teste sensível negativo afasta a doença (SnNOut); um teste específico positivo a confirma (SpPIn).
+- **VPP e VPN olham para o resultado, não para o status.** Eles dependem da prevalência; sensibilidade e especificidade, não.
+- **A prevalência muda o VPP, não o teste.** O mesmo teste com sensibilidade 90% e especificidade 90% tem VPP de 8,3% com prevalência de 1% e 69,2% com 20%.
+- **O corte é uma escolha sobre erros.** Baixar o corte aumenta a sensibilidade e os falsos positivos; subir faz o contrário.
+- **A ROC mostra todos os cortes.** O ponto corresponde a um corte; a AUC resume a discriminação e não é a acurácia.
+- **AUC 0,5 é o acaso; 1,0 é o teste perfeito.** A AUC não diz qual corte usar nem substitui os custos dos erros.
+- **O índice de Youden equilibra sensibilidade e especificidade.** J = sensibilidade + especificidade − 1; o corte de Youden maximiza J, mas trata os dois erros com o mesmo peso e ignora a prevalência.
+- **As razões de verossimilhança resumem a força do resultado.** RV+ = sensibilidade/(1 − especificidade); RV− = (1 − sensibilidade)/especificidade; elas não dependem da prevalência.
+- **Dados reais não são tão limpos quanto a simulação.** No s100b/aSAH, a AUC foi 0,731, com sobreposição das distribuições e um corte de Youden de 0,205.
+- **Reporte o contexto.** População, prevalência, corte, sensibilidade, especificidade, intervalo de confiança e custos dos erros fazem parte da conclusão.
+- **Ferramentas:** `epiR` calcula a tabela 2x2; `pROC` calcula a ROC, a AUC, o IC e o corte de Youden.
+:::
+
+## 🧠 Exercícios de fixação {#exercicios}
+
+*A cada acesso, 3 novas questões são sorteadas. Teve dúvida em alguma? Anote o ID da questão e chame o Tutor Virtual no canto inferior direito!*
+
+::: {.questao-banco}
+**Questão #CAP6-01**
+```quizdown
+# Em uma tabela 2x2, 45 pacientes doentes e 60 saudáveis foram testados. Desses doentes, 5 tiveram teste negativo; dos saudáveis, 12 tiveram teste positivo. Qual é o número de falsos positivos?
+- [ ] 5
+  > **Incorreto.** 5 são os doentes com teste negativo: falsos negativos.
+- [ ] 45
+  > **Incorreto.** 45 é o total de pacientes doentes (VP + FN), não uma célula.
+- [x] 12
+  > **Correto!** Falso positivo é o saudável com teste positivo, que neste caso são 12.
+- [ ] 60
+  > **Incorreto.** 60 é o total de pacientes saudáveis (VN + FP).
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP6-02**
+```quizdown
+# Um teste tem sensibilidade de 95%. Qual frase interpreta corretamente esse valor?
+- [ ] 95% dos pacientes com teste positivo têm a doença.
+  > **Incorreto.** Essa é a definição do VPP, que depende da prevalência.
+- [x] 95% dos pacientes doentes têm teste positivo.
+  > **Correto!** Sensibilidade é a proporção de doentes (padrão-ouro positivo) que testam positivo.
+- [ ] 95% dos pacientes saudáveis têm teste negativo.
+  > **Incorreto.** Essa é a definição de especificidade.
+- [ ] 95% dos pacientes com teste negativo estão saudáveis.
+  > **Incorreto.** Essa é a definição do VPN.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP6-03**
+```quizdown
+# Um teste tem especificidade de 90%. Qual frase interpreta corretamente esse valor?
+- [ ] 90% dos pacientes doentes têm teste positivo.
+  > **Incorreto.** Isso descreveria a sensibilidade, não a especificidade.
+- [ ] 90% dos pacientes com teste positivo são saudáveis.
+  > **Incorreto.** A especificidade não é a proporção de positivos que são saudáveis; isso se relaciona com o VPP (e com 1 − VPP), não com a especificidade.
+- [x] 90% dos pacientes saudáveis têm teste negativo.
+  > **Correto!** Especificidade é a proporção de saudáveis (padrão-ouro negativo) que testam negativo.
+- [ ] 90% dos pacientes com teste negativo são doentes.
+  > **Incorreto.** A especificidade não é a proporção de negativos que são doentes; o VPN olha para os negativos e pergunta se estão saudáveis.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP6-04**
+```quizdown
+# Um teste tem sensibilidade de 99% e especificidade de 40%. Para que tipo de decisão ele é mais útil?
+- [ ] Confirmar a doença quando o resultado é positivo.
+  > **Incorreto.** Com especificidade de 40%, um positivo ocorre em muitos saudáveis; o teste não confirma bem.
+- [x] Excluir a doença quando o resultado é negativo.
+  > **Correto!** Alta sensibilidade e resultado negativo tornam a doença pouco provável (SnNOut).
+- [ ] Estimar a prevalência da doença na população.
+  > **Incorreto.** A prevalência vem do contexto da população, não do desempenho do teste.
+- [ ] Substituir o padrão-ouro em qualquer situação.
+  > **Incorreto.** Nenhum teste dispensa um padrão-ouro adequado; a sensibilidade alta não cobre a especificidade baixa.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP6-05**
+```quizdown
+# O VPP de um teste é 80%. O que isso significa?
+- [ ] 80% dos pacientes doentes têm teste positivo.
+  > **Incorreto.** Essa é a definição de sensibilidade.
+- [x] 80% dos pacientes com teste positivo têm a doença.
+  > **Correto!** O VPP parte do resultado positivo e pergunta qual é a probabilidade de a doença estar presente.
+- [ ] 80% dos pacientes saudáveis têm teste negativo.
+  > **Incorreto.** Essa é a definição de especificidade.
+- [ ] 80% dos pacientes com teste negativo estão saudáveis.
+  > **Incorreto.** Essa é a definição do VPN.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP6-06**
+```quizdown
+# O VPN de um teste é 95%. O que isso significa?
+- [ ] 95% dos pacientes doentes têm teste negativo.
+  > **Incorreto.** O VPN parte do resultado negativo, não do grupo de doentes.
+- [ ] 95% dos pacientes com teste positivo estão saudáveis.
+  > **Incorreto.** Isso seria a probabilidade de estar saudável dado um teste positivo, que não é o VPN.
+- [ ] 95% dos pacientes saudáveis têm teste negativo.
+  > **Incorreto.** Essa é a definição de especificidade.
+- [x] 95% dos pacientes com teste negativo estão saudáveis.
+  > **Correto!** O VPN parte do resultado negativo e pergunta qual é a probabilidade de o paciente não ter a doença.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP6-07**
+```quizdown
+# O mesmo teste (sensibilidade 90%, especificidade 90%) é aplicado em uma população com 1% de prevalência e em outra com 20%. O que acontece com o VPP e o VPN?
+- [x] O VPP passa de cerca de 8,3% para cerca de 69,2%; o VPN passa de cerca de 99,9% para cerca de 97,3%.
+  > **Correto!** Com 1% de prevalência, VP=9 e FP=99; com 20%, VP=180 e FP=80. O VPP sobe de 8,3% para 69,2%; o VPN cai de 99,9% para 97,3%.
+- [ ] O VPP e o VPN permanecem iguais, porque sensibilidade e especificidade não mudam.
+  > **Incorreto.** Sensibilidade e especificidade ficam iguais, mas VPP e VPN dependem da composição da população.
+- [ ] O VPP diminui e o VPN aumenta quando a prevalência aumenta.
+  > **Incorreto.** O VPP aumenta com a prevalência; o VPN cai.
+- [ ] O VPP passa de 69,2% para 8,3%; o VPN de 97,3% para 99,9%.
+  > **Incorreto.** Os valores estão invertidos: o VPP é baixo com prevalência de 1% e alto com 20%.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP6-08**
+```quizdown
+# Por que o VPP de um mesmo teste pode mudar com a prevalência, enquanto a sensibilidade não muda?
+- [ ] Porque o teste fica mais preciso quando a doença é mais comum.
+  > **Incorreto.** A prevalência não altera a capacidade do teste de separar doentes e saudáveis; altera a proporção de positivos que são verdadeiros.
+- [x] Porque o VPP parte dos resultados positivos e sua composição depende de quantos saudáveis existem na população; a sensibilidade parte dos doentes e não depende dessa proporção.
+  > **Correto!** A sensibilidade é P(teste positivo | doente); o VPP é P(doente | teste positivo). O denominador do VPP inclui saudáveis positivos, que aumentam quando há poucos doentes.
+- [ ] Porque a sensibilidade é calculada apenas em pacientes saudáveis.
+  > **Incorreto.** A sensibilidade é calculada entre os doentes, não entre os saudáveis.
+- [ ] Porque a prevalência altera o ponto de corte do teste.
+  > **Incorreto.** O corte é uma escolha do avaliador; a prevalência não o muda automaticamente.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP6-09**
+```quizdown
+# Uma tabela 2x2 tem 200 doentes (180 com teste positivo) e 300 saudáveis (60 com teste positivo). Qual é a sensibilidade?
+- [ ] 75,0%
+  > **Incorreto.** 75,0% é a proporção de positivos que são doentes (VPP), não a sensibilidade.
+- [ ] 80,0%
+  > **Incorreto.** 80,0% é a proporção de saudáveis com teste negativo (especificidade).
+- [ ] 92,3%
+  > **Incorreto.** 92,3% é o VPN: 240 saudáveis com teste negativo entre os 260 negativos.
+- [x] 90,0%
+  > **Correto!** Sensibilidade = 180/200 = 0,900 = 90,0%.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP6-10**
+```quizdown
+# Na mesma tabela (200 doentes, 180 positivos; 300 saudáveis, 60 positivos), qual é a especificidade?
+- [ ] 90,0%
+  > **Incorreto.** 90,0% é a sensibilidade: 180/200.
+- [ ] 75,0%
+  > **Incorreto.** 75,0% é o VPP: 180/240.
+- [ ] 92,3%
+  > **Incorreto.** 92,3% é o VPN: 240/260.
+- [x] 80,0%
+  > **Correto!** Especificidade = 240/300 = 0,800 = 80,0%.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP6-11**
+```quizdown
+# Uma tabela 2x2 tem 100 doentes (80 com teste positivo) e 900 saudáveis (90 com teste positivo). Qual é o VPP?
+- [ ] 80,0%
+  > **Incorreto.** 80,0% é a sensibilidade: 80/100.
+- [ ] 90,0%
+  > **Incorreto.** 90,0% é a especificidade: 810/900.
+- [x] 47,1%
+  > **Correto!** VPP = 80/(80+90) = 80/170 = 47,1%. Mesmo com sensibilidade e especificidade altas, há mais saudáveis do que doentes, e muitos positivos são falsos positivos.
+- [ ] 97,6%
+  > **Incorreto.** 97,6% é o VPN: 810/(810+20).
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP6-12**
+```quizdown
+# Na mesma tabela (100 doentes, 80 positivos; 900 saudáveis, 90 positivos), qual é o VPN?
+- [ ] 47,1%
+  > **Incorreto.** 47,1% é o VPP: 80/170.
+- [ ] 80,0%
+  > **Incorreto.** 80,0% é a sensibilidade: 80/100.
+- [x] 97,6%
+  > **Correto!** VPN = 810/(810+20) = 810/830 = 97,6%.
+- [ ] 90,0%
+  > **Incorreto.** 90,0% é a especificidade: 810/900.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP6-13**
+```quizdown
+# Um teste tem sensibilidade 80% e especificidade 90%. Se a prevalência cair de 40% para 5%, o que acontece com sensibilidade e especificidade?
+- [ ] A sensibilidade cai e a especificidade sobe.
+  > **Incorreto.** Sensibilidade e especificidade são calculadas condicionadas ao status verdadeiro; a prevalência não as altera.
+- [ ] Ambas caem.
+  > **Incorreto.** A queda de prevalência não deteriora o desempenho do teste dentro de cada grupo.
+- [x] Permanecem iguais.
+  > **Correto!** Sensibilidade e especificidade não dependem da prevalência; o VPP e o VPN, sim.
+- [ ] A sensibilidade sobe e a especificidade cai.
+  > **Incorreto.** Isso descreveria uma mudança no corte, não o efeito da prevalência.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP6-14**
+```quizdown
+# Em uma triagem populacional de uma doença grave e tratável, qual erro deve receber mais atenção e qual ajuste no corte é coerente?
+- [x] Falso negativo; baixar o corte para aumentar a sensibilidade.
+  > **Correto!** Deixar passar um doente é o erro mais grave na triagem; baixar o corte aumenta a sensibilidade, aceitando mais falsos positivos.
+- [ ] Falso positivo; baixar o corte para aumentar a sensibilidade.
+  > **Incorreto.** O ajuste aumenta a sensibilidade, mas a prioridade na triagem é evitar deixar passar doentes (falso negativo), não o falso positivo.
+- [ ] Falso negativo; subir o corte para aumentar a especificidade.
+  > **Incorreto.** Subir o corte aumenta a especificidade, mas deixa passar mais doentes: aumenta os falsos negativos.
+- [ ] Falso positivo; subir o corte para aumentar a especificidade.
+  > **Incorreto.** Em uma triagem, o falso positivo é menos grave que o falso negativo; além disso, subir o corte aumentaria os falsos negativos.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP6-15**
+```quizdown
+# Ao baixar o ponto de corte de um teste, o que acontece com a sensibilidade e a especificidade?
+- [ ] A sensibilidade diminui e a especificidade aumenta.
+  > **Incorreto.** Esse é o efeito de subir o corte.
+- [x] A sensibilidade aumenta e a especificidade diminui.
+  > **Correto!** Com o corte mais baixo, mais pacientes são classificados como positivos: sobem os verdadeiros positivos e os falsos positivos, ou seja, a sensibilidade sobe e a especificidade cai.
+- [ ] Ambas aumentam.
+  > **Incorreto.** Não dá para ganhar nos dois ao mesmo tempo movendo o corte; é a gangorra.
+- [ ] Ambas diminuem.
+  > **Incorreto.** Um dos dois melhora: o corte mais baixo aumenta a sensibilidade.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP6-16**
+```quizdown
+# Um teste confirmatório para uma doença rara com tratamento agressivo deve priorizar qual propriedade e qual ajuste no corte?
+- [ ] Sensibilidade; baixar o corte.
+  > **Incorreto.** Baixar o corte aumenta a sensibilidade, mas também os falsos positivos; em um teste confirmatório com tratamento agressivo, isso é indesejável.
+- [ ] Sensibilidade; subir o corte.
+  > **Incorreto.** Subir o corte aumenta a especificidade, mas a prioridade correta é a especificidade, não a sensibilidade.
+- [x] Especificidade; subir o corte.
+  > **Correto!** Um falso positivo aqui pode levar a cirurgia ou quimioterapia desnecessárias; subir o corte aumenta a especificidade, aceitando mais falsos negativos.
+- [ ] Especificidade; baixar o corte.
+  > **Incorreto.** Baixar o corte aumenta a sensibilidade e reduz a especificidade, o oposto do que se quer em um teste confirmatório.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP6-17**
+```quizdown
+# Se a prevalência é 20% e o teste tem sensibilidade 90% e especificidade 90%, qual é o VPP?
+- [ ] 8,3%
+  > **Incorreto.** 8,3% é o VPP com prevalência de 1%.
+- [x] 69,2%
+  > **Correto!** Em 1.000 pessoas, 200 estão doentes: 180 VP e 20 FN; 800 são saudáveis: 720 VN e 80 FP. VPP = 180/(180+80) = 69,2%.
+- [ ] 90,0%
+  > **Incorreto.** 90,0% é a sensibilidade (e também a especificidade, neste exemplo); o VPP é outra conta.
+- [ ] 97,3%
+  > **Incorreto.** 97,3% é o VPN com prevalência de 20%.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP6-18**
+```quizdown
+# Qual é a fórmula do índice de Youden em proporções?
+- [ ] J = sensibilidade × especificidade.
+  > **Incorreto.** O produto não varia de −1 a 1 do modo como J varia e não representa a distância até a diagonal.
+- [ ] J = sensibilidade − especificidade.
+  > **Incorreto.** A diferença entre sensibilidade e especificidade não é o J; J = sensibilidade − (1 − especificidade).
+- [ ] J = VPP + VPN − 1.
+  > **Incorreto.** VPP e VPN dependem da prevalência; o J é calculado com sensibilidade e especificidade.
+- [x] J = sensibilidade + especificidade − 1.
+  > **Correto!** J = sensibilidade + especificidade − 1, ou, em pontos percentuais, sensibilidade + especificidade − 100.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP6-19**
+```quizdown
+# Um corte tem sensibilidade de 80% e especificidade de 70%. Qual é o J de Youden nesse corte?
+- [ ] 0,10
+  > **Incorreto.** 0,10 é a diferença entre 0,80 e 0,70; o J soma as duas e subtrai 1.
+- [ ] 0,56
+  > **Incorreto.** 0,56 é o produto 0,80 × 0,70, não o J.
+- [x] 0,50
+  > **Correto!** J = 0,80 + 0,70 − 1 = 0,50.
+- [ ] 1,50
+  > **Incorreto.** 1,50 é a soma 0,80 + 0,70 sem subtrair 1; o J não pode passar de 1.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP6-20**
+```quizdown
+# Qual é uma limitação importante do índice de Youden?
+- [x] Ele trata falsos positivos e falsos negativos como tendo o mesmo custo.
+  > **Correto!** J dá o mesmo peso aos dois erros; na clínica, os custos podem ser muito diferentes.
+- [ ] Ele depende da prevalência da doença.
+  > **Incorreto.** O J é calculado com sensibilidade e especificidade, que não dependem da prevalência; a escolha do corte por J não usa a prevalência.
+- [ ] Ele só pode ser calculado quando a AUC é 0,5.
+  > **Incorreto.** O J pode ser calculado em qualquer curva ROC; numa AUC de 0,5, o máximo é J = 0.
+- [ ] Ele não pode ser usado com testes contínuos.
+  > **Incorreto.** O J é justamente útil para escolher um corte em testes contínuos, usando sensibilidade e especificidade.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP6-21**
+```quizdown
+# Na curva ROC, o que representam os eixos horizontal e vertical?
+- [ ] Horizontal: sensibilidade; vertical: 1 − especificidade.
+  > **Incorreto.** Os eixos estão trocados: a taxa de falsos positivos fica no horizontal.
+- [x] Horizontal: 1 − especificidade; vertical: sensibilidade.
+  > **Correto!** O eixo horizontal é 1 − especificidade (taxa de falsos positivos) e o vertical é a sensibilidade (taxa de verdadeiros positivos).
+- [ ] Horizontal: prevalência; vertical: VPP.
+  > **Incorreto.** Prevalência e VPP não são os eixos da ROC.
+- [ ] Horizontal: VPP; vertical: VPN.
+  > **Incorreto.** A ROC não plota VPP contra VPN; ela usa sensibilidade e especificidade.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP6-22**
+```quizdown
+# Um ponto da curva ROC tem sensibilidade de 80% e especificidade de 90%. Quais são suas coordenadas (x, y)?
+- [ ] (0,80; 0,90)
+  > **Incorreto.** O eixo x é 1 − especificidade = 0,10; o eixo y é a sensibilidade = 0,80.
+- [ ] (0,20; 0,90)
+  > **Incorreto.** 0,20 seria 1 − 0,80; o x correto é 1 − 0,90 = 0,10.
+- [x] (0,10; 0,80)
+  > **Correto!** x = 1 − especificidade = 0,10; y = sensibilidade = 0,80.
+- [ ] (0,10; 0,90)
+  > **Incorreto.** O y deve ser a sensibilidade (0,80), não a especificidade (0,90).
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP6-23**
+```quizdown
+# Um teste tem AUC de 0,73. Qual interpretação é correta?
+- [x] A probabilidade de um paciente com a doença, escolhido ao acaso, ter um valor de teste maior do que um paciente sem a doença, escolhido ao acaso, é 0,73.
+  > **Correto!** A AUC também pode ser lida como a probabilidade de um caso ter valor mais alto que um controle; é uma medida de discriminação.
+- [ ] 73% dos pacientes doentes têm teste positivo.
+  > **Incorreto.** Isso seria a sensibilidade em um corte específico, não a AUC.
+- [ ] 73% dos pacientes com teste positivo são doentes.
+  > **Incorreto.** Isso seria o VPP em um corte e com uma prevalência específicos.
+- [ ] A sensibilidade é 73% em qualquer ponto de corte.
+  > **Incorreto.** A AUC resume todos os cortes; a sensibilidade varia com o corte.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP6-24**
+```quizdown
+# Qual é a AUC de um teste cuja curva ROC coincide com a diagonal?
+- [ ] 1,0
+  > **Incorreto.** AUC 1,0 é o teste perfeito, com a curva no canto superior esquerdo.
+- [x] 0,5
+  > **Correto!** A diagonal representa o acaso, e a área sob ela é 0,5.
+- [ ] 0,75
+  > **Incorreto.** 0,75 é uma discriminação intermediária, não a diagonal.
+- [ ] 0,0
+  > **Incorreto.** A AUC de 0,0 seria um teste perfeitamente invertido; a diagonal vale 0,5.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP6-25**
+```quizdown
+# Dois testes têm AUC de 0,92 e 0,80. O que se pode concluir?
+- [ ] O teste de AUC 0,92 é sempre melhor em todos os cortes.
+  > **Incorreto.** As curvas podem se cruzar; uma AUC maior não garante vantagem em cada corte.
+- [ ] A diferença de 0,12 é sempre clinicamente importante.
+  > **Incorreto.** Significância estatística e importância clínica são coisas diferentes; a diferença precisa ser interpretada no contexto.
+- [x] O teste de AUC 0,92 discrimina melhor em média, mas a AUC não garante superioridade em todos os cortes nem resolve os custos dos erros.
+  > **Correto!** A AUC é uma medida global de discriminação; para escolher um corte e um teste, é preciso olhar a curva, o contexto e os custos.
+- [ ] A AUC não pode ser usada para comparar testes.
+  > **Incorreto.** A AUC é uma das medidas usadas para comparar testes; ela só não conta a história toda.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP6-26**
+```quizdown
+# Na curva ROC, o J de Youden em um ponto corresponde a qual distância?
+- [ ] A distância horizontal até o eixo vertical.
+  > **Incorreto.** A distância horizontal relevante seria 1 − especificidade, não o J.
+- [ ] A área total sob a curva.
+  > **Incorreto.** A área sob a curva é a AUC; J é uma distância.
+- [x] A distância vertical do ponto até a diagonal y = x.
+  > **Correto!** J = sensibilidade − (1 − especificidade) = TPR − FPR, que é a distância vertical até a diagonal.
+- [ ] A distância até o canto superior esquerdo.
+  > **Incorreto.** A distância até o canto superior esquerdo é outro critério geométrico, não o J de Youden.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP6-27**
+```quizdown
+# Um teste tem sensibilidade de 90% e especificidade de 80%. Qual é o RV+?
+- [ ] 0,125
+  > **Incorreto.** 0,125 é o RV−: (1 − 0,90)/0,80 = 0,125, não o RV+.
+- [x] 4,5
+  > **Correto!** RV+ = 0,90/(1 − 0,80) = 0,90/0,20 = 4,5.
+- [ ] 0,20
+  > **Incorreto.** 0,20 é 1 − especificidade; o RV+ é a razão entre a sensibilidade e esse valor.
+- [ ] 5,0
+  > **Incorreto.** 5,0 é 1/(1 − 0,80), sem multiplicar pela sensibilidade; o RV+ é 4,5.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP6-28**
+```quizdown
+# Para o mesmo teste (sensibilidade 90%, especificidade 80%), qual é o RV−?
+- [ ] 4,5
+  > **Incorreto.** 4,5 é o RV+.
+- [x] 0,125
+  > **Correto!** RV− = (1 − sensibilidade)/especificidade = 0,10/0,80 = 0,125.
+- [ ] 0,25
+  > **Incorreto.** 0,25 seria 1/4; o RV− é 0,10/0,80.
+- [ ] 0,80
+  > **Incorreto.** 0,80 é a especificidade; o RV− divide 1 − sensibilidade por ela.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP6-29**
+```quizdown
+# Na coorte aSAH, no corte de Youden (0,205), o VPP foi 65,0% e o VPN foi 79,5%, com prevalência de 36,3% do desfecho ruim. Se o mesmo teste fosse aplicado a uma população com prevalência de 10%, mantendo sensibilidade e especificidade, o que se esperaria?
+- [x] VPP menor e VPN maior.
+  > **Correto!** Com menor prevalência, há proporcionalmente mais saudáveis; mais positivos serão falsos positivos (VPP menor) e mais negativos serão verdadeiros (VPN maior).
+- [ ] VPP maior e VPN menor.
+  > **Incorreto.** O efeito é o contrário: a menor prevalência reduz o VPP e aumenta o VPN.
+- [ ] Ambos menores.
+  > **Incorreto.** O VPN tende a subir quando a prevalência cai, porque os negativos passam a incluir proporcionalmente menos doentes.
+- [ ] Ambos iguais.
+  > **Incorreto.** O teste mantém sensibilidade e especificidade, mas o VPP e o VPN mudam com a prevalência.
+```
+:::
+
+::: {.questao-banco}
+**Questão #CAP6-30**
+```quizdown
+# No exemplo do s100b na aSAH, a AUC foi 0,731 (IC 95% 0,630–0,833), o corte de Youden foi 0,205, com sensibilidade de 63,4% e especificidade de 80,6%. Qual interpretação é correta?
+- [x] O s100b discrimina de forma moderada; o corte 0,205 tem sensibilidade 63,4% e especificidade 80,6%; o VPP desse corte depende da prevalência do desfecho na população.
+  > **Correto!** AUC 0,731 é uma discriminação moderada; os valores de sensibilidade e especificidade são os do corte de Youden, e o VPP varia com a prevalência.
+- [ ] O teste é perfeito, porque a AUC é maior que 0,7.
+  > **Incorreto.** AUC 1,0 seria um teste perfeito; 0,731 indica discriminação moderada, com sobreposição entre os grupos.
+- [ ] A sensibilidade é 80,6% e a especificidade é 63,4%.
+  > **Incorreto.** Os valores estão trocados: sensibilidade 63,4% e especificidade 80,6%.
+- [ ] O corte 0,205 é o que maximiza o VPP do teste.
+  > **Incorreto.** O corte de Youden maximiza J = sensibilidade + especificidade − 1, não o VPP.
+```
+:::
+
+
+## Referências
+
+As bases conceituais deste capítulo estão em [@pagano2004], [@vieira2008] e [@triola2017]. O índice de Youden foi proposto por [@youden1950]. A análise com curvas ROC e o conjunto de dados aSAH usam o pacote `pROC` [@robin2011], cujos dados originais são de [@turck2010]. Os exemplos numéricos e as simulações interativas foram construídos para o livro, com parâmetros declarados no texto.
+
+::: {.callout-tip}
+## Deixe o seu feedback!
+
+[Não se esqueça de curtir e comentar ao final desse capítulo.]{style="color: #2C3E50;"}<br>
+[Isso é muito importante para melhorar o livro interativo! ❤️]{style="color: #166534; font-weight: bold;"}
 :::

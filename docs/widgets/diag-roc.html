@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curva ROC interativa — ponto de corte e índice de Youden</title>
+<style>
+html,body{margin:0;height:100%;background:transparent}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#334155;-webkit-font-smoothing:antialiased}
+.w-p{--ink:#0b1220;--body:#334155;--muted:#64748b;--line:#e6ecf5;--grid:#eef2f8;--teal:#0d9488;--teal-soft:#ecfdf9;--indigo:#4f46e5;--amber:#d97706;--amber-soft:#fffbeb;
+  height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;background:#fff;padding:12px 16px 10px;border-radius:14px;color:var(--body)}
+.w-rc .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.w-rc .tag{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}
+.w-rc .presets{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.w-rc .chip{font:inherit;font-size:12px;font-weight:600;padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:#f8fafc;color:var(--ink);cursor:pointer}
+.w-rc .chip:hover{background:#eef2f8}
+.w-rc .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.w-rc .body{flex:1 1 auto;display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;min-height:0}
+.w-rc .ctl{display:flex;flex-direction:column;min-width:0}
+.w-rc .sl{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;font-weight:600;color:var(--ink);margin-top:6px}
+.w-rc .sl output{color:var(--teal);font-weight:800;font-variant-numeric:tabular-nums}
+.w-rc input[type=range]{width:100%;accent-color:var(--teal);margin:1px 0 0}
+.w-rc .sub{font-size:11px;color:var(--muted);margin:2px 0 0;line-height:1.35}
+.w-rc .btn{font:inherit;font-size:12px;font-weight:700;padding:6px 11px;border-radius:9px;border:1px solid #bfe9e3;background:var(--teal-soft);color:#0f766e;cursor:pointer;margin-top:10px}
+.w-rc .btn:hover{background:#dff7f2}
+.w-rc .btn:disabled{opacity:.45;cursor:default}
+.w-rc .read{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:8px 11px;margin-top:auto}
+.w-rc .lab{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.w-rc .big{font-size:34px;font-weight:800;letter-spacing:-.03em;color:var(--amber);line-height:1.05;font-variant-numeric:tabular-nums}
+.w-rc .expr{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.5}
+.w-rc .expr b{color:var(--ink)}
+.w-rc .expr .t{color:var(--teal);font-weight:800}
+.w-rc .viz{display:flex;flex-direction:column;gap:4px;min-width:0;min-height:0}
+.w-rc .viz svg{display:block;width:100%;min-height:0}
+.w-rc .viz .roc{flex:1 1 auto}
+.w-rc .viz .jcu{flex:0 0 34%}
+.w-rc .hint{font-size:11px;color:var(--muted);line-height:1.35}
+.w-rc .hint b{color:var(--ink)}
+@media (max-width:620px){
+  .w-rc{padding:9px 11px 7px;gap:6px}
+  .w-rc .body{grid-template-columns:1fr;gap:8px}
+  .w-rc .presets{margin-left:0}
+  .w-rc .big{font-size:26px}
+  .w-rc .viz .jcu{flex:0 0 130px}
+}
+</style>
+</head>
+<body>
+<div class="w-p w-rc">
+  <div class="top">
+    <span class="tag">Curva ROC · o corte vira um ponto</span>
+    <div class="presets">
+      <button class="chip on" type="button" data-d="20">teste bom</button>
+      <button class="chip" type="button" data-d="12">médio</button>
+      <button class="chip" type="button" data-d="5">fraco</button>
+      <button class="chip" type="button" data-d="0">moeda</button>
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="ctl">
+      <div class="sl"><span>ponto de corte</span><output id="o-c">55</output></div>
+      <input type="range" id="s-c" min="0" max="120" step="1" value="55">
+      <p class="sub">abaixo do corte o teste diz “negativo”; acima, “positivo”.</p>
+
+      <div class="sl"><span>distância entre as curvas</span><output id="o-d">20</output></div>
+      <input type="range" id="s-d" min="0" max="40" step="1" value="20">
+      <p class="sub">quanto o biomarcador separa doentes de saudáveis (em pontos).</p>
+
+      <button class="btn" id="otimo" type="button">Ir para o corte de Youden (máx. J)</button>
+
+      <div class="read">
+        <div class="lab">índice de Youden · J = sens + espec − 1</div>
+        <div class="big" id="b-j">0,60</div>
+        <div class="expr" id="b-expr"></div>
+      </div>
+    </div>
+
+    <div class="viz">
+      <svg class="roc" id="roc" viewBox="0 0 520 250" role="img" aria-label="Curva ROC com o ponto do corte atual"></svg>
+      <svg class="jcu" id="jc" viewBox="0 0 520 140" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Índice de Youden em função do ponto de corte"></svg>
+      <div class="hint" id="hint"></div>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var MU_S = 40, SD_S = 10, SD_D = 10;
+  var st = { c: 55, d: 20 };
+  var CMIN = 0, CMAX = 120;
+
+  function fmt(v, d) { return v.toFixed(d === undefined ? 3 : d).replace('.', ',').replace('-', '\u2212'); }
+  function pct(v, d) { return (v * 100).toFixed(d === undefined ? 1 : d).replace('.', ',') + '%'; }
+  function erf(x) {
+    var s = x < 0 ? -1 : 1; x = Math.abs(x);
+    var t = 1 / (1 + 0.3275911 * x);
+    var y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+    return s * y;
+  }
+  function pnorm(x, mu, sd) { return 0.5 * (1 + erf((x - mu) / (sd * Math.SQRT2))); }
+
+  function sens(c) { return 1 - pnorm(c, MU_S + st.d, SD_D); }
+  function espec(c) { return pnorm(c, MU_S, SD_S); }
+  function jota(c) { return sens(c) + espec(c) - 1; }
+  function auc() { return pnorm(st.d / Math.sqrt(SD_S * SD_S + SD_D * SD_D), 0, 1); }
+
+  /* corte que maximiza J: varredura fina */
+  function corteOtimo() {
+    var best = 0, bc = 0;
+    for (var c = CMIN; c <= CMAX; c += 0.05) {
+      var j = jota(c);
+      if (j > best) { best = j; bc = c; }
+    }
+    return { c: bc, j: best };
+  }
+
+  function setaCorte(c) {
+    st.c = Math.max(CMIN, Math.min(CMAX, Math.round(c)));
+    $('s-c').value = st.c;
+    desenha();
+  }
+
+  function desenha() {
+    var c = st.c, sen = sens(c), esp = espec(c), j = sen + esp - 1, a = auc(), ot = corteOtimo();
+    $('o-c').textContent = c;
+    $('o-d').textContent = st.d;
+    $('b-j').textContent = fmt(j, 2);
+    $('b-expr').innerHTML =
+      'sens = <span class="t">' + pct(sen) + '</span> · espec = <span class="t">' + pct(esp) + '</span><br>' +
+      'AUC = <b>' + fmt(a, 3) + '</b> · corte ótimo (máx. J) ' +
+      (ot.j < 0.01 ? '<b>—</b>' : 'em <b>' + ot.c.toFixed(0) + '</b>');
+    $('otimo').disabled = ot.j < 0.01;
+
+    var fpr = 1 - esp;
+    $('hint').innerHTML = 'O <b>J</b> é a distância vertical entre o ponto e a diagonal tracejada: quanto mais alto acima dela, melhor o corte. ' +
+      'A AUC não muda com o corte — ela é do <b>teste</b>.';
+
+    /* ---------- ROC ---------- */
+    var W = 520, H = 250, L = 44, R = 16, T = 12, B = 38;
+    var PW = W - L - R, PH = H - T - B;
+    var X = function (v) { return L + PW * v; };
+    var Y = function (v) { return T + PH * (1 - v); };
+    var s = '';
+
+    for (var t = 0; t <= 4; t++) {
+      var v = t / 4;
+      s += '<line x1="' + X(v) + '" y1="' + Y(0) + '" x2="' + X(v) + '" y2="' + Y(1) + '" stroke="#eef2f8" stroke-width="1"/>';
+      s += '<line x1="' + X(0) + '" y1="' + Y(v) + '" x2="' + X(1) + '" y2="' + Y(v) + '" stroke="#eef2f8" stroke-width="1"/>';
+      s += '<text x="' + X(v) + '" y="' + (Y(0) + 16) + '" text-anchor="middle" font-size="11" fill="#94a3b8" font-family="system-ui,sans-serif">' + fmt(v, v === 0 || v === 1 ? 0 : 2) + '</text>';
+      s += '<text x="' + (X(0) - 7) + '" y="' + (Y(v) + 4) + '" text-anchor="end" font-size="11" fill="#94a3b8" font-family="system-ui,sans-serif">' + fmt(v, v === 0 || v === 1 ? 0 : 2) + '</text>';
+    }
+    s += '<line x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + X(1) + '" y2="' + Y(1) + '" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 4"/>';
+
+    /* area sob a curva */
+    var pts = [], i;
+    for (i = 0; i <= 240; i++) {
+      var cc = CMAX - (CMAX - CMIN) * i / 240;
+      var sp = espec(cc);
+      pts.push([1 - sp, sens(cc)]);
+    }
+    pts.sort(function (p, q) { return p[0] - q[0]; });
+    var ar = 'M' + X(pts[0][0]).toFixed(1) + ',' + Y(0).toFixed(1) + ' ';
+    pts.forEach(function (p) { ar += 'L' + X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1) + ' '; });
+    ar += 'L' + X(pts[pts.length - 1][0]).toFixed(1) + ',' + Y(0).toFixed(1) + ' Z';
+    s += '<path d="' + ar + '" fill="rgba(13,148,136,.10)"/>';
+    var line = '';
+    pts.forEach(function (p, k) { line += (k ? 'L' : 'M') + X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1) + ' '; });
+    s += '<path d="' + line + '" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linejoin="round"/>';
+
+    /* ponto ótimo */
+    var noOtimo = Math.abs(c - ot.c) < 2;
+    if (ot.j >= 0.01) {
+      var ox = 1 - espec(ot.c), oy = sens(ot.c);
+      s += '<circle cx="' + X(ox) + '" cy="' + Y(oy) + '" r="5" fill="#fff" stroke="#0d9488" stroke-width="2.2"/>';
+      if (!noOtimo) {
+        var yOt = Y(oy) - 9;
+        if (yOt < 12) yOt = Y(oy) + 18;
+        s += '<text x="' + (X(ox) - 8) + '" y="' + yOt + '" text-anchor="end" font-size="11" fill="#0f766e" font-weight="700" font-family="system-ui,sans-serif">máx. J</text>';
+      }
+    }
+
+    /* ponto do corte atual + segmento J até a diagonal */
+    var px = X(fpr), py = Y(sen), dy = Y(fpr);
+    s += '<line x1="' + px + '" y1="' + py + '" x2="' + px + '" y2="' + dy + '" stroke="#d97706" stroke-width="2.4"/>';
+    if (j > 0.03) {
+      s += '<text x="' + (px + 7) + '" y="' + ((py + dy) / 2 + 4) + '" font-size="12" font-weight="800" fill="#b45309" font-family="system-ui,sans-serif">J</text>';
+    }
+    s += '<circle cx="' + px + '" cy="' + py + '" r="6" fill="#0d9488" stroke="#fff" stroke-width="1.5"/>';
+    var rotCorte = 'corte ' + c + (noOtimo && ot.j >= 0.01 ? ' · máx. J' : '');
+    var ancCorte = px > W - 105 ? 'end' : 'start';
+    var xCorte = px + (ancCorte === 'end' ? -10 : 10);
+    var yCorte = py - 9;
+    if (yCorte < 12) yCorte = py + 20;
+    s += '<text x="' + xCorte + '" y="' + yCorte + '" text-anchor="' + ancCorte + '" font-size="11.5" font-weight="700" fill="#0f766e" font-family="system-ui,sans-serif">' + rotCorte + '</text>';
+
+    s += '<text x="' + (W - R) + '" y="' + (H - 4) + '" text-anchor="end" font-size="11.5" fill="#64748b" font-family="system-ui,sans-serif" font-style="italic">1 − especificidade</text>';
+    s += '<text x="' + (L - 30) + '" y="' + (T + PH / 2) + '" text-anchor="middle" font-size="11.5" fill="#64748b" font-family="system-ui,sans-serif" font-style="italic" transform="rotate(-90 ' + (L - 30) + ' ' + (T + PH / 2) + ')">sensibilidade</text>';
+    s += '<text x="' + X(0.98) + '" y="' + Y(0.06) + '" text-anchor="end" font-size="13" font-weight="800" fill="#0f766e" font-family="system-ui,sans-serif">AUC = ' + fmt(a, 3) + '</text>';
+    $('roc').innerHTML = s;
+
+    /* ---------- J em função do corte ---------- */
+    var W2 = 520, H2 = 140, L2 = 44, R2 = 16, T2 = 10, B2 = 30;
+    var PW2 = W2 - L2 - R2, PH2 = H2 - T2 - B2;
+    var X2 = function (v) { return L2 + PW2 * v / CMAX; };
+    var Y2 = function (v) { return T2 + PH2 * (1 - v); };
+    var j2 = '';
+    [0, 0.5, 1].forEach(function (v) {
+      j2 += '<line x1="' + L2 + '" y1="' + Y2(v) + '" x2="' + (W2 - R2) + '" y2="' + Y2(v) + '" stroke="#eef2f8" stroke-width="1"/>';
+      j2 += '<text x="' + (L2 - 7) + '" y="' + (Y2(v) + 4) + '" text-anchor="end" font-size="10.5" fill="#94a3b8" font-family="system-ui,sans-serif">' + fmt(v, 1) + '</text>';
+    });
+    [0, 30, 60, 90, 120].forEach(function (v) {
+      j2 += '<text x="' + X2(v) + '" y="' + (H2 - 18) + '" text-anchor="middle" font-size="10.5" fill="#94a3b8" font-family="system-ui,sans-serif">' + v + '</text>';
+    });
+    var cur = '';
+    for (var k = 0; k <= 240; k++) {
+      var cv = CMIN + (CMAX - CMIN) * k / 240;
+      cur += (k ? 'L' : 'M') + X2(cv).toFixed(1) + ',' + Y2(Math.max(0, jota(cv))).toFixed(1) + ' ';
+    }
+    j2 += '<path d="' + cur + '" fill="none" stroke="#d97706" stroke-width="2" stroke-linejoin="round"/>';
+    if (ot.j >= 0.01) {
+      j2 += '<line x1="' + X2(ot.c) + '" y1="' + Y2(0) + '" x2="' + X2(ot.c) + '" y2="' + Y2(ot.j) + '" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="3 3"/>';
+      j2 += '<circle cx="' + X2(ot.c) + '" cy="' + Y2(ot.j) + '" r="4.2" fill="#fff" stroke="#0d9488" stroke-width="2"/>';
+    }
+    j2 += '<circle cx="' + X2(c) + '" cy="' + Y2(Math.max(0, j)) + '" r="5" fill="#d97706" stroke="#fff" stroke-width="1.4"/>';
+    j2 += '<text x="' + (W2 - R2) + '" y="' + (T2 + 10) + '" text-anchor="end" font-size="11" fill="#b45309" font-weight="800" font-family="system-ui,sans-serif">J(corte)</text>';
+    if (ot.j >= 0.01) {
+      j2 += '<text x="' + X2(ot.c) + '" y="' + (Y2(ot.j) - 8) + '" text-anchor="middle" font-size="10.5" fill="#0f766e" font-weight="700" font-family="system-ui,sans-serif">máx. ' + fmt(ot.j, 2) + '</text>';
+    }
+    j2 += '<text x="' + (L2 + PW2 / 2) + '" y="' + (H2 - 3) + '" text-anchor="middle" font-size="10.5" fill="#64748b" font-style="italic" font-family="system-ui,sans-serif">ponto de corte</text>';
+    $('jc').innerHTML = j2;
+  }
+
+  $('s-c').addEventListener('input', function (e) { st.c = +e.target.value; desenha(); });
+  $('s-d').addEventListener('input', function (e) { st.d = +e.target.value; desenha(); });
+  $('otimo').addEventListener('click', function () { setaCorte(corteOtimo().c); });
+
+  document.querySelectorAll('.w-rc .chip').forEach(function (b) {
+    b.addEventListener('click', function () {
+      st.d = +b.dataset.d;
+      $('s-d').value = st.d;
+      document.querySelectorAll('.w-rc .chip').forEach(function (x) { x.classList.toggle('on', x === b); });
+      desenha();
+    });
+  });
+
+  var q = new URLSearchParams(location.search);
+  if (q.get('c')) st.c = Math.max(CMIN, Math.min(CMAX, +q.get('c')));
+  if (q.get('d')) st.d = Math.max(0, Math.min(40, +q.get('d')));
+  $('s-c').value = st.c; $('s-d').value = st.d;
+  desenha();
+})();
+</script>
+</body>
+</html>

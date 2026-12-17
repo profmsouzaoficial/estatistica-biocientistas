@@ -81,7 +81,7 @@ O doente que o teste mandou para casa.
 
 ## Sensibilidade e especificidade
 
-São propriedades **intrínsecas** do teste: medem o desempenho **sabendo-se** o status real.
+São propriedades do teste: medem o desempenho **sabendo-se** o status real — e não dependem da prevalência.
 
 ::: {.formula}
 $$\text{Sensibilidade} = \frac{VP}{VP + FN} \qquad \text{Especificidade} = \frac{VN}{VN + FP}$$
@@ -177,6 +177,12 @@ round(c(Sens = sens,
 
 <p class="small">Troque 15 por 150 e veja o VPP desabar: mais falsos positivos, mesma sensibilidade.</p>
 
+## A tabela 2x2 ao vivo
+
+<iframe class="w-frame" src="../../widgets/diag-tabela.html" title="Tabela 2x2 interativa: altere VP, FP, FN e VN e veja sensibilidade, especificidade, VPP, VPN e razões de verossimilhança" style="height:430px"></iframe>
+
+<p class="small">O widget também calcula as razões de verossimilhança (RV) — explicadas no livro. Troque o preset para <b>doença rara · 1%</b> e compare o VPP.</p>
+
 ## A gangorra do ponto de corte
 
 Exames de verdade devolvem um **número**, não um "positivo". Transformá-lo em diagnóstico exige escolher um **ponto de corte**.
@@ -213,17 +219,56 @@ Marcador tumoral que leva a cirurgia e quimioterapia: corte alto. Só se declara
 
 <p class="small">A pergunta não é "qual teste é melhor", mas "qual erro eu não posso cometer neste paciente".</p>
 
+## A gangorra ao vivo
+
+<iframe class="w-frame" src="../../widgets/diag-corte.html" title="Ponto de corte interativo: mova o corte e a distância entre as curvas e veja sensibilidade, especificidade e o índice de Youden" style="height:430px"></iframe>
+
+<p class="small">No corte 50, sensibilidade e especificidade são 84,1% cada. O J no canto é o índice de Youden; ele volta depois da curva ROC.</p>
+
 ## A curva ROC resume a gangorra
 
-Em vez de testar corte por corte, a curva ROC calcula **todos** de uma vez: sensibilidade no eixo vertical, 1 − especificidade no horizontal.
+Em vez de testar corte por corte, a curva ROC calcula **todos** de uma vez: cada ponto é um corte; sensibilidade no eixo vertical, 1 − especificidade no horizontal.
 
 ::: {.keybox}
-Quanto mais a curva se aproxima do **canto superior esquerdo**, melhor o teste.
+Quanto mais a curva se afasta da **diagonal** em direção ao canto superior esquerdo, melhor a discriminação.
 
 A diagonal é o teste inútil — acerta tanto quanto jogar moeda.
 :::
 
-<p class="small">A área sob a curva (AUC) vira um único número: 0,5 é moeda; 1,0 é teste perfeito.</p>
+<p class="small">A área sob a curva (AUC) resume a discriminação: 0,5 é moeda; 1,0 é teste perfeito. A AUC não é a acurácia nem escolhe o corte.</p>
+
+## A curva ROC, corte a corte
+
+<iframe class="w-frame" src="../../widgets/diag-roc.html" title="Curva ROC interativa: mova o ponto de corte e veja sensibilidade, especificidade, AUC e o índice de Youden" style="height:430px"></iframe>
+
+<p class="small">A AUC não muda quando o corte se move: ela resume a curva inteira. Mude o preset e compare o teste bom (AUC 0,92) com o fraco (0,64).</p>
+
+## O índice de Youden
+
+::::: {.split}
+:::: {.col}
+<img src="../../img/cap06/fig06_youden.png" style="width:100%">
+<p class="figcap">Máximo 68,3% no corte 50 (sens. = espec. = 84,1%).</p>
+::::
+
+:::: {.col}
+::: {.formula}
+$$J = \text{Sensibilidade} + \text{Especificidade} - 1$$
+:::
+
+- J é a **distância vertical** do ponto da ROC até a diagonal.
+- O corte de Youden **maximiza J**.
+- Pesos iguais para FP e FN; **não incorpora** prevalência nem custos.
+::::
+:::::
+
+## Dados reais: s100b na aSAH
+
+113 pacientes com hemorragia subaracnóidea: 72 com desfecho bom (controles) e 41 com desfecho ruim (casos).
+
+<img src="../../img/cap06/fig06_asah.png" style="width:96%">
+
+<p class="figcap">A: s100b por desfecho. B: curva ROC. AUC 0,731 (IC 95% 0,630–0,833); corte de Youden 0,205: sensibilidade 63,4%, especificidade 80,6%.</p>
 
 ## Pause e pense
 
@@ -242,20 +287,22 @@ Teste B: sensibilidade 70%, especificidade 99%.
 
 ## O que levar daqui
 
-::: {.incremental}
+::: {.incremental style="font-size:0.9em"}
 - **Sensibilidade e especificidade descrevem o teste** — não dependem da prevalência.
 - **VPP e VPN descrevem o paciente** — e mudam radicalmente com a prevalência.
 - **SnNOut, SpPIn** — teste sensível exclui; teste específico confirma.
 - **O ponto de corte é uma escolha clínica**, não estatística: depende do custo de cada erro.
+- **A AUC resume a discriminação** — 0,5 é moeda, 1,0 é perfeito; não é a acurácia.
+- **O índice de Youden escolhe um corte** que maximiza sensibilidade + especificidade − 1, com pesos iguais.
 :::
 
 ## Próximos passos
 
-Sabemos medir um teste e quantificar sua incerteza. O próximo passo é o salto: **do dado observado para a conclusão sobre a população**.
+Sabemos medir um teste, comparar cortes e resumir sua discriminação. O próximo passo é o salto: **do dado observado para a conclusão sobre a população**.
 
 ::: {.callout-note icon="false"}
 ## 📚 Material de apoio
-Para revisar a teoria, resolver as questões e brincar com o ponto de corte, acesse o capítulo no livro interativo.
+Para revisar a teoria, resolver as questões e brincar com a tabela 2x2, o ponto de corte e a curva ROC, acesse o capítulo no livro interativo.
 
 [Ir para o Livro Interativo: Capítulo 6](../../cap06_diagnosticos.html){target="_blank"}
 :::
