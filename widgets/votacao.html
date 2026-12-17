@@ -131,6 +131,13 @@
     });
   }
 
+  /* Diz "oi" para o apresentador: como alguns brokers públicos não guardam
+     mensagens retidas, quem entra depois do slide aberto pediria a rodada em
+     vão. O apresentador responde republicando a sessão. */
+  function ola() {
+    if (cli && conectado) cli.publish(ROOT + '/oi/' + dev, JSON.stringify({ t: Date.now() }), false);
+  }
+
   function enviar(n, o) {
     var el = $('ok-' + n);
     if (el) { el.className = 'ok'; el.textContent = conectado ? 'enviando…' : 'sem conexão — toque de novo'; }
@@ -173,7 +180,7 @@
       brokers: BROKERS,
       topic: ROOT + '/#',
       clientId: 'bcds-v-' + dev.slice(0, 14),
-      onConnect: function () { conectado = true; estado(); if (rodada >= 1 && assinatura() !== ultima) desenha(); },
+      onConnect: function () { conectado = true; estado(); ola(); if (rodada >= 1 && assinatura() !== ultima) desenha(); },
       onDown: function () { conectado = false; estado(); },
       onMessage: function (topico, texto) {
         if (topico === ROOT + '/sessao') {
@@ -187,7 +194,8 @@
       }
     });
     desenha();
-    setTimeout(function () { if (rodada < 1 && !$('aviso').style.display) estado(); }, 3000);
+    ola();
+    setInterval(function () { if (rodada < 1) ola(); }, 4000);
   }
 
   inicia();

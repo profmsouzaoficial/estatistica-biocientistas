@@ -158,6 +158,10 @@
       atualiza();
       return;
     }
+    if (topico.indexOf(ROOT + '/oi/') === 0) {
+      if (rodada > 0) publicaSessao(rodada);
+      return;
+    }
     if (topico.indexOf(ROOT + '/v/') === 0) {
       if (!texto) { delete votos[topico]; atualiza(); return; }
       var a = topico.split('/');
