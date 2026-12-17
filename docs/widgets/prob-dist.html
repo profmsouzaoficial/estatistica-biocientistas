@@ -63,6 +63,10 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;colo
   var svg = $('chart'), ctl = $('ctl'), hint = $('hint');
   var dist = 'binom';
   var st = { n: 10, p: 0.70, k: 7, lam: 2, kp: 3, mu: 165, sd: 8, x: 170 };
+  /* Poisson e normal usam escalas fixas: o eixo não fica se recomputando a cada
+     movimento — é o modelo que desliza / achata, não o gráfico. */
+  var KMAX = 16;
+  var nd = null;
 
   var W = 660, H = 320, L = 46, R = 14, T = 16, B = 40;
   var PW = W - L - R, PH = H - T - B;
@@ -155,7 +159,7 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;colo
   /* ---------- poisson ---------- */
   function renderPois() {
     var lam = st.lam;
-    var kmax = Math.min(30, Math.max(12, Math.ceil(lam + 4 * Math.sqrt(lam))));
+    var kmax = KMAX;
     if (st.kp > kmax) st.kp = kmax;
     var probs = [], i;
     for (i = 0; i <= kmax; i++) probs.push(pois(i, lam));
@@ -186,15 +190,14 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;colo
   /* ---------- normal ---------- */
   function renderNorm() {
     var mu = st.mu, sd = st.sd, x0 = st.x;
-    var xmin = mu - 4 * sd, xmax = mu + 4 * sd;
-    var ymax = dnorm(mu, mu, sd) * 1.15;
+    var xmin = nd.x0, xmax = nd.x1, ymax = nd.ymax;
 
     var pts = [], i;
     for (i = 0; i <= 160; i++) {
       var xv = xmin + (xmax - xmin) * i / 160;
       pts.push([L + PW * (i / 160), T + PH - PH * (dnorm(xv, mu, sd) / ymax)]);
     }
-    var s = axes(xmin, xmax, ymax, ticksNorm(xmin, xmax, mu, sd), 'valor de X', true);
+    var s = axes(xmin, xmax, ymax, nd.ticks, 'valor de X', true);
 
     var area = 'M' + pts[0][0].toFixed(1) + ',' + (T + PH) + ' ';
     pts.forEach(function (p) { if (p[0] <= L + PW * (x0 - xmin) / (xmax - xmin)) area += 'L' + p[0].toFixed(1) + ',' + p[1].toFixed(1) + ' '; });
@@ -212,7 +215,7 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;colo
     $('read').innerHTML =
       '<div class="lab">P(X ≤ ' + nf(x0) + ')</div><div class="big">' + pct(prob) + '</div>' +
       '<div class="expr">z = (' + nf(x0) + ' − ' + nf(mu) + ') / ' + nf(sd) + ' = <b>' + fmt(z, 2) + '</b><br>μ = <b>' + nf(mu) + '</b> · σ = <b>' + nf(sd) + '</b><br>68% entre <b>' + nf((mu - sd).toFixed(0)) + '</b> e <b>' + nf((mu + sd).toFixed(0)) + '</b></div>';
-    hint.innerHTML = 'Arraste <b>x</b> para mover o corte: a área teal é a probabilidade. O z-score diz quantos desvios-padrão o valor está da média.';
+    hint.innerHTML = 'O eixo fica <b>fixo</b>: mexer em <b>μ</b> desliza a curva; mexer em <b>σ</b> a achata ou estica. A área teal é P(X ≤ x) e o z-score conta quantos desvios-padrão x está da média.';
   }
 
   function ticks(a, b) {
@@ -220,10 +223,33 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;colo
     for (var t = a; t <= b; t += step) out.push(t);
     return out;
   }
-  function ticksNorm(xmin, xmax, mu, sd) {
-    var out = [];
-    for (var m = -4; m <= 4; m++) out.push(Math.round(mu + m * sd));
-    return out;
+  function niceStep(v) {
+    var p = Math.pow(10, Math.floor(Math.log(v) / Math.LN10));
+    var m = v / p;
+    if (m <= 1) return p;
+    if (m <= 2) return 2 * p;
+    if (m <= 5) return 5 * p;
+    return 10 * p;
+  }
+  /* A janela do eixo é decidida uma vez, a partir dos valores iniciais. */
+  function initNorm() {
+    var sd0 = st.sd, mu0 = st.mu;
+    nd = {
+      x0: mu0 - 5 * sd0,
+      x1: mu0 + 5 * sd0,
+      sdMin: Math.max(1, Math.round(sd0 * 0.6)),
+      sdMax: Math.max(1, Math.round(sd0 * 1.6)),
+      muMin: Math.round(mu0 - 2 * sd0),
+      muMax: Math.round(mu0 + 2 * sd0),
+      ticks: []
+    };
+    if (nd.sdMax <= nd.sdMin) nd.sdMax = nd.sdMin + 1;
+    nd.ymax = dnorm(0, 0, nd.sdMin) * 1.12;
+    var step = niceStep((nd.x1 - nd.x0) / 8);
+    for (var t = Math.ceil(nd.x0 / step) * step; t <= nd.x1 + 1e-9; t += step) nd.ticks.push(Math.round(t));
+    st.mu = Math.min(nd.muMax, Math.max(nd.muMin, st.mu));
+    st.sd = Math.min(nd.sdMax, Math.max(nd.sdMin, st.sd));
+    st.x = Math.min(nd.x1, Math.max(nd.x0, st.x));
   }
 
   /* ---------- controles ---------- */
@@ -237,15 +263,15 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;colo
         '<div class="read" id="read"></div>';
     } else if (dist === 'pois') {
       h = '<div class="sl"><span>λ · eventos por intervalo</span><output id="o-lam">' + nf(st.lam.toFixed(1)) + '</output></div>' +
-        '<input type="range" id="s-lam" min="2" max="120" step="1" value="' + Math.round(st.lam * 10) + '">' +
+        '<input type="range" id="s-lam" min="5" max="60" step="1" value="' + Math.round(st.lam * 10) + '">' +
         '<div class="read" id="read"></div>';
     } else {
       h = '<div class="sl"><span>μ · média</span><output id="o-mu">' + nf(st.mu) + '</output></div>' +
-        '<input type="range" id="s-mu" min="20" max="200" step="1" value="' + st.mu + '">' +
+        '<input type="range" id="s-mu" min="' + nd.muMin + '" max="' + nd.muMax + '" step="1" value="' + st.mu + '">' +
         '<div class="sl"><span>σ · desvio-padrão</span><output id="o-sd">' + nf(st.sd) + '</output></div>' +
-        '<input type="range" id="s-sd" min="1" max="40" step="1" value="' + st.sd + '">' +
+        '<input type="range" id="s-sd" min="' + nd.sdMin + '" max="' + nd.sdMax + '" step="1" value="' + st.sd + '">' +
         '<div class="sl"><span>x · valor de corte</span><output id="o-x">' + nf(st.x) + '</output></div>' +
-        '<input type="range" id="s-x" min="' + Math.round(st.mu - 4 * st.sd) + '" max="' + Math.round(st.mu + 4 * st.sd) + '" step="1" value="' + st.x + '">' +
+        '<input type="range" id="s-x" min="' + Math.round(nd.x0) + '" max="' + Math.round(nd.x1) + '" step="1" value="' + st.x + '">' +
         '<div class="read" id="read"></div>';
     }
     ctl.innerHTML = h;
@@ -254,23 +280,20 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;colo
   function ligarCtl() {
     var e;
     if (dist === 'binom') {
-      e = $('s-n'); e.addEventListener('input', function () { st.n = +e.value; renderBinom(); });
-      e = $('s-p'); e.addEventListener('input', function () { st.p = +e.value / 100; renderBinom(); });
+      /* use this.value (o próprio controle), não a variável e — que é
+         reatribuída em seguida e faria o slider ler o valor do vizinho. */
+      e = $('s-n'); e.addEventListener('input', function () { st.n = +this.value; render(); });
+      e = $('s-p'); e.addEventListener('input', function () { st.p = +this.value / 100; render(); });
     } else if (dist === 'pois') {
-      e = $('s-lam'); e.addEventListener('input', function () { st.lam = +e.value / 10; renderPois(); });
+      e = $('s-lam'); e.addEventListener('input', function () { st.lam = +this.value / 10; render(); });
     } else {
       e = $('s-mu'); e.addEventListener('input', function () {
-        var d = st.mu - +e.value; st.mu = +e.value; st.x = Math.round(st.x - d);
-        var sx = $('s-x'); sx.min = Math.round(st.mu - 4 * st.sd); sx.max = Math.round(st.mu + 4 * st.sd);
-        sx.value = st.x; renderNorm(); atualizaRotulos();
+        st.mu = +this.value; render();
       });
       e = $('s-sd'); e.addEventListener('input', function () {
-        st.sd = +e.value; var sx = $('s-x');
-        sx.min = Math.round(st.mu - 4 * st.sd); sx.max = Math.round(st.mu + 4 * st.sd);
-        if (st.x < +sx.min) st.x = +sx.min; if (st.x > +sx.max) st.x = +sx.max;
-        sx.value = st.x; renderNorm(); atualizaRotulos();
+        st.sd = +this.value; render();
       });
-      e = $('s-x'); e.addEventListener('input', function () { st.x = +e.value; renderNorm(); atualizaRotulos(); });
+      e = $('s-x'); e.addEventListener('input', function () { st.x = +this.value; render(); });
     }
   }
 
@@ -326,6 +349,13 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;colo
   if (q.get('sd')) st.sd = +q.get('sd');
   if (q.get('x')) st.x = +q.get('x');
 
+  /* λ vai até 6,0 no controle → o eixo de Poisson cobre 0..16 barras, fixo. */
+  KMAX = Math.ceil(6 + 4 * Math.sqrt(6));
+  st.n = Math.min(30, Math.max(1, st.n));
+  st.p = Math.min(0.95, Math.max(0.05, st.p));
+  st.lam = Math.min(6, Math.max(0.5, st.lam));
+  st.kp = Math.min(KMAX, Math.max(0, st.kp));
+  initNorm();
   renderCtl(); ligarCtl(); render();
 })();
 </script>

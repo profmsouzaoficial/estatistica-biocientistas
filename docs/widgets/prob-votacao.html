@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Votação ao vivo — Qual modelo?</title>
+<style>
+  :root{--ink:#0b1220;--body:#334155;--muted:#64748b;--line:#e6ecf5;--grid:#eef2f8;--teal:#0d9488;--teal-soft:#ecfdf9;--indigo:#4f46e5;--amber:#d97706}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:transparent}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--body);-webkit-font-smoothing:antialiased}
+  .w-vt{height:100%;display:flex;flex-direction:column;gap:6px;background:#fff;padding:10px 14px 8px;border-radius:14px}
+  .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .tag{font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}
+  .estado{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+  .dot{width:7px;height:7px;border-radius:50%;background:#cbd5e1;flex:0 0 auto}
+  .dot.ok{background:#10b981;animation:pul 1.8s ease-in-out infinite}
+  .dot.err{background:#ef4444}
+  @keyframes pul{0%,100%{box-shadow:0 0 0 0 rgba(16,185,129,.45)}50%{box-shadow:0 0 0 5px rgba(16,185,129,0)}}
+  .meta{margin-left:auto;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .meta b{color:var(--ink)}
+  .acoes{display:flex;gap:6px}
+  .ghost{font:inherit;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:#f8fafc;color:var(--muted);cursor:pointer}
+  .ghost:hover{color:var(--ink);border-color:#cbd5e1}
+  .ghost.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .body{flex:1 1 auto;display:grid;grid-template-columns:194px minmax(0,1fr);gap:14px;min-height:0}
+  .qr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:8px 6px;min-width:0}
+  .qr img{width:150px;height:150px;display:block;border-radius:6px;background:#fff}
+  .qr .t{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+  .qr .cod{font-size:10px;font-weight:800;letter-spacing:.02em;color:var(--teal);font-family:ui-monospace,Menlo,Consolas,monospace;text-align:center}
+  .qr code{font-size:8.5px;color:var(--muted);word-break:break-all;text-align:center;line-height:1.25;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .qs{min-width:0;display:flex;flex-direction:column;gap:8px;justify-content:space-between}
+  .q{flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:3px;border-bottom:1px solid var(--grid);padding-bottom:6px}
+  .q:last-child{border-bottom:0;padding-bottom:0}
+  .qt{font-size:13px;font-weight:600;color:var(--ink);line-height:1.25}
+  .qn{display:inline-block;min-width:14px;height:14px;margin-right:6px;border-radius:50%;background:var(--ink);color:#fff;font-size:9px;font-weight:800;text-align:center;line-height:14px;vertical-align:1px}
+  .op{display:grid;grid-template-columns:88px minmax(0,1fr) 78px;align-items:center;gap:8px;height:24px}
+  .lb{font-size:11.5px;font-weight:700;color:var(--body);display:flex;align-items:center;gap:5px}
+  .sw{width:7px;height:7px;border-radius:2px;display:inline-block;flex:0 0 auto}
+  .sB,.bB{background:var(--teal)} .sP,.bP{background:var(--amber)} .sN,.bN{background:var(--indigo)}
+  .ck{display:none;color:var(--teal);font-weight:800}
+  body.gab .op.certa .ck{display:inline}
+  body.gab .op.certa .lb{color:var(--teal)}
+  .tr{height:9px;border-radius:99px;background:var(--grid);overflow:hidden}
+  .br{display:block;height:100%;border-radius:99px;width:0;transition:width .45s ease}
+  .nm{font-size:11px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+  .nm b{color:var(--ink)}
+  .foot{font-size:10px;color:var(--muted);line-height:1.4;margin-top:1px}
+  .foot b{color:var(--body)}
+  @media (max-width:760px){
+    .body{grid-template-columns:1fr}
+    .qr{flex-direction:row;justify-content:flex-start;gap:10px}
+    .qr img{width:92px;height:92px}
+    .qr code{text-align:left}
+  }
+</style>
+</head>
+<body>
+<div class="w-vt" id="w">
+  <div class="top">
+    <span class="tag">Qual modelo? · teste você</span>
+    <span class="estado"><i class="dot" id="dot"></i><span id="st">conectando…</span></span>
+    <span class="meta"><b id="tot">0</b> pessoas · rodada <b id="rod">–</b></span>
+    <span class="acoes">
+      <button class="ghost" id="gab" type="button">gabarito</button>
+      <button class="ghost" id="nova" type="button" title="pede o PIN do professor">nova rodada</button>
+    </span>
+  </div>
+  <div class="body">
+    <aside class="qr" id="qrb">
+      <img id="qr" alt="QR code para votar pelo celular">
+      <span class="t">escaneie para votar</span>
+      <code id="url"></code>
+      <b id="cod" class="cod"></b>
+    </aside>
+    <section class="qs" id="qs"></section>
+  </div>
+  <div class="foot">Sucessos em <b>n fixo</b> → Binomial · <b>contagem de eventos</b> por intervalo → Poisson · <b>medida contínua</b> → Normal.</div>
+</div>
+<script src="mqtt-min.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var p = new URLSearchParams(location.search);
+  var CODIGO = (p.get('t') || 'bcds05-7f2q9k').trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
+  var ROOT = 'bcds05/prob/' + CODIGO;
+  var QRP = p.get('qr') || '../img/cap05/qr_votacao.png';
+  var BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://test.mosquitto.org:8081/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+  var VALIDADE = 6 * 3600; // depois disso, a sessão é velha e a rodada é renovada
+  /* Trava de conveniência: pede um PIN para começar uma rodada nova. Não é
+     autenticação — o código está aqui, visível para quem abrir o slide. Serve
+     para ninguém zerar a votação sem querer. Troque a constante para mudar. */
+  var PIN = 'bcds05';
+
+  var QS = [
+    { n: 1, t: 'Farmácia · Dos 20 comprimidos de um lote, quantos estão fora do peso?', gab: 'B' },
+    { n: 2, t: 'Fisioterapia · Quantos eventos adversos a clínica terá na próxima semana?', gab: 'P' },
+    { n: 3, t: 'Odontologia · Qual a profundidade de sondagem (mm) do próximo paciente?', gab: 'N' }
+  ];
+  var NOMES = { B: 'Binomial', P: 'Poisson', N: 'Normal' };
+
+  var rodada = -1, tsSessao = 0, votos = {}, conectado = false, cli = null, iniciada = false;
+
+  function monta() {
+    var h = '';
+    QS.forEach(function (item, i) {
+      h += '<div class="q"><div class="qt"><span class="qn">' + item.n + '</span>' + item.t + '</div><div class="ops">';
+      ['B', 'P', 'N'].forEach(function (o) {
+        h += '<div class="op' + (item.gab === o ? ' certa' : '') + '"><span class="lb"><i class="sw s' + o + '"></i>' + NOMES[o] +
+          '<span class="ck">✓</span></span><span class="tr"><i class="br b' + o + '" id="b' + i + o + '"></i></span>' +
+          '<span class="nm"><b id="n' + i + o + '">0</b> · <span id="p' + i + o + '">0%</span></span></div>';
+      });
+      h += '</div></div>';
+    });
+    $('qs').innerHTML = h;
+  }
+
+  function atualiza() {
+    var cont = QS.map(function () { return { B: 0, P: 0, N: 0 }; });
+    var devs = {};
+    Object.keys(votos).forEach(function (k) {
+      var v = votos[k];
+      if (v.r !== rodada || !v.o || v.q < 1 || v.q > QS.length) return;
+      cont[v.q - 1][v.o]++; devs[v.d] = 1;
+    });
+    $('tot').textContent = Object.keys(devs).length;
+    $('rod').textContent = rodada > 0 ? rodada : '–';
+    QS.forEach(function (item, i) {
+      var c = cont[i], soma = c.B + c.P + c.N;
+      ['B', 'P', 'N'].forEach(function (o) {
+        var pct = soma ? Math.round(100 * c[o] / soma) : 0;
+        $('b' + i + o).style.width = pct + '%';
+        $('n' + i + o).textContent = c[o];
+        $('p' + i + o).textContent = pct + '%';
+      });
+    });
+  }
+
+  function estado() {
+    var d = $('dot');
+    d.className = 'dot ' + (conectado ? 'ok' : 'err');
+    $('st').textContent = conectado ? (rodada > 0 ? 'ao vivo' : 'abrindo a rodada…') : 'sem conexão';
+  }
+
+  function publicaSessao(r) {
+    rodada = r;
+    cli.publish(ROOT + '/sessao', JSON.stringify({ r: r, ts: Math.floor(Date.now() / 1000) }), true);
+    estado();
+    atualiza();
+  }
+
+  function recebe(topico, texto) {
+    if (topico === ROOT + '/sessao') {
+      var m = null; try { m = JSON.parse(texto); } catch (e) {}
+      if (m && typeof m.r === 'number' && m.r > rodada) rodada = m.r;
+      if (m && typeof m.ts === 'number') tsSessao = m.ts;
+      estado();
+      atualiza();
+      return;
+    }
+    if (topico.indexOf(ROOT + '/v/') === 0) {
+      if (!texto) { delete votos[topico]; atualiza(); return; }
+      var a = topico.split('/');
+      var d = a[4], qn = +a[5];
+      var v = null; try { v = JSON.parse(texto); } catch (e) {}
+      if (v && typeof v.r === 'number' && d && qn >= 1 && qn <= QS.length) {
+        votos[topico] = { d: d, q: qn, r: v.r, o: v.o };
+        atualiza();
+      }
+    }
+  }
+
+  $('gab').addEventListener('click', function () {
+    document.body.classList.toggle('gab');
+    this.classList.toggle('on');
+  });
+
+  $('nova').addEventListener('click', function () {
+    var v = window.prompt('PIN do professor para abrir uma rodada nova:');
+    if (v === null) return;
+    if (v.trim() !== PIN) { alert('PIN incorreto.'); return; }
+    var nova = rodada > 0 ? rodada + 1 : 1;
+    Object.keys(votos).forEach(function (k) { if (votos[k].r !== nova) cli.publish(k, '', true); });
+    publicaSessao(nova);
+  });
+
+  if (!CODIGO) {
+    monta();
+    $('st').textContent = 'falta o código da turma na URL (?t=)';
+  } else {
+    $('url').textContent = 'estatistica-biocientistas.vercel.app/widgets/votacao.html';
+    $('cod').textContent = 'código ' + CODIGO;
+    if (p.get('cap') === '0') { $('url').style.display = 'none'; $('cod').style.display = 'none'; }
+    var img = $('qr');
+    img.src = QRP;
+    img.addEventListener('error', function () { $('qrb').style.display = 'none'; });
+    monta(); estado(); atualiza();
+    cli = MQTTMini.connect({
+      brokers: BROKERS,
+      topic: ROOT + '/#',
+      clientId: 'bcds-p-' + Math.random().toString(36).slice(2, 10),
+      onConnect: function () {
+        conectado = true; estado();
+        setTimeout(function () {
+          if (iniciada) return;
+          iniciada = true;
+          if (rodada < 1) publicaSessao(1);
+          else if (tsSessao && (Date.now() / 1000 - tsSessao) > VALIDADE) publicaSessao(rodada + 1);
+        }, 2000);
+      },
+      onDown: function () { conectado = false; estado(); },
+      onMessage: recebe
+    });
+  }
+})();
+</script>
+</body>
+</html>

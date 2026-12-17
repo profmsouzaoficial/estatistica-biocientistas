@@ -28,13 +28,13 @@ Bayes, valor preditivo e a falácia da taxa-base.
 ::: {.card}
 **3 · Modelos de distribuição**
 
-Binomial, Poisson e gaussiano: qual responde a quê.
+Binomial, Poisson e gaussiano: qual responde a quê — e como cada um falha em dados reais.
 :::
 
 ::: {.card}
 **4 · Prática**
 
-Exercícios com o **ProbMaster** embutido no slide.
+Exercícios no **ProbMaster** e votação ao vivo pelo celular.
 :::
 ::::
 
@@ -406,10 +406,12 @@ Compare com o slide anterior; depois troque $n$ e $p$.
 **Situação.** Programa de adesão com **80%** de sucesso; **12** pacientes acompanhados.
 :::
 
+**Pergunta.** Qual a chance de **exatamente 10** aderirem? E de **pelo menos 10**?
+
 <p class="small">Janela ao lado: aba <b>Binomial</b>, n = 12, p = 0,80.</p>
 
 <div class="keybox fragment">
-<b>Resposta: 28,4% e 55,8%.</b> P(X = 10) = 0,2835 e P(X ≥ 10) = 0,5583.
+<b>Resposta: 28,4% e 55,8%.</b>
 </div>
 ::::
 
@@ -418,6 +420,27 @@ Compare com o slide anterior; depois troque $n$ e $p$.
 <div class="pm-bar"><span class="pm-dot"></span><b>ProbMaster · binomial</b><a href="https://probmaster-pi.vercel.app/" target="_blank" rel="noopener">abrir ↗</a></div>
 <iframe src="https://probmaster-pi.vercel.app/" title="ProbMaster embutido — calculadora de distribuições" style="height:352px"></iframe>
 </div>
+::::
+:::::
+
+## Binomial · dados reais
+
+::::: {.split}
+:::: {.col}
+::: {.keybox}
+**Situação.** 31 crianças, **5** coletas cada; **126 de 155** positivas ($\hat p = 0{,}81$).
+:::
+
+O modelo prevê **35%** com 5/5 e **41%** com 4/5; observamos **48%** e **19%**.
+
+::: {.keybox}
+Variância observada **1,09** vs **0,76** prevista: a binomial **subestima os extremos**.
+:::
+::::
+
+:::: {.col}
+<img src="../../img/cap05/fig05_binomial.png" style="width:100%">
+<p class="figcap">31 das 50 crianças do estudo — as que têm 5 coletas. Fonte: <i>MASS::bacteria</i> (Menzies School of Health Research, 1999–2000).</p>
 ::::
 :::::
 
@@ -453,7 +476,7 @@ Média e variância **iguais a $\lambda$**; variância muito maior (**superdispe
 <iframe class="w-frame" src="../../widgets/prob-dist.html?d=pois&lam=2&k=3" title="Distribuição de Poisson interativa" style="height:388px"></iframe>
 
 ::: {.small}
-Aumente $\lambda$: a distribuição se alarga e se aproxima da normal. Diminua: quase tudo se concentra no zero.
+Aumente $\lambda$: a massa se desloca para a direita e se espalha. Diminua: quase tudo se concentra no zero.
 :::
 
 ## Exercício · eventos adversos na fisioterapia
@@ -461,13 +484,15 @@ Aumente $\lambda$: a distribuição se alarga e se aproxima da normal. Diminua: 
 ::::: {.split}
 :::: {.col}
 ::: {.keybox}
-**Situação.** A clínica registra, em média, **1,5 evento adverso por semana**.
+**Situação.** **1,5 evento adverso por semana.**
 :::
+
+**Pergunta.** Qual a chance de **nenhum** evento na semana? E de **pelo menos um**?
 
 <p class="small">Janela ao lado: aba <b>Poisson</b>, λ = 1,5.</p>
 
 <div class="keybox fragment">
-<b>Resposta: 22,3% e 77,7%.</b> P(X = 0) = 0,2231 e P(X ≥ 1) = 0,7769 — quase quatro semanas em cinco têm algum evento.
+<b>Resposta: 22,3% e 77,7%.</b> P(X = 0) = 0,2231; P(X ≥ 1) = 0,7769.
 </div>
 ::::
 
@@ -476,6 +501,27 @@ Aumente $\lambda$: a distribuição se alarga e se aproxima da normal. Diminua: 
 <div class="pm-bar"><span class="pm-dot"></span><b>ProbMaster · Poisson</b><a href="https://probmaster-pi.vercel.app/" target="_blank" rel="noopener">abrir ↗</a></div>
 <iframe src="https://probmaster-pi.vercel.app/" title="ProbMaster embutido — calculadora de distribuições" style="height:352px"></iframe>
 </div>
+::::
+:::::
+
+## Poisson · dados reais
+
+::::: {.split}
+:::: {.col}
+::: {.keybox}
+**Situação.** 59 pacientes, **236** contagens.
+:::
+
+Média **8,25**, variância **152** (**18×**): superdispersão. O Poisson prevê **0,03%** de zeros; há **9,7%**.
+
+::: {.keybox}
+Cada paciente tem a própria taxa: dentro dele, variância 4,25 ≈ média 4.
+:::
+::::
+
+:::: {.col}
+<img src="../../img/cap05/fig05_poisson.png" style="width:100%">
+<p class="figcap">Crises em 2 semanas — 236 contagens, 4 períodos por paciente; barras agrupadas de 4 em 4, linha = Poisson(8,25). Fonte: <i>MASS::epil</i> — Thall &amp; Vail (1990), <i>Biometrics</i> 46:657–671.</p>
 ::::
 :::::
 
@@ -496,7 +542,7 @@ Altura com média **165 cm** e desvio **8 cm**: 68% entre **157 e 173 cm**; acim
 <iframe class="w-frame" src="../../widgets/prob-dist.html?d=norm&mu=165&sd=8&x=170" title="Distribuição normal interativa" style="height:388px"></iframe>
 
 ::: {.small}
-Arraste $x$ para mover o corte e $\sigma$ para achatar a curva. A área teal é a probabilidade.
+Arraste $\mu$ e $\sigma$: a curva desliza e achata com o **eixo fixo**; $x$ move o corte. A área teal é a probabilidade.
 :::
 
 ## z-score e intervalo de referência
@@ -516,13 +562,15 @@ $$z = \frac{x - \mu}{\sigma} \qquad \Longrightarrow \qquad P(X \le x) = \Phi(z)$
 ::::: {.split}
 :::: {.col}
 ::: {.keybox}
-**Situação.** A abertura bucal máxima tem média **45 mm** e desvio **5 mm**. Abaixo de **35 mm**, limitação.
+**Situação.** Abertura bucal **45 ± 5 mm**; abaixo de **35 mm**, limitação.
 :::
+
+**Pergunta.** Qual a chance de a abertura bucal ficar **abaixo de 35 mm**?
 
 <p class="small">Janela ao lado: aba <b>Normal</b>, μ = 45, σ = 5, x = 35.</p>
 
 <div class="keybox fragment">
-<b>Resposta: 2,3%.</b> z = (35 − 45)/5 = −2 → P(X ≤ 35) = 0,0228.
+<b>Resposta: 2,3%.</b> z = (35 − 45)/5 = −2.
 </div>
 ::::
 
@@ -533,6 +581,39 @@ $$z = \frac{x - \mu}{\sigma} \qquad \Longrightarrow \qquad P(X \le x) = \Phi(z)$
 </div>
 ::::
 :::::
+
+## Gaussiano · dados reais
+
+::::: {.split}
+:::: {.col}
+::: {.keybox}
+**Situação.** 189 bebês: média **2 945 g**.
+:::
+
+A normal prevê **27%** abaixo de 2 500 g; os dados têm **31%**. O histograma tem um ombro perto de 2 400 g.
+
+::: {.keybox}
+A curva resume **centro e dispersão**, não a forma. Olhe o histograma antes.
+:::
+::::
+
+:::: {.col}
+<img src="../../img/cap05/fig05_normal.png" style="width:100%">
+<p class="figcap">Peso ao nascer (g), n = 189; a linha é a Normal(2 945; 729). Fonte: <i>MASS::birthwt</i> (Baystate Medical Center, 1986) — Hosmer &amp; Lemeshow (1989).</p>
+::::
+:::::
+
+## Modelo é lente, não fotografia
+
+| Modelo | Acerta quando | Ignora |
+|---|---|---|
+| **Binomial** | contagem de sucessos em $n$ ensaios independentes, mesmo $p$ | quem tem $p$ diferente dos demais |
+| **Poisson** | eventos raros, independentes, taxa constante | taxas que variam entre pacientes ou períodos |
+| **Gaussiano** | centro e dispersão de uma medida contínua | assimetria, ombros e caudas |
+
+::: {.keybox}
+Antes de calcular: a **variância bate com a média**? O histograma tem a **forma** que o modelo pede? Os eventos são **independentes**? Um "não" = o modelo é ponto de partida, não veredicto.
+:::
 
 ## Qual modelo escolher?
 
@@ -548,16 +629,9 @@ Os modelos conversam: $n$ grande e $p$ pequeno → binomial $\approx$ Poisson ($
 
 ## Qual modelo? Teste você
 
-::: {.incremental}
-- **Farmácia:** dos 20 comprimidos, quantos estão fora do peso?
-- **Fisioterapia:** quantas faltas a clínica terá amanhã?
-- **Odontologia:** qual a profundidade de sondagem (mm)?
-- **Enfermagem:** dos 30 leitos, quantos terão lesão por pressão?
-:::
+<iframe class="w-frame" src="../../widgets/prob-votacao.html?t=bcds05-7f2q9k&amp;qr=../img/cap05/qr_votacao.png&amp;cap=0" title="Votação ao vivo: escolha o modelo para cada situação" style="height:420px"></iframe>
 
-<div class="keybox fragment">
-<b>Respostas: binomial · Poisson · gaussiano · binomial.</b> A pergunta "contagem de sucessos, de eventos ou medida contínua?" resolve a maioria dos casos.
-</div>
+<p class="small">Escaneie o QR com o celular. Sem câmera? <b>estatistica-biocientistas.vercel.app/widgets/votacao.html</b> · código <b>bcds05-7f2q9k</b></p>
 
 ## De onde vêm esses nomes
 
@@ -565,25 +639,79 @@ Os modelos conversam: $n$ grande e $p$ pequeno → binomial $\approx$ Poisson ($
 ::: {.card}
 **Bernoulli · 1713**
 
-*Ars Conjectandi* formalizou os ensaios com dois resultados e demonstrou a lei dos grandes números.
+*Ars Conjectandi* saiu **oito anos após a morte** dele (1705): formalizou os ensaios com dois resultados e a lei dos grandes números.
 :::
 
 ::: {.card}
 **Poisson · 1837**
 
-Nasceu de um problema jurídico. Bortkiewicz (1898) mostrou que mortes por coice de cavalo seguiam o modelo.
+Nasceu de um problema jurídico: a probabilidade dos **veredictos** de tribunais. Bortkiewicz (1898) mostrou que mortes por coice de cavalo seguiam o modelo.
 :::
 
 ::: {.card}
 **Gauss · 1809**
 
-A curva do sino aplicada a erros de medição em astronomia; Laplace explicou por que ela aparece tanto.
+A curva do sino aplicada a erros de medição em astronomia — e já em **de Moivre (1733)**; Laplace explicou por que aparece tanto.
 :::
 ::::
 
 ::: {.small}
-Três problemas práticos, três modelos — todos ainda em uso na clínica, no laboratório e na epidemiologia.
+As datas são das **obras**, não do nascimento: 1713, 1837 e 1809. Três problemas práticos, três modelos — todos ainda em uso na clínica, no laboratório e na epidemiologia.
 :::
+
+## Quem foi Jakob Bernoulli
+
+::::: {.split}
+:::: {.col}
+**1655–1705 · Basileia, Suíça**
+
+- Formou-se em **filosofia** e **teologia** por imposição dos pais — e ressentia isso.
+- Professor de matemática em Basileia (**1687**); irmão de Johann, tio de Daniel.
+- *Ars Conjectandi* (1713), oito anos após a morte: a lei dos grandes números.
+
+::::
+
+:::: {.col}
+<img src="../../img/cap05/retrato_bernoulli.jpg" style="width:60%;display:block;margin:0 auto">
+<p class="figcap">Jakob Bernoulli (1655–1705). Wikimedia Commons · domínio público · <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Bernoulli_Jacob/">Fonte: MacTutor</a></p>
+::::
+:::::
+
+## Quem foi Siméon Denis Poisson
+
+::::: {.split}
+:::: {.col}
+**1781–1840 · Pithiviers → Sceaux**
+
+- Mandado ao tio para ser **cirurgião**: faltava coordenação e interesse.
+- Escola Politécnica em **1798**, em primeiro lugar; professor em **1806**.
+- Em **1837**, no livro sobre a probabilidade dos veredictos, a distribuição aparece.
+
+::::
+
+:::: {.col}
+<img src="../../img/cap05/retrato_poisson.jpg" style="width:62%;display:block;margin:0 auto">
+<p class="figcap">Siméon Denis Poisson (1781–1840). Wikimedia Commons · domínio público · <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Poisson/">Fonte: MacTutor</a></p>
+::::
+:::::
+
+## Quem foi Carl Friedrich Gauss
+
+::::: {.split}
+:::: {.col}
+**1777–1855 · Brunswick → Göttingen**
+
+- No primário, somou 1 a 100 de cabeça: **50 pares de 101**.
+- Em **1801** previu a volta de **Ceres**; diretor do observatório em **1807**.
+- *Theoria motus* (**1809**): erros de medição e a curva do sino.
+
+::::
+
+:::: {.col}
+<img src="../../img/cap05/retrato_gauss.jpg" style="width:58%;display:block;margin:0 auto">
+<p class="figcap">Carl Friedrich Gauss (1777–1855). Wikimedia Commons · domínio público · <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Gauss/">Fonte: MacTutor</a></p>
+::::
+:::::
 
 ## As três distribuições no R
 

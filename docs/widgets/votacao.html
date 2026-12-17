@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Votação ao vivo — Qual modelo?</title>
+<style>
+  :root{--ink:#0b1220;--body:#334155;--muted:#64748b;--line:#e6ecf5;--teal:#0d9488;--teal-soft:#ecfdf9;--indigo:#4f46e5;--amber:#d97706}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#f5f7fb}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--body);-webkit-font-smoothing:antialiased;padding:14px 12px 26px}
+  .w{max-width:520px;margin:0 auto}
+  .kicker{font-size:10.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--teal)}
+  h1{font-size:22px;line-height:1.15;letter-spacing:-.02em;color:var(--ink);margin:6px 0 4px}
+  .sub{font-size:13.5px;color:var(--muted);margin:0;line-height:1.45}
+  .estado{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);margin-top:12px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#cbd5e1;flex:0 0 auto}
+  .dot.ok{background:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.16)}
+  .dot.err{background:#ef4444}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px 12px;margin:11px 0;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+  .qn{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--teal)}
+  .qt{font-size:15px;font-weight:600;color:var(--ink);line-height:1.35;margin:5px 0 11px}
+  .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  button.opt{font:inherit;font-size:14px;font-weight:700;padding:12px 3px;border-radius:11px;border:1px solid var(--line);background:#f8fafc;color:var(--body);cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+  button.opt:hover:not(:disabled){border-color:#cbd5e1}
+  button.opt.on{border-color:transparent;background:var(--c);color:#fff}
+  button.opt:nth-child(1){--c:var(--teal)}
+  button.opt:nth-child(2){--c:var(--amber)}
+  button.opt:nth-child(3){--c:var(--indigo)}
+  button.opt:disabled{opacity:.45;cursor:default}
+  .ok{font-size:11.5px;color:var(--teal);font-weight:700;margin-top:8px;min-height:15px}
+  .ok.err{color:#b91c1c}
+  .aviso{background:var(--teal-soft);border:1px solid rgba(13,148,136,.22);color:#0f766e;border-radius:11px;padding:10px 12px;font-size:13px;margin:12px 0;display:none}
+  form{display:flex;gap:8px;margin-top:14px}
+  input{flex:1;font:inherit;font-size:15px;padding:11px 12px;border-radius:11px;border:1px solid var(--line);background:#fff;color:var(--ink);min-width:0}
+  input:focus{outline:2px solid rgba(13,148,136,.35);outline-offset:1px}
+  button.go{font:inherit;font-size:14px;font-weight:700;padding:11px 16px;border-radius:11px;border:0;background:var(--teal);color:#fff;cursor:pointer}
+  .foot{font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+  .foot code{background:#fff;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:11px}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="kicker">Análise de Dados para Biocientistas · Cap. 5</div>
+  <h1>Qual modelo? Teste você</h1>
+  <p class="sub">Vote no modelo que representa cada situação. Você pode mudar sua resposta enquanto a rodada estiver aberta.</p>
+  <div class="estado"><i class="dot" id="dot"></i><span id="st">conectando…</span></div>
+  <div class="aviso" id="aviso">Nova rodada aberta — vote de novo.</div>
+  <div id="qs"></div>
+  <div id="entrada" style="display:none">
+    <form id="f" autocomplete="off">
+      <input id="cod" placeholder="código da turma (ex.: bcds05-7f2q9k)" autocapitalize="off" spellcheck="false">
+      <button class="go" type="submit">entrar</button>
+    </form>
+    <p class="sub" style="margin-top:8px">O código aparece no slide do professor.</p>
+  </div>
+  <p class="foot">As respostas são anônimas (um código aleatório do seu navegador) e ficam num servidor público de mensagens só durante a atividade.</p>
+</div>
+
+<script src="mqtt-min.js"></script>
+<script>
+(function () {
+  var QS = [
+    { t: 'Farmácia · Dos 20 comprimidos de um lote, <b>quantos</b> estão fora do peso?' },
+    { t: 'Fisioterapia · <b>Quantos</b> eventos adversos a clínica terá na próxima semana?' },
+    { t: 'Odontologia · <b>Qual</b> a profundidade de sondagem (mm) do próximo paciente?' }
+  ];
+  var OPS = ['B', 'P', 'N'];
+  var NOMES = { B: 'Binomial', P: 'Poisson', N: 'Normal' };
+  var BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://test.mosquitto.org:8081/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var q = new URLSearchParams(location.search);
+  var codigo = (q.get('t') || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
+  var ROOT = 'bcds05/prob/' + codigo;
+
+  var dev = null;
+  try { dev = localStorage.getItem('bcds-dev'); } catch (e) {}
+  if (!dev) {
+    dev = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    try { localStorage.setItem('bcds-dev', dev); } catch (e) {}
+  }
+
+  var cli = null, rodada = -1, resp = {}, conectado = false, ultima = null, pend = {};
+
+  function estado() {
+    var d = $('dot'), s = $('st');
+    if (!codigo) { d.className = 'dot'; s.textContent = 'informe o código da turma'; return; }
+    if (conectado) {
+      d.className = 'dot ok';
+      s.textContent = rodada > 0 ? ('ao vivo · rodada ' + rodada) : 'ao vivo · aguardando a rodada abrir';
+    } else {
+      d.className = 'dot err'; s.textContent = 'sem conexão — tentando de novo';
+    }
+  }
+
+  function salva() {
+    if (!codigo) return;
+    try { localStorage.setItem('bcds-ans-' + codigo, JSON.stringify({ r: rodada, q: resp })); } catch (e) {}
+  }
+  function carregaSalvo() {
+    try {
+      var o = JSON.parse(localStorage.getItem('bcds-ans-' + codigo) || 'null');
+      if (o && typeof o.r === 'number') { rodada = o.r; resp = o.q || {}; }
+    } catch (e) {}
+  }
+
+  function assinatura() { return rodada + '|' + JSON.stringify(resp); }
+
+  function desenha() {
+    var h = '';
+    QS.forEach(function (item, i) {
+      var n = i + 1;
+      h += '<div class="card"><div class="qn">Situação ' + n + '</div>' +
+        '<div class="qt">' + item.t + '</div><div class="opts">';
+      OPS.forEach(function (o) {
+        var on = resp[n] === o;
+        h += '<button type="button" class="opt' + (on ? ' on' : '') + '" data-n="' + n + '" data-o="' + o + '"' +
+          ((rodada < 1) ? ' disabled' : '') + '>' + NOMES[o] + '</button>';
+      });
+      h += '</div><div class="ok" id="ok-' + n + '"></div></div>';
+    });
+    $('qs').innerHTML = h;
+    ultima = assinatura();
+    document.querySelectorAll('button.opt').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var n = +b.dataset.n, o = b.dataset.o;
+        resp[n] = o; salva(); desenha();
+        enviar(n, o);
+      });
+    });
+  }
+
+  function enviar(n, o) {
+    var el = $('ok-' + n);
+    if (el) { el.className = 'ok'; el.textContent = conectado ? 'enviando…' : 'sem conexão — toque de novo'; }
+    if (!cli || !conectado) return;
+    cli.publish(ROOT + '/v/' + dev + '/' + n, JSON.stringify({ r: rodada, o: o }), true);
+    clearTimeout(pend[n]);
+    pend[n] = setTimeout(function () {
+      var e = $('ok-' + n);
+      if (e && e.textContent === 'enviando…') e.textContent = 'sem confirmação — toque de novo';
+    }, 3500);
+  }
+
+  function roda(res) {
+    if (!res || typeof res.r !== 'number') return;
+    if (res.r !== rodada) {
+      var primeira = rodada < 0;
+      rodada = res.r; resp = {}; salva();
+      $('aviso').style.display = primeira ? 'none' : 'block';
+      if (!primeira) setTimeout(function () { $('aviso').style.display = 'none'; }, 6000);
+    }
+    estado();
+    if (rodada >= 1 && assinatura() !== ultima) desenha();
+  }
+
+  function inicia() {
+    if (!codigo) {
+      $('entrada').style.display = 'block';
+      $('qs').innerHTML = '';
+      estado();
+      $('f').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var v = $('cod').value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
+        if (v) location.search = '?t=' + encodeURIComponent(v);
+      });
+      return;
+    }
+    carregaSalvo();
+    estado();
+    cli = MQTTMini.connect({
+      brokers: BROKERS,
+      topic: ROOT + '/#',
+      clientId: 'bcds-v-' + dev.slice(0, 14),
+      onConnect: function () { conectado = true; estado(); if (rodada >= 1 && assinatura() !== ultima) desenha(); },
+      onDown: function () { conectado = false; estado(); },
+      onMessage: function (topico, texto) {
+        if (topico === ROOT + '/sessao') {
+          var m = null; try { m = JSON.parse(texto); } catch (e) {}
+          roda(m);
+        } else if (topico.indexOf(ROOT + '/v/' + dev + '/') === 0) {
+          var n = +topico.split('/').pop();
+          var e = $('ok-' + n);
+          if (e) { clearTimeout(pend[n]); e.className = 'ok'; e.textContent = 'resposta registrada ✓'; }
+        }
+      }
+    });
+    desenha();
+    setTimeout(function () { if (rodada < 1 && !$('aviso').style.display) estado(); }, 3000);
+  }
+
+  inicia();
+})();
+</script>
+</body>
+</html>
